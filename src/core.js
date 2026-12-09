@@ -1257,6 +1257,7 @@ const shadeHex=(h,k)=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].
 const WALL_CLAD={corrugate:{name:'CORRUGATED',dir:'v',pitch:76},trapezoidal:{name:'TRAPEZOIDAL',dir:'v',pitch:190},boardbatten:{name:'BOARD AND BATTEN',dir:'v',pitch:200},weatherboard:{name:'WEATHERBOARD',dir:'h',pitch:150}};
 const ROOF_CLAD={corrugate:{name:'CORRUGATED',pitch:76},trapezoidal:{name:'TRAPEZOIDAL',pitch:190}};
 const ROOF_SHEET=40,ROOF_PROJ=50,WALL_SHEET=40;   // cladding drawn 40 mm thick (profile depth allowance)
+const CLAD_BASE=-50;   // wall cladding runs 50 mm below floor level (over the slab edge)
 const EAVE_LEAD=50,EAVE_PROJ=WALL_SHEET+EAVE_LEAD;   // roof sheet leads 50 mm past the wall cladding into the gutter
 /* quad gutter profile on the outside of the wall cladding: u out from the wall face, v down from the gutter back top (mm) */
 const GUTTER=[[0,0],[0,-100],[80,-100],[100,-95],[114,-83],[121,-67],[125,-47],[125,-12],[117,-12]],GUTTER_DROP=15;
@@ -1285,9 +1286,9 @@ function drawCladding(B,M,V,ops,isSec){
   if(V.axis==='x'&&!isSec){
     const z0=V.uf(0,X.zlo-ROOF_PROJ),z1=V.uf(0,X.zhi+ROOF_PROJ),u0=Math.min(z0,z1),u1=Math.max(z0,z1);
     if(wc){const xw=V.id==='A'?X.xhi:X.xlo,top=M.roofY(xw),a=V.uf(0,X.zlo-WALL_SHEET),b=V.uf(0,X.zhi+WALL_SHEET);
-      const Q=[[X_(Math.min(a,b)),Y_(0)],[X_(Math.max(a,b)),Y_(0)],[X_(Math.max(a,b)),Y_(top)],[X_(Math.min(a,b)),Y_(top)]];
+      const Q=[[X_(Math.min(a,b)),Y_(CLAD_BASE)],[X_(Math.max(a,b)),Y_(CLAD_BASE)],[X_(Math.max(a,b)),Y_(top)],[X_(Math.min(a,b)),Y_(top)]];
       B.poly(Q,'clad',wHex);B.ribCls=rib(wHex);hatchConvex(B,Q,wc.dir,wc.pitch/SCALE,holes);B.ribCls=null;
-      for(const u of [Math.min(a,b),Math.max(a,b)])B.rect(X_(u)-(u===Math.min(a,b)?0:1),Y_(top),X_(u)+(u===Math.min(a,b)?1:0),Y_(0),'trim',tHex)}   // corner flashings (50 mm)
+      for(const u of [Math.min(a,b),Math.max(a,b)])B.rect(X_(u)-(u===Math.min(a,b)?0:1),Y_(top),X_(u)+(u===Math.min(a,b)?1:0),Y_(CLAD_BASE),'trim',tHex)}   // corner flashings (50 mm)
     // roof face seen from this side (gable always; single slope only from the low side, GL-B)
     if(rc&&(M.gable||V.id==='B')){const edge=V.id==='A'?xh:xl,yb=M.roofY(edge),yt=(M.gable?M.roofY(M.W/2):M.roofY(xh))+ROOF_SHEET;
       const Q=[[X_(u0),Y_(yb)],[X_(u1),Y_(yb)],[X_(u1),Y_(yt)],[X_(u0),Y_(yt)]];B.poly(Q,'cladr',rHex);B.ribCls=rib(rHex);hatchConvex(B,Q,'v',rc.pitch/SCALE);B.ribCls=null;
@@ -1295,9 +1296,9 @@ function drawCladding(B,M,V,ops,isSec){
     else if(rc){const y=M.roofY(xh);B.rect(X_(u0),Y_(y+ROOF_SHEET),X_(u1),Y_(y),'cladr',rHex);B.rect(X_(u0),Y_(y+ROOF_SHEET),X_(u1),Y_(y+ROOF_SHEET-TRIM),'trim',tHex)}
   }else if(V.axis==='z'&&!isSec){
     if(wc){const xs=M.gable?[X.xlo-WALL_SHEET,M.W/2,X.xhi+WALL_SHEET]:[X.xlo-WALL_SHEET,X.xhi+WALL_SHEET];
-      const Q=[P(xs[0],0,0),P(xs.at(-1),0,0),...xs.slice().reverse().map(x=>P(x,0,M.roofY(Math.max(X.xlo,Math.min(X.xhi,x)))))];
+      const Q=[P(xs[0],0,CLAD_BASE),P(xs.at(-1),0,CLAD_BASE),...xs.slice().reverse().map(x=>P(x,0,M.roofY(Math.max(X.xlo,Math.min(X.xhi,x)))))];
       B.poly(Q,'clad',wHex);B.ribCls=rib(wHex);hatchConvex(B,Q,wc.dir,wc.pitch/SCALE,holes);B.ribCls=null;
-      for(const x of [xs[0],xs.at(-1)]){const xi=x+(x<M.W/2?50:-50);B.poly([P(x,0,0),P(xi,0,0),P(xi,0,M.roofY(Math.max(X.xlo,Math.min(X.xhi,x)))),P(x,0,M.roofY(Math.max(X.xlo,Math.min(X.xhi,x))))],'trim',tHex)}}
+      for(const x of [xs[0],xs.at(-1)]){const xi=x+(x<M.W/2?50:-50);B.poly([P(x,0,CLAD_BASE),P(xi,0,CLAD_BASE),P(xi,0,M.roofY(Math.max(X.xlo,Math.min(X.xhi,x)))),P(x,0,M.roofY(Math.max(X.xlo,Math.min(X.xhi,x))))],'trim',tHex)}}
     if(rc){roofBand();
       // barge flashing along the roof edge in the trim colour
       const xs=M.gable?[xl,M.W/2,xh]:[xl,xh];B.poly([...xs.map(x=>P(x,0,M.roofY(x)+ROOF_SHEET+20)),...xs.slice().reverse().map(x=>P(x,0,M.roofY(x)+ROOF_SHEET+20-TRIM))],'trim',tHex)}
@@ -1305,7 +1306,7 @@ function drawCladding(B,M,V,ops,isSec){
     /* structural section: the 40 mm cladding zone is always shown (white when no cladding has been chosen) and labelled */
     const rh=rc?rHex:'#fff',wh=wc?wHex:'#fff',xs=M.gable?[xl,M.W/2,xh]:[xl,xh];
     B.poly([...xs.map(x=>P(x,0,M.roofY(x)+ROOF_SHEET)),...xs.slice().reverse().map(x=>P(x,0,M.roofY(x)))],'cladc',rh);
-    for(const [x,out] of [[X.xhi,1],[X.xlo,-1]]){const x1=x+out*WALL_SHEET;B.poly([P(x,0,0),P(x1,0,0),P(x1,0,M.roofY(x)),P(x,0,M.roofY(x))],'cladc',wh)}
+    for(const [x,out] of [[X.xhi,1],[X.xlo,-1]]){const x1=x+out*WALL_SHEET;B.poly([P(x,0,CLAD_BASE),P(x1,0,CLAD_BASE),P(x1,0,M.roofY(x)),P(x,0,M.roofY(x))],'cladc',wh)}
     /* gutters: both eaves of a gable, the low eave of a single slope; the roof sheet leads into them */
     const lowR=M.roofY(X.xhi)<=M.roofY(X.xlo)+1e-6,lowL=M.roofY(X.xlo)<=M.roofY(X.xhi)+1e-6,gut=[];
     for(const [x,out] of [[X.xhi,1],[X.xlo,-1]]){if(!(M.gable||(out>0?lowR:lowL)))continue;
@@ -1313,7 +1314,7 @@ function drawCladding(B,M,V,ops,isSec){
       for(let i=0;i<pts.length-1;i++)B.line(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],'gut');gut.push({out,pts})}
     B.lay=prev;
     for(const g of gut){const [gx,gy]=g.pts[3],cxp=X_(V.uf(M.W/2,0)),d=Math.sign(gx-cxp)||1;
-      const q=placeText(B,[[6,8],[6,12],[10,6],[4,14]].map(([u,v])=>({x:gx+d*u,y:gy+v,a:d>0?'start':'end'})),'GUTTER',1.8,{c:'b',lay:'TAGS'});B.line(gx,gy,q.x-d*.6,q.y-.6,'ar')}
+      const q=placeText(B,[[3,-13],[5,-17],[3,-10]].map(([u,v])=>({x:gx+d*u,y:gy+v,a:d>0?'start':'end'})),'GUTTER',1.8,{c:'b',lay:'TAGS'});B.line(gx,gy,q.x-d*.6,q.y-.6,'ar')}   // label up and out over the eave, above the eave dimensions
     const xr=M.gable?M.W*.2:M.W*.3,[rx,ry]=P(xr,0,M.roofY(xr)+ROOF_SHEET/2),[wx,wy]=P(X.xlo-WALL_SHEET/2,0,M.roofY(X.xlo)*.55);
     const tag=(t,px,py,cands)=>{const q=placeText(B,cands,t,1.8,{c:'b',lay:'TAGS'});B.line(px,py,q.x+(q.a==='end'?.6:q.a==='start'?-.6:0),q.y-.6,'ar')};
     const cx=X_(V.uf(M.W/2,0)),dr=Math.sign(cx-rx)||1,dw=Math.sign(cx-wx)||1,an=d=>d>0?'start':'end';
