@@ -460,14 +460,15 @@ function satHit(A,B){
   return true;
 }
 class Blk{
-  constructor(name){this.pid=null;this.name=name;this.o=[];this.commands=[];this.notes=[];this.obs=[];this.soft=[];this.pend=[];this.lay=null;this.x0=1e9;this.y0=1e9;this.x1=-1e9;this.y1=-1e9}
+  constructor(name){this.kc=null;this.pid=null;this.name=name;this.o=[];this.commands=[];this.notes=[];this.obs=[];this.soft=[];this.pend=[];this.lay=null;this.x0=1e9;this.y0=1e9;this.x1=-1e9;this.y1=-1e9}
+  mem(m){this.pid=m?m.i:null;this.kc=m?(m.k==='col'||m.k==='raf'?'fr':m.k==='slab'?null:'sc'):null}
   bb(x,y){if(x<this.x0)this.x0=x;if(x>this.x1)this.x1=x;if(y<this.y0)this.y0=y;if(y>this.y1)this.y1=y}
   ob(P,kind,info){this.obs.push({P,kind,info,...bbOf(P)})}
   obPoly(P,c){if(NO_OBS.has(c))return;if(OUTLINE_OBS.has(c)){for(let i=0;i<P.length;i++)this.ob([P[i],P[(i+1)%P.length]],'l')}else this.ob(P,'s')}
-  line(x1,y1,x2,y2,c='d'){this.bb(x1,y1);this.bb(x2,y2);this.commands.push({type:'line',points:[[x1,y1],[x2,y2]],cls:c,lay:this.lay});this.o.push(`<line class="${c}" x1="${f3(x1)}" y1="${f3(y1)}" x2="${f3(x2)}" y2="${f3(y2)}"/>`);if(!NO_OBS.has(c))this.ob([[x1,y1],[x2,y2]],'l')}
-  poly(pts,c='m',fill){pts.forEach(p=>this.bb(p[0],p[1]));this.commands.push({type:'poly',points:pts.map(p=>[...p]),cls:c,lay:this.lay,fill});this.o.push(`<polygon${this.pid!=null?` data-m="${this.pid}"`:''} class="${c}"${fill?` style="fill:${fill}"`:''} points="${pts.map(p=>f3(p[0])+','+f3(p[1])).join(' ')}"/>`);if(c!=='m3'&&c!=='g3')this.obPoly(pts.map(p=>[...p]),c)}
+  line(x1,y1,x2,y2,c='d'){this.bb(x1,y1);this.bb(x2,y2);this.commands.push({type:'line',points:[[x1,y1],[x2,y2]],cls:c,lay:this.lay});this.o.push(`<line${this.pid!=null?` data-m="${this.pid}"`:''} class="${c}" x1="${f3(x1)}" y1="${f3(y1)}" x2="${f3(x2)}" y2="${f3(y2)}"/>`);if(!NO_OBS.has(c))this.ob([[x1,y1],[x2,y2]],'l')}
+  poly(pts,c='m',fill){pts.forEach(p=>this.bb(p[0],p[1]));this.commands.push({type:'poly',points:pts.map(p=>[...p]),cls:c,lay:this.lay,fill});this.o.push(`<polygon${this.pid!=null?` data-m="${this.pid}"`:''} class="${c}${this.kc?' '+this.kc:''}"${fill?` style="fill:${fill}"`:''} points="${pts.map(p=>f3(p[0])+','+f3(p[1])).join(' ')}"/>`);if(c!=='m3'&&c!=='g3')this.obPoly(pts.map(p=>[...p]),c)}
   rect(x0,y0,x1,y1,c='m'){this.poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],c)}
-  circle(cx,cy,r,c='m'){this.bb(cx-r,cy-r);this.bb(cx+r,cy+r);this.commands.push({type:'circle',x:cx,y:cy,r,cls:c,lay:this.lay});this.o.push(`<circle${this.pid!=null?` data-m="${this.pid}"`:''} class="${c}" cx="${f3(cx)}" cy="${f3(cy)}" r="${f3(r)}"/>`);
+  circle(cx,cy,r,c='m'){this.bb(cx-r,cy-r);this.bb(cx+r,cy+r);this.commands.push({type:'circle',x:cx,y:cy,r,cls:c,lay:this.lay});this.o.push(`<circle${this.pid!=null?` data-m="${this.pid}"`:''} class="${c}${this.kc?' '+this.kc:''}" cx="${f3(cx)}" cy="${f3(cy)}" r="${f3(r)}"/>`);
     this.obPoly(Array.from({length:16},(_,i)=>[cx+r*Math.cos(i*Math.PI/8),cy+r*Math.sin(i*Math.PI/8)]),c)}
   text(x,y,s,o={}){
     const raw=o.sz||2.2,fixed=!!o.fixed,g=fixed?raw/ANNO:raw,sz=E_(g),a=o.a||'middle',rot=o.rot||0,P=textPoly(x,y,s,g,a,rot);
@@ -678,13 +679,13 @@ function foundationPlan(M){
   if(M.slab){B.lay='SLAB';B.rect(PZ(M.ext.zlo),PX(M.ext.xhi),PZ(M.ext.zhi),PX(M.ext.xlo),'slabe');
     E.zlo=Math.min(E.zlo,M.ext.zlo);E.zhi=Math.max(E.zhi,M.ext.zhi);E.xlo=Math.min(E.xlo,M.ext.xlo);E.xhi=Math.max(E.xhi,M.ext.xhi)}
   M.pads.forEach((p,pi)=>{B.lay='F1-FOOTINGS';B.pid='p'+pi;
-    if(p.shape==='round')B.circle(PZ(p.z),PX(p.x),p.pad/2/SCALE,'ftg');else B.rect(PZ(p.z-p.pad/2),PX(p.x+p.pad/2),PZ(p.z+p.pad/2),PX(p.x-p.pad/2),'ftg')});B.pid=null;
+    if(p.shape==='round')B.circle(PZ(p.z),PX(p.x),p.pad/2/SCALE,'ftg');else B.rect(PZ(p.z-p.pad/2),PX(p.x+p.pad/2),PZ(p.z+p.pad/2),PX(p.x-p.pad/2),'ftg')});B.mem(null);
   const DBC=cleatFor(M);
   B.lay='BASE-CLEATS';
   for(const m of M.cols)for(const c of columnCleats(M,m)){B.poly(planPoly(c.poly),'clt');B.line(...planPoly(c.leg).flat(),'d');
     const r=(c.C.bolt==='M16'?8:6)/SCALE;for(const a of c.anchors){const q=planPoly([a])[0];B.circle(q[0],q[1],Math.max(r,.18),'blt');B.line(q[0]-r*1.6,q[1],q[0]+r*1.6,q[1],'d');B.line(q[0],q[1]-r*1.6,q[0],q[1]+r*1.6,'d')}}
-  B.lay='C-COLUMNS';for(const m of M.cols){B.pid=m.i;for(const P of m.plan)B.poly(planPoly(P),'cutp')}
-  B.pid=null;B.lay=null;planDims(B,M,E);flushDims(B);
+  B.lay='C-COLUMNS';for(const m of M.cols){B.mem(m);for(const P of m.plan)B.poly(planPoly(P),'cutp')}
+  B.mem(null);B.lay=null;planDims(B,M,E);flushDims(B);
   for(const p of M.pads)tag(B,ring(PZ(p.z),PX(p.x),(p.shape==='round'?p.pad/2:p.pad*.71)/SCALE+.6,'F1',2,ringOrder(M,p.x,p.z)),'F1',2);
   if(M.slab){const sc=[];for(const f of [.5,.3,.7])for(const s of [1,-1])sc.push(at(PZ(M.L*f),PX(M.W/2)+s*(th(2.2)),0,2.2));placeText(B,sc,`SLAB ${F.slab} THICK`,2.2,{c:'b',lay:'TEXT'})}
   planGrids(B,M);
@@ -752,11 +753,11 @@ function setoutPlan(M){
   for(const m of girts)lowest[key(m)]=Math.min(lowest[key(m)]??Infinity,m.y0);
   const shown=girts.filter(m=>Math.abs(m.y0-lowest[key(m)])<1);
   const cutPosts=M.mem.filter(q=>q.k==='post'&&q.plan&&q.y0<PLAN_CUT&&q.y1>PLAN_CUT);
-  B.lay='G1-GIRTS';for(const m of shown){B.pid=m.i;B.rect(PZ(m.z0),PX(m.x1),PZ(m.z1),PX(m.x0),m.y0<PLAN_CUT?'m':'mh');if(m.y1<=PLAN_CUT)prismLines(B,m,p=>[PZ(p[2]),PX(p[0])],[0,-1,0])}
-  B.lay='M-POSTS-JAMBS';for(const m of cutPosts){B.pid=m.i;for(const P of m.plan)B.poly(planPoly(P),'cutp')}
+  B.lay='G1-GIRTS';for(const m of shown){B.mem(m);B.rect(PZ(m.z0),PX(m.x1),PZ(m.z1),PX(m.x0),m.y0<PLAN_CUT?'m':'mh');if(m.y1<=PLAN_CUT)prismLines(B,m,p=>[PZ(p[2]),PX(p[0])],[0,-1,0])}
+  B.lay='M-POSTS-JAMBS';for(const m of cutPosts){B.mem(m);for(const P of m.plan)B.poly(planPoly(P),'cutp')}
   B.lay='C-COLUMNS';
-  for(const m of M.cols){B.pid=m.i;for(const P of m.plan)B.poly(planPoly(P),'cutp');B.pid=null;const cx=PZ(m.z),cy=PX(m.x);B.line(cx-2.4,cy,cx+2.4,cy,'cl');B.line(cx,cy-2.4,cx,cy+2.4,'cl')}
-  B.pid=null;B.lay=null;planDims(B,M,E);
+  for(const m of M.cols){B.mem(m);for(const P of m.plan)B.poly(planPoly(P),'cutp');B.mem(null);const cx=PZ(m.z),cy=PX(m.x);B.line(cx-2.4,cy,cx+2.4,cy,'cl');B.line(cx,cy-2.4,cx,cy+2.4,'cl')}
+  B.mem(null);B.lay=null;planDims(B,M,E);
   const diag=`DIAGONAL ${rnd(Math.hypot(M.W,M.L))}`;
   dimDiag(B,[PZ(0),PX(M.W)],[PZ(M.L),PX(0)],diag,{ts:[.3,.25,.35,.2,.4,.15,.7,.75,.65,.8]});
   dimDiag(B,[PZ(0),PX(0)],[PZ(M.L),PX(M.W)],diag,{ts:[.7,.75,.65,.8,.6,.85,.3,.25,.35,.2]});
@@ -799,12 +800,12 @@ function roofPlanSchedule(M){
 function roofFramingPlan(M){
   const B=new Blk('ROOF FRAMING PLAN'),S=M.S,E=M.E;
   const planProj=p=>[PZ(p[2]),PX(p[0])];
-  const draw=m=>{B.pid=m.i;B.rect(PZ(m.z0),PX(m.x1),PZ(m.z1),PX(m.x0),'m');B.pid=null;prismLines(B,m,planProj,[0,-1,0])};
+  const draw=m=>{B.mem(m);B.rect(PZ(m.z0),PX(m.x1),PZ(m.z1),PX(m.x0),'m');B.mem(null);prismLines(B,m,planProj,[0,-1,0])};
   B.lay='R-RAFTERS';M.mem.filter(m=>m.k==='raf').forEach(draw);
   B.lay='EP1-EAVES';M.mem.filter(m=>m.k==='eave').forEach(draw);
   B.lay='P1-PURLINS';M.mem.filter(m=>m.k==='pur').forEach(draw);
   B.lay='RB1-BRACING';
-  for(const s of M.straps.filter(q=>q.roof)){B.pid='s'+M.straps.indexOf(s);band(B,[PZ(s.a[1]),PX(s.a[0])],[PZ(s.b[1]),PX(s.b[0])],.5,'strap')}B.pid=null;
+  for(const s of M.straps.filter(q=>q.roof)){B.pid='s'+M.straps.indexOf(s);B.line(PZ(s.a[1]),PX(s.a[0]),PZ(s.b[1]),PX(s.b[0]),'strap')}B.mem(null);
   B.lay='HIDDEN';for(const m of M.cols)for(const P of m.plan)B.poly(planPoly(P),'hid');
   B.lay='SYMBOL';
   if(M.gable)B.line(PZ(E.zlo)-3,PX(M.W/2),PZ(E.zhi)+3,PX(M.W/2),'ridge');
@@ -1256,6 +1257,7 @@ function elevation(M,V,o={}){
   B.line(gl,0,gr,0,'ln');for(let x=gl;x<gr-1.5;x+=2.5)B.line(x+1.6,0,x,1.6,'d');
   /* section: true-profile projection (viewer at -z looking +z) and the DB base cleats on the cut frame */
   const secProj=p=>[X_(V.uf(p[0],p[2])),Y_(p[1])];
+  const elevProj=secProj,elevLook=V.axis==='x'?[-V.dir,0,0]:[0,0,-V.dir];
   const secCleats=m=>{const prev=B.lay;B.lay='BASE-CLEATS';
     for(const c of columnCleats(M,m)){const u0=V.uf(c.poly[0][0],0),u1=V.uf(c.poly[1][0],0),vis=c.sg<0,ua=Math.min(u0,u1),ub=Math.max(u0,u1);
       B.rect(X_(ua),Y_(0),X_(ub),Y_(CLEAT_H),vis?'clt':'clth');
@@ -1266,14 +1268,15 @@ function elevation(M,V,o={}){
   /* --- members (wall X-bracing sits between the columns and the girts) --- */
   const braces=V.axis==='x'&&!isSec?M.straps.filter(s=>s.wall===V.wall):[];
   const braceNear=V.dir>0?M.W+M.col.d/2+2.5:M.col.d/2+2.5;let bracesDone=!braces.length;
-  const drawBraces=()=>{bracesDone=true;B.lay='XB1-BRACING';for(const s of braces){B.pid='s'+M.straps.indexOf(s);band(B,[X_(V.uf(0,s.a3[2])),Y_(s.a3[1])],[X_(V.uf(0,s.b3[2])),Y_(s.b3[1])],25/SCALE,'strap')}B.pid=null;B.lay=null};
+  const drawBraces=()=>{bracesDone=true;B.lay='XB1-BRACING';for(const s of braces){B.pid='s'+M.straps.indexOf(s);B.line(X_(V.uf(0,s.a3[2])),Y_(s.a3[1]),X_(V.uf(0,s.b3[2])),Y_(s.b3[1]),'strap')}B.mem(null);B.lay=null};
   for(const m of list){
     if(!bracesDone&&!isCut(m)&&near(m)>braceNear+1)drawBraces();
     B.lay=LAYER_OF[m.k]||'OUTLINE';
     if(m.k==='slab'){const P=projPolys(m,V)[0];B.rect(X_(Math.min(...P.map(q=>q[0]))),Y_(0),X_(Math.max(...P.map(q=>q[0]))),Y_(-F.slab),'slabc');continue}
     const cls=m.prof&&V.axis==='z'?(isCut(m)?'cutp':'mp'):(isCut(m)?'cut':'m');
-    B.pid=m.i;for(const P of paperPolys(m))B.poly(P,cls);B.pid=null;
+    B.mem(m);for(const P of paperPolys(m))B.poly(P,cls);B.mem(null);
     if(isSec&&!isCut(m)&&m.k!=='post')prismLines(B,m,secProj,[0,0,1]);
+    else if(!isSec)prismLines(B,m,elevProj,elevLook);          // true profile: flange, crown and lip lines on members seen side-on
     if(isSec&&m.k==='col'&&m.frame===k-1)secCleats(m);
   }
   if(!bracesDone)drawBraces();
@@ -1484,7 +1487,7 @@ function elevationBlock(M,id){
 const PAPER={A3:[420,297],A2:[594,420],A1:[841,594],A0:[1189,841]};
 const TB_H=36, MARGIN=10, GAP=10;
 const STEEL='#E1E6EA', FOOTING='#DFDFDF';     // galvanised steel and concrete fills
-const SVG_CSS=`.m{fill:${STEEL};stroke:#111;stroke-width:.22;stroke-linejoin:miter}.pl{fill:${STEEL};stroke:#111;stroke-width:.3}.cut{fill:${STEEL};stroke:#111;stroke-width:.4}.mh{fill:${STEEL};stroke:#444;stroke-width:.18;stroke-dasharray:1.4 .9}.plh{fill:${STEEL};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.hid{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.ftg{fill:${FOOTING};stroke:#111;stroke-width:.3}.ftgh{fill:${FOOTING};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.slabc{fill:${FOOTING};stroke:#111;stroke-width:.25}.op{fill:none;stroke:#111;stroke-width:.15}.gl{stroke:#b3261e;stroke-width:.13;stroke-dasharray:8 1.2 1.2 1.2;fill:none}.ln{stroke:#111;stroke-width:.5}.d{stroke:#111;stroke-width:.12;fill:none}.tk{stroke:#111;stroke-width:.35}.bub{fill:#fff;stroke:#b3261e;stroke-width:.25}.t{font-family:Arial,Helvetica,sans-serif;fill:#111}.b{font-weight:700}.it{font-style:italic}.th{fill:#e4e4e4;stroke:#111;stroke-width:.15}.strap{fill:none;stroke:#8a1c14;stroke-width:.2}.cl{stroke:#111;stroke-width:.15}.ridge{stroke:#111;stroke-width:.18;stroke-dasharray:6 1.5 1.5 1.5}.ar{stroke:#111;stroke-width:.2;fill:none}.arh{fill:#111}.dot{fill:#111}.frame{fill:none;stroke:#111;stroke-width:.5}.m3{stroke:#2a2a2a;stroke-width:.1;stroke-linejoin:round}.g3{fill:#f3f3f1;stroke:none}.clad{fill:#fff;stroke:#111;stroke-width:.28}.cladr{fill:#E8EBED;stroke:#111;stroke-width:.25}.rib{stroke:#8c8c8c;stroke-width:.1}.opw{fill:#fff;stroke:#111;stroke-width:.2}.dg{stroke:#444;stroke-width:.15;stroke-dasharray:3 1;fill:none}.na{fill:none;stroke:#111;stroke-width:.25}.tbl{fill:none;stroke:#111;stroke-width:.25}.slabe{fill:none;stroke:#555;stroke-width:.25;stroke-dasharray:4 1.2}.cutp{fill:#1b1b1b;stroke:#1b1b1b;stroke-width:.07;stroke-linejoin:round}.mp{fill:#5f676c;stroke:#2a2a2a;stroke-width:.05;stroke-linejoin:round}.br3{stroke:#8a1c14;stroke-width:.25}.fl{stroke:#111;stroke-width:.1;fill:none}.fle{fill:none;stroke:#111;stroke-width:.12}.clt{fill:#9aa3a9;stroke:#111;stroke-width:.2}.clth{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.blt{fill:#fff;stroke:#111;stroke-width:.15}`;
+const SVG_CSS=`.m{fill:${STEEL};stroke:#111;stroke-width:.22;stroke-linejoin:miter}.pl{fill:${STEEL};stroke:#111;stroke-width:.3}.cut{fill:${STEEL};stroke:#111;stroke-width:.4}.mh{fill:${STEEL};stroke:#444;stroke-width:.18;stroke-dasharray:1.4 .9}.plh{fill:${STEEL};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.hid{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.ftg{fill:${FOOTING};stroke:#111;stroke-width:.3}.ftgh{fill:${FOOTING};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.slabc{fill:${FOOTING};stroke:#111;stroke-width:.25}.op{fill:none;stroke:#111;stroke-width:.15}.gl{stroke:#b3261e;stroke-width:.13;stroke-dasharray:8 1.2 1.2 1.2;fill:none}.ln{stroke:#111;stroke-width:.5}.d{stroke:#111;stroke-width:.12;fill:none}.tk{stroke:#111;stroke-width:.35}.bub{fill:#fff;stroke:#b3261e;stroke-width:.25}.t{font-family:Arial,Helvetica,sans-serif;fill:#111}.b{font-weight:700}.it{font-style:italic}.th{fill:#e4e4e4;stroke:#111;stroke-width:.15}.strap{fill:none;stroke:#d70015;stroke-width:.3;stroke-dasharray:2.4 1.2;stroke-linecap:butt}.m.fr,.cut.fr,.mh.fr{fill:#f28b8b}.m.sc,.cut.sc,.mh.sc{fill:#fff}.cl{stroke:#111;stroke-width:.15}.ridge{stroke:#111;stroke-width:.18;stroke-dasharray:6 1.5 1.5 1.5}.ar{stroke:#111;stroke-width:.2;fill:none}.arh{fill:#111}.dot{fill:#111}.frame{fill:none;stroke:#111;stroke-width:.5}.m3{stroke:#2a2a2a;stroke-width:.1;stroke-linejoin:round}.g3{fill:#f3f3f1;stroke:none}.clad{fill:#fff;stroke:#111;stroke-width:.28}.cladr{fill:#E8EBED;stroke:#111;stroke-width:.25}.rib{stroke:#8c8c8c;stroke-width:.1}.opw{fill:#fff;stroke:#111;stroke-width:.2}.dg{stroke:#444;stroke-width:.15;stroke-dasharray:3 1;fill:none}.na{fill:none;stroke:#111;stroke-width:.25}.tbl{fill:none;stroke:#111;stroke-width:.25}.slabe{fill:none;stroke:#555;stroke-width:.25;stroke-dasharray:4 1.2}.cutp{fill:#1b1b1b;stroke:#1b1b1b;stroke-width:.07;stroke-linejoin:round}.mp{fill:#5f676c;stroke:#2a2a2a;stroke-width:.05;stroke-linejoin:round}.br3{stroke:#8a1c14;stroke-width:.25}.fl{stroke:#111;stroke-width:.1;fill:none}.fle{fill:none;stroke:#111;stroke-width:.12}.clt{fill:#9aa3a9;stroke:#111;stroke-width:.2}.clth{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.blt{fill:#fff;stroke:#111;stroke-width:.15}`;
 const PAPER_KEYS=['A3','A2','A1','A0'];
 function scaleBlock(source,factor){
   const B=new Blk(source.name);
@@ -1608,7 +1611,7 @@ function dxfTextValue(value){
   }).join('');
 }
 const DXF_CLS_LAYER={g3:'GROUND',opw:'OPENINGS',gl:'GRID',ridge:'SYMBOL',bub:'GRID',d:'DIMS',tk:'DIMS',hid:'HIDDEN',strap:'BRACING',br3:'BRACING',ar:'SYMBOL',arh:'SYMBOL',ftg:'F1-FOOTINGS',ftgh:'F1-FOOTINGS',op:'OPENINGS',th:'SCHEDULE',tbl:'BORDER',ln:'OUTLINE',cl:'C-COLUMNS',slabe:'SLAB'};
-const DXF_LTYPE={clth:'DASHED',dg:'DASHED',hid:'DASHED',ftgh:'DASHED',mh:'DASHED',slabe:'DASHED',gl:'CENTER',ridge:'CENTER'};
+const DXF_LTYPE={strap:'DASHED',clth:'DASHED',dg:'DASHED',hid:'DASHED',ftgh:'DASHED',mh:'DASHED',slabe:'DASHED',gl:'CENTER',ridge:'CENTER'};
 const DXF_LAYER_COLOR={'BASE-CLEATS':30,'GRID':1,'HIDDEN':8,'F1-FOOTINGS':8,'RB1-BRACING':1,'XB1-BRACING':1,'BRACING':1,'C-COLUMNS':5,'R-RAFTERS':5,'P1-PURLINS':6,'EP1-EAVES':6,'G1-GIRTS':3,'M-POSTS-JAMBS':3,'DIMS':4,'TAGS':2,'TITLE':7,'GROUND':8,'CLADDING':9,'SCHEDULE':7,'BORDER':7,'TEXT':7,'NOTES':7,'SYMBOL':7,'OPENINGS':7,'SLAB':8};
 function sheetDXF(M,sheet,idx,total,W,H){
   const S=M.S,ents=[],used=new Set(['0','BORDER','TEXT']);
