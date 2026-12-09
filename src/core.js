@@ -746,7 +746,7 @@ function foundationPlan(M){
   planGrids(B,M);
   title(B,'FOUNDATION PLAN');
   const fd=F.shape==='round'?`Ø${F.pad}`:`${F.pad} x ${F.pad}`,notes=['FOUNDATION NOTES'];
-  if(M.pads.length)notes.push(`F1 = ${fd} CONCRETE PAD FOOTING, ${F.depth} DEEP BELOW SLAB TOP (DATUM ±0), CENTRED ON EACH PORTAL COLUMN (NOT MULLIONS OR JAMBS).`);
+  if(M.pads.length)notes.push(`F1 = ${fd} CONCRETE PAD FOOTING, TOP AT UNDERSIDE OF SLAB, BASE ${F.depth} BELOW SLAB TOP (DATUM ±0), CENTRED ON EACH PORTAL COLUMN (NOT MULLIONS OR JAMBS).`);
   else notes.push('PAD FOOTINGS ARE TURNED OFF IN THE MODEL — FOOTINGS TO ENGINEER\'S DETAIL.');
   if(M.slab)notes.push(`CONCRETE SLAB ${F.slab} THICK. SLAB EDGES ON THE OUTSIDE GIRT FACES: ${rnd(M.ext.xhi-M.ext.xlo)} x ${rnd(M.ext.zhi-M.ext.zlo)} (DASHED).`);
   if(DBC)notes.push(`${DBC.id} BASE CLEAT ON THE WEB BACK OF EACH SINGLE COLUMN C, ONE INSIDE EACH C AT C2 PAIRS: ${DBC.L} LONG x ${DBC.D} x ${CLEAT_H} HIGH, 2-${DBC.bolt} EPOXY ANCHORS AT ${DBC.s} CRS INTO SLAB, 2-${DBC.bolt} BOLTS TO COLUMN WEB AT ${DBC.cb} CRS, ${CLEAT_BOLT_Y} ABOVE SLAB. TO STANDARD DETAIL 101 / 101a.`);
@@ -1355,9 +1355,9 @@ function elevation(M,V,o={}){
   if((ROOF_CLAD[S.roofCladding]&&o.arch)||isSec)ytop=Math.max(ytop,(M.gable?M.roofY(M.W/2):M.roofY(M.ext.xhi+EAVE_PROJ))+ROOF_SHEET);
   /* --- footings (below ground, hidden) under the columns in this view --- */
   const inView=M.cols.filter(m=>isSec?m.frame===k-1:V.axis==='z'?m.frame===(V.dir>0?M.n-1:0):m.gx===V.wall);
-  const feet=[],hasPad=M.pads.length>0;
+  const feet=[],hasPad=M.pads.length>0,slabUnder=S.foundation.showSlab?-Math.max(75,S.foundation.slab):0;
   for(const m of inView){const P=projPolys(m,V)[0],ua=Math.min(...P.map(q=>q[0])),ub=Math.max(...P.map(q=>q[0])),uc=V.uf(m.x,m.z);
-    if(hasPad&&!o.arch){B.lay='F1-FOOTINGS';B.rect(X_(uc-F.pad/2),Y_(0),X_(uc+F.pad/2),Y_(-F.depth),'ftgh')}
+    if(hasPad&&!o.arch){B.lay='F1-FOOTINGS';B.rect(X_(uc-F.pad/2),Y_(slabUnder),X_(uc+F.pad/2),Y_(-F.depth),'ftgh')}   // pad sits under the slab
     feet.push({m,ua,ub,uc})}
   const fp=hasPad&&!o.arch?F.pad/2:0,uL=Math.min(umin,...feet.map(f=>f.uc-fp)),uR=Math.max(umax,...feet.map(f=>f.uc+fp));
   /* --- ground --- */
