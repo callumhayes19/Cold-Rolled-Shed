@@ -1,3 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shed Generator | Structural Configurator</title>
+<style>
+:root{--sky:#eef0f2;--panel:#fbfbfa;--text:#1b1f23;--muted:#6a7078;--line:#d5d8dc;--acc:#e09a00;--chip:#ffffffcc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky:#101418;--panel:#181d22;--text:#e6e8ea;--muted:#8a929a;--line:#2d343b;--chip:#181d22cc}}
+:root[data-theme="dark"]{--sky:#101418;--panel:#181d22;--text:#e6e8ea;--muted:#8a929a;--line:#2d343b;--chip:#181d22cc}
+*{box-sizing:inherit}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--sky);color:var(--text);font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+#app{position:relative;height:100%}
+#stage{position:absolute;inset:0;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+#views{position:absolute;z-index:4;top:12px;left:12px;display:flex;flex-wrap:wrap;max-width:calc(100% - 420px);border:1px solid var(--line);background:var(--chip);backdrop-filter:blur(6px);border-radius:2px}
+#views button{border:0;background:none;color:var(--text);padding:7px 14px;font:600 12px inherit;letter-spacing:.04em;cursor:pointer;border-right:1px solid var(--line)}
+#views button:last-child{border-right:0}
+#views button.on{background:var(--acc);color:#111}
+#chips{position:absolute;left:12px;bottom:12px;right:350px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid var(--line);background:var(--chip);backdrop-filter:blur(6px);border-radius:2px;cursor:pointer;color:var(--text);font:12px inherit}
+.chip i{width:10px;height:10px;border-radius:1px;display:block}
+.chip.off{opacity:.4}.chip b{font-weight:600}
+aside{position:absolute;top:12px;right:12px;bottom:12px;width:326px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:14px 14px 20px}
+h1{font-size:15px;margin:0;letter-spacing:.02em}
+.sub{font-size:11px;color:var(--muted);margin:2px 0 10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);margin-bottom:8px}
+.stats div{padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats div:nth-child(3n){border-right:0}.stats div:nth-last-child(-n+3){border-bottom:0}
+.stats small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.stats b{font-size:14px}
+details{border-top:1px solid var(--line);padding:8px 0}
+summary{cursor:pointer;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);list-style:none}
+summary::before{content:"+ ";color:var(--acc)}details[open] summary::before{content:"– "}
+label{display:flex;justify-content:space-between;margin:9px 0 2px}
+label span{color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--acc);margin:0}
+select,input[type=number]{width:100%;padding:6px;border:1px solid var(--line);border-radius:2px;background:var(--sky);color:var(--text);font:inherit}
+.seg{display:flex;border:1px solid var(--line);margin-top:6px}
+.seg button{flex:1;border:0;background:none;color:var(--text);padding:6px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--text);color:var(--panel)}
+.bay{display:grid;grid-template-columns:44px 1fr 28px;gap:6px;align-items:center;margin:5px 0}
+.bay button,.btn{border:1px solid var(--line);background:none;color:var(--text);border-radius:2px;cursor:pointer;font:inherit;padding:5px 8px}
+.btns{display:flex;gap:6px;margin-top:8px}.btns .btn{flex:1}
+.chk{display:flex;gap:8px;align-items:center;margin:7px 0}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:12px}
+th{font-weight:600;color:var(--muted);text-align:right;padding:3px 0;font-size:10px;text-transform:uppercase}
+th:first-child,td:first-child{text-align:left}
+td{padding:4px 0;border-top:1px solid var(--line);text-align:right}
+.note{color:var(--muted);font-size:11px;margin:8px 0 0}
+@media (max-width:820px){
+ html,body{overflow:auto}
+ #app{display:flex;flex-direction:column;min-height:100%}
+ #stage{position:relative;height:55vh;flex:none}
+ #chips{right:12px;bottom:auto;top:calc(55vh - 44px)}
+ aside{position:static;width:auto;border-width:1px 0 0;border-radius:0}
+}
+.frow{display:grid;grid-template-columns:34px 1fr 150px;gap:6px;align-items:center;margin:4px 0}
+.frow .seg{margin-top:0}
+
+/* V19 UI layer — deliberately isolated from the geometry engine */
+:root{--sky:#e9edf2;--panel:#ffffff;--text:#172338;--muted:#748096;--line:#e3e8ef;--acc:#2563eb;--chip:#ffffffeb;--surface:#f7f9fc;--shadow:0 14px 48px rgba(22,40,70,.13)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky:#101824;--panel:#192333;--text:#edf2fb;--muted:#a0aec1;--line:#334155;--acc:#60a5fa;--chip:#192333eb;--surface:#222e40;--shadow:0 14px 48px rgba(0,0,0,.35)}}
+body{font:13px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.005em}
+aside{top:14px;right:14px;bottom:14px;width:388px;padding:0 19px 22px;border-radius:18px;box-shadow:var(--shadow);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.brandmark{display:flex;align-items:center;gap:12px;padding:21px 0 7px}
+.brand-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#1e40af;color:#fff;font-size:14px;font-weight:800;letter-spacing:-.04em;box-shadow:0 5px 14px #1e40af35}
+h1{font-size:17px;font-weight:760;letter-spacing:-.035em;line-height:1.3}
+.brand-caption{font-size:9px;font-weight:800;letter-spacing:.13em;color:var(--muted);margin-top:3px}
+.version{background:var(--surface);border:1px solid var(--line);padding:2px 6px;border-radius:5px;letter-spacing:0;margin-left:5px;color:var(--acc)}
+.sub{font-size:12px;line-height:1.5;margin:7px 0 16px}
+.stats{border-radius:12px;overflow:hidden;background:var(--surface);border-color:var(--line);margin-bottom:18px}
+.stats div{padding:10px 11px}.stats small{font-size:9px;font-weight:750}.stats b{font-size:14px;font-weight:750;letter-spacing:-.025em}
+details{border:1px solid var(--line);border-radius:12px;margin:9px 0;padding:0;background:var(--panel);overflow:hidden}
+details[open]{box-shadow:0 4px 14px rgba(22,40,70,.035)}
+summary{display:flex;align-items:center;gap:9px;padding:13px 14px;font-size:12px;letter-spacing:.015em;text-transform:none;color:var(--text);font-weight:750;background:var(--surface);user-select:none}
+summary::before,details[open] summary::before{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;margin-right:3px}
+details[open] summary::before{transform:rotate(45deg)}
+details>*:not(summary){margin-left:13px;margin-right:13px}
+details>*:last-child{margin-bottom:13px}
+details>label{margin-top:12px}
+label{font-size:12px;font-weight:650;gap:8px}label span{font-weight:600;color:var(--acc)}
+input[type=range]{accent-color:var(--acc);height:20px}
+select,input[type=number]{padding:9px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line);outline-offset:2px;min-height:38px}
+select:focus,input[type=number]:focus{outline:2px solid var(--acc);outline-offset:1px}
+button{transition:background .15s,border-color .15s,transform .1s}button:active{transform:translateY(1px)}
+.seg{border:1px solid var(--line);border-radius:9px;padding:3px;background:var(--surface);gap:3px}
+.seg button{border-radius:6px;min-height:32px;font-weight:650}.seg button.on{background:var(--acc);color:#fff}
+.bay button,.btn{border-radius:8px;padding:8px 10px;font-weight:650;background:var(--surface)}
+.btn:hover,.bay button:hover{border-color:var(--acc);color:var(--acc)}
+.btns{gap:7px}.chk{min-height:25px;gap:9px}.chk label{font-weight:550;font-size:12px}
+input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
+.note{font-size:11px;line-height:1.55}
+#views{top:17px;left:17px;max-width:calc(100% - 440px);gap:4px;padding:5px;border-radius:12px;box-shadow:0 4px 24px rgba(22,40,70,.08);border-color:var(--line)}
+#views button{border:0;border-radius:8px;padding:9px 12px;font-size:11px;font-weight:680;letter-spacing:0}
+#views button:hover:not(.on){background:var(--surface)}
+#views button.on{background:var(--acc);color:#fff}
+#chips{left:17px;bottom:17px;right:422px;gap:7px}
+.chip{border-radius:9px;padding:8px 10px;box-shadow:0 3px 10px rgba(22,40,70,.04);font-size:11px}
+.chip i{width:9px;height:9px;border-radius:50%}
+.chip b{margin-left:2px}
+#sched{font-size:11px}#sched td{padding:8px 2px}
+@media(max-width:920px){aside{width:350px}#views{max-width:calc(100% - 395px)}#chips{right:385px}}
+@media(max-width:820px){html,body{overflow:auto}#app{display:flex;flex-direction:column;min-height:100%}#stage{position:relative;height:52vh;flex:none}#drawing2d{height:52vh;bottom:auto!important}#views{top:9px;left:9px;right:9px;max-width:none;overflow-x:auto;flex-wrap:nowrap}#views button{white-space:nowrap}#chips{left:9px;right:9px;bottom:auto;top:calc(52vh - 62px);flex-wrap:nowrap;overflow-x:auto}aside{position:static;width:auto;max-width:none;margin:0;border-radius:18px 18px 0 0;padding:0 16px 20px;box-shadow:none}}
+/* V20 — soft sage / muted eucalyptus UI */
+:root{--sky:#eef3ee;--panel:#fbfdfb;--text:#253a31;--muted:#72867b;--line:#d9e5db;--acc:#BFCFBB;--chip:#fbfdfbea;--surface:#f2f7f2;--shadow:0 14px 40px rgba(39,75,50,.09)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky:#15241d;--panel:#203229;--text:#e8f1e9;--muted:#adc2b3;--line:#385244;--acc:#BFCFBB;--chip:#203229e8;--surface:#283e32;--shadow:0 14px 40px rgba(0,0,0,.25)}}
+.brand-icon{background:#BFCFBB;box-shadow:0 5px 14px #5c8b6d2b}
+.brandmark{padding:15px 0 8px}
+.brand-caption{letter-spacing:.08em}
+.sub{margin:0 0 12px}
+#overall-readout{padding:11px 12px;border-radius:9px;background:var(--surface);border:1px solid var(--line);font-size:12px;margin-top:12px}
+#overall-explain{margin-top:10px}
+#views button.on,.seg button.on{color:#253a31}
+
+/* V20.4: explicitly light pastel surfaces, including browser dark mode */
+html,html[data-theme],body{color-scheme:light!important;background:#F5F8F3!important;color:#29382E!important}
+:root,:root[data-theme="light"],:root[data-theme="dark"]{--sky:#F5F8F3;--panel:#FFFFFF;--text:#29382E;--muted:#65776A;--line:#DFE8DC;--acc:#BFCFBB;--chip:#FFFFFFF2;--surface:#EFF4ED;--shadow:0 8px 30px rgba(54,83,59,.08)}
+aside{background:#FFFFFF!important;color:#29382E!important;border-color:#DFE8DC!important}
+details{background:#FFFFFF!important;border-color:#DFE8DC!important}
+summary{background:#EFF4ED!important;color:#29382E!important}
+#views,.chip{background:#FFFFFFF2!important;color:#29382E!important;border-color:#DFE8DC!important}
+#views button,.chip,.btn,.seg button{color:#29382E!important}
+#views button.on,.seg button.on{background:#BFCFBB!important;color:#29382E!important}
+.brand-icon{background:#BFCFBB!important;color:#29382E!important}
+select,input[type=number],textarea{background:#F5F8F3!important;color:#29382E!important;border-color:#DFE8DC!important}
+
+/* V20.5: compact sidebar, dedicated model viewport, eucalyptus accent */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{--acc:#738A6E;--surface:#F1F5EF;--line:#DCE6D9;--shadow:0 8px 26px rgba(53,76,52,.09)}
+aside{width:302px!important;right:12px!important;top:12px!important;bottom:12px!important;padding:0 13px 16px!important}
+.brandmark{padding:11px 0 7px!important}
+.brand-icon{background:#738A6E!important;color:white!important;box-shadow:0 4px 12px #738A6E33!important}
+h1{font-size:17px!important}
+.sub{font-size:11px!important;margin-bottom:9px!important}
+details{margin-bottom:7px!important}
+summary{padding:11px 10px!important;background:#F1F5EF!important}
+#stage{right:326px!important}
+#views{max-width:calc(100% - 350px)!important}
+#chips{right:340px!important}
+#views button.on,.seg button.on{background:#738A6E!important;color:white!important}
+input[type=range],input[type=checkbox]{accent-color:#738A6E!important}
+.version{color:#526C4E!important}
+@media(max-width:920px) and (min-width:821px){aside{width:280px!important}#stage{right:304px!important}#views{max-width:calc(100% - 326px)!important}#chips{right:318px!important}}
+@media(max-width:820px){aside{width:auto!important;right:auto!important;top:auto!important;bottom:auto!important;padding:0 16px 20px!important}#stage{right:auto!important}#views{max-width:none!important}#chips{right:9px!important}}
+</style>
+
+<style>
+/* Inside the Cold Rolled Shed Designer the designer's sidebar holds the settings, so the 3D model fills the frame. */
+html.embedded,html.embedded body{overflow:hidden!important;height:100%!important}
+html.embedded aside{display:none!important}
+html.embedded #app{display:block!important;height:100%!important}
+html.embedded #stage{position:absolute!important;inset:0!important;right:0!important;height:auto!important}
+html.embedded #views{top:12px!important;left:12px!important;right:auto!important;max-width:calc(100% - 24px)!important}
+html.embedded #chips{top:auto!important;bottom:12px!important;left:12px!important;right:12px!important}
+/* Embedded in the Cold Rolled Shed Designer: same viewer chrome as the timber pole designer */
+html.embedded body{background:#cbd0d0!important}
+html.embedded #views:empty{display:none!important}
+html.embedded #chips{gap:6px!important;align-items:center}
+html.embedded .chip{background:#fff!important;border:1px solid #d7dbdb!important;border-left:4px solid var(--cc,#888)!important;border-radius:6px!important;padding:5px 10px!important;font:600 11.5px system-ui,Segoe UI,sans-serif!important;color:#2a2a2a!important;box-shadow:0 1px 3px rgba(0,0,0,.08)!important;backdrop-filter:none!important}
+html.embedded .chip i{display:none!important}html.embedded .chip b{font-weight:500;color:#777;margin-left:2px}
+html.embedded .chip.off{opacity:.45}
+html.embedded #views{background:#fff!important;border:1px solid #d7dbdb!important;border-radius:9px!important;box-shadow:0 1px 4px rgba(0,0,0,.08)!important;padding:4px!important;gap:3px!important}
+html.embedded #views button{color:#2a2a2a!important;border-radius:6px!important;padding:6px 10px!important;font:600 11.5px system-ui,Segoe UI,sans-serif!important}
+html.embedded #views button.on{background:#1c1c1c!important;color:#fff!important}
+html.embedded #navhint{position:absolute;left:12px;bottom:46px;font-size:11.5px;color:#3d3d3d;background:#ffffffd9;border-radius:6px;padding:4px 9px;pointer-events:none}
+@media(max-width:900px),(pointer:coarse){html.embedded #navhint{display:none}}
+html:not(.embedded) #navhint{display:none}
+</style>
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add("embedded")</script>
+<div id="app">
+ <div id="stage"></div>
+ <div id="views"></div>
+ <div id="chips"></div>
+ <div id="navhint">Drag: rotate · Right-drag / Shift-drag: move · Wheel: zoom · Double-click: re-centre</div>
+ <aside>
+  <div class="brandmark"><span class="brand-icon">SG</span><div><h1>Shed Generator</h1><div class="brand-caption">STRUCTURAL CONFIGURATOR <span class="version">Stage 1</span></div></div></div>
+  <p class="sub">Cold rolled shed · live 3D model</p>
+  <details><summary>Dimensions & slab footprint</summary>
+   <div class="chk"><input type="checkbox" id="overall-lock"><label for="overall-lock" style="margin:0">Lock overall external dimensions</label></div>
+   <label>Overall width — outside girt to outside girt (mm)</label><input id="overall-width" type="number" min="4000" max="35000" step="10">
+   <label>Overall length — outside end girt to outside end girt (mm)</label><input id="overall-length" type="number" min="2000" max="140000" step="10">
+   <p class="note" id="overall-explain"></p>
+   <div id="overall-readout" class="footprint-readout mono"></div>
+   <p class="note">External girt faces are used as a slab set-out reference only. Actual slab edges, cladding and foundation offsets must be confirmed separately.</p>
+  </details>
+  <details><summary>Geometry</summary>
+   <div class="seg" id="type"><button data-v="gable">Gable</button><button data-v="skillion">Single Slope</button></div>
+   <div id="geo"></div>
+  </details>
+  <details><summary>Bays</summary>
+   <div id="bays"></div>
+   <div class="btns"><button class="btn" id="addBay">+ Bay</button><button class="btn" id="even">Even out</button></div>
+   <p class="note mono" id="baytotal"></p>
+  </details>
+  <details><summary>Members</summary>
+    <label>Framing system</label>
+    <div class="seg" id="system"><button data-v="cold">Cold rolled</button></div>
+   <label>Columns</label><select id="s-col"></select>
+   <label>Rafters</label><select id="s-raf"></select>
+   <label>Girts</label><select id="s-gir"></select>
+   <label>Purlins</label><select id="s-pur"></select>
+   <div class="chk"><input type="checkbox" id="o-eaves"><label for="o-eaves" style="margin:0">Dedicated eaves C-section purlins (both sides)</label></div>
+   <label>Eaves section</label><select id="s-eaves"></select>
+   <div id="mem"></div><p class="note">Cold: Metalcraft MC + MS Top Hat. Hot: UB + Steel & Tube HST lipped sections. Geometry is nominal.</p>
+   <div id="frames-wrap" style="margin-top:8px">
+     <label>Portal frames: single C or back-to-back pair</label>
+     <div class="btns" style="margin:4px 0 6px"><button class="btn" data-fp="ends">Ends single</button><button class="btn" data-fp="single">All single</button><button class="btn" data-fp="double">All pairs</button></div>
+     <div id="frame-rows"></div>
+     <label>Portal elevation drawing shows</label><select id="frame-pick"></select>
+     <p class="note">A pair is two identical single C sections placed web to web. A single C opens toward the rear (+Y).</p>
+   </div>
+    <div class="chk"><input type="checkbox" id="o-gableflush"><label for="o-gableflush" style="margin:0">End-wall girts recessed flush with outside column face</label></div><p class="note">Off: girts sit outside the end columns (existing layout). On: girts move inward flush with the outside column face and stop between end columns and mullions.</p>
+    <div class="chk"><input type="checkbox" id="o-endposts"><label for="o-endposts" style="margin:0">End wall posts</label></div>
+   <div class="chk"><input type="checkbox" id="o-brace"><label for="o-brace" style="margin:0">Strap bracing (50 × 0.95)</label></div>
+    <div id="brace-bays"></div>
+    <p class="note">Select X-bracing for each longitudinal wall and roof-slope bay. Straps run over the outside column face or the top rafter face, 6-14g tek screws each end.</p>
+   <div class="chk"><input type="checkbox" id="o-dims"><label for="o-dims" style="margin:0">Dimensions</label></div>
+   <div class="chk"><input type="checkbox" id="o-galv"><label for="o-galv" style="margin:0">Galvanised look (off = colour by member)</label></div>
+  </details>
+  <details><summary>PA doors</summary><div id="doors-list"></div><button class="btn" id="add-door">+ Add PA door</button><p class="note">Each door has independent wall, bay, size and offset. MC100 framing aligns with the external girt face.</p></details>
+  <details><summary>Roller doors</summary><div id="rollers-list"></div><button class="btn" id="add-roller">+ Add roller door</button><p class="note">Clear opening dimensions; MC100 jambs and schematic header only. No engineered lintel or door hardware.</p></details>
+  <details><summary>Foundations & slab</summary><div class="chk"><input id="f-show" type="checkbox"><label for="f-show" style="margin:0">Show F1 pad footings</label></div><div class="chk"><input id="f-slab-show" type="checkbox"><label for="f-slab-show" style="margin:0">Show concrete slab</label></div><label>Slab thickness (mm)</label><input id="f-slab" type="number" min="75" max="500" step="10"><p class="note">Slab edges align exactly with overall external dimensions (outside girt faces), not structural grid lines.</p><p class="note">The slab is opaque light grey concrete and hides the footings from above.</p><label>F1 — footing width (mm)</label><input id="f-pad" type="number" min="300" max="3000" step="50"><label>F1 — footing depth below datum (mm)</label><input id="f-depth" type="number" min="200" max="3000" step="50"><label>F1 — footing shape</label><select id="f-shape"><option value="round">Circular</option><option value="square">Square</option></select><p class="note">F1: 1000 × 1000 × 1000 mm default, one beneath each main portal column only (not mullions or door jambs). Concept geometry only. Footing sizes, slab reinforcement, edge beams, ground conditions and hold-downs require engineering design.</p></details>
+  <details><summary>Windows</summary><div id="windows-list"></div><button class="btn" id="add-window">+ Add window</button><p class="note">Each window has independent wall, bay, size, sill height and offset.</p></details>
+  <details><summary>Cladding</summary><label>Roof cladding</label><select id="c-roof"><option value="none">None</option><option value="corrugate">Corrugated</option><option value="trapezoidal">Trapezoidal</option></select><label>Wall cladding</label><select id="c-wall"><option value="none">None</option><option value="corrugate">Corrugated</option><option value="trapezoidal">Trapezoidal</option><option value="boardbatten">Board and batten</option><option value="weatherboard">Weatherboard</option></select><div class="chk"><input type="checkbox" id="c-barge"><label for="c-barge" style="margin:0">Show perimeter barge / edge flashing (all four roof edges)</label></div><p class="note">Corrugated is Metalcraft Corrugate (76 mm pitch, 18 mm deep, 760 cover, 8° minimum roof pitch); trapezoidal is schematic. Corrugated and trapezoidal sheets are natural silver Zincalume; board and batten and weatherboard are painted. Roof sheets sit on the purlin crown line; wall sheets sit outside the girts and leave door and window openings clear. Toggle Cladding in the viewer to inspect the frame. Cladding is visual only; laps and fixings are not detailed.</p></details>
+  <details><summary>Structural grids</summary><div class="chk"><input type="checkbox" id="o-grids" checked><label for="o-grids" style="margin:0">Show portal centreline grids in 3D and 2D</label></div><p class="note">Longitudinal grids 1, 2, 3… at each portal; transverse grids A and B through the side-column centrelines.</p></details>
+  <div id="conn-status" style="display:none" aria-hidden="true"></div>
+  <details><summary>Member schedule</summary>
+   <table class="mono" id="sched"></table>
+   <div class="btns"><button class="btn" id="copyForDrawings">Copy settings for drawings</button></div><textarea id="json" class="mono" readonly style="display:none;width:100%;height:110px;margin-top:6px;background:var(--sky);color:var(--text);border:1px solid var(--line)"></textarea>
+   <p class="note">Manufacturer catalogue masses are used where supplied; unknown masses are excluded from totals. MC C-section straight dimensions are parametric, but bend radii are not yet verified; Top Hat crown widths follow supplied nominal dimensions; undimensioned folds remain simplified. This is a layout tool, not structural design. Engineering checks are required.</p>
+  </details>
+ </aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
 // Section records: [designation, flange width m, depth m, kg/m or null, profile, thickness m, lip m].
 // Metalcraft MC geometries: December 2025 section drawings; masses from the Metalcraft Structural Guide (April 2020) p178.
 const SEC={
@@ -56,8 +295,8 @@ const HST_LIPPED=[
  ["HST 400/24",.1,.4,13.23,"lipped",.0024,.048],
  ["HST 400/30",.1,.4,16.48,"lipped",.003,.048]
 ];
-const GROUPS=[["col","Columns","#3b82f6"],["raf","Rafters","#f59e0b"],["post","End posts","#22d3ee"],["girt","Girts","#22c55e"],["pur","Purlins","#c084fc"],["eave","Eaves C","#b7791f"],["conn","Connections","#475569"],["fly","Fly braces","#ea580c"],["brace","Bracing","#ef4444"],["foot","Footings","#9ca3af"],["clad","Cladding","#bac5c9"]];
-const S={colTops:null,postIndex:1,roofCladding:"none",wallCladding:"none",bargeFlashing:true,gutters:true,overhang:0,roofColor:"#cfd5d8",wallColor:"#e4e6e4",trimColor:"#3a4146",wallBayMode:{},edgeBeam:{enabled:true,width:300,depth:300},leanto:{enabled:false,side:"right",width:4,pitch:5,col:4,raf:4,pur:2,open:true,startBay:0,endBay:-1},flyBraces:true,flyCol:2,flyRaf:2,system:"cold",type:"gable",W:10,H:4,pitch:11,bays:[5,5,5,5],gsp:1.0,psp:1.0,col:11,raf:11,gir:3,pur:7,endposts:true,gableflush:false,brace:true,braceBays:{},doors:[],windows:[],rollers:[],foundation:{show:true,showSlab:true,slab:100,offset:0,pad:1000,depth:1000,shape:"square"},grids:true,dims:true,galv:true,frames:[],focusFrame:null,eaves:true,eaveIndex:1,connections:true,overallLock:false,overallTargetW:null,overallTargetL:null,vis:{}};
+const GROUPS=[["col","Columns","#3b82f6"],["raf","Rafters","#f59e0b"],["post","End posts","#22d3ee"],["girt","Girts","#22c55e"],["pur","Purlins","#c084fc"],["eave","Eaves C","#b7791f"],["brace","Bracing","#ef4444"],["conn","Brackets","#64748b"],["fix","Tek screws","#334155"],["foot","Footings","#9ca3af"],["clad","Cladding","#bac5c9"]];
+const S={fixings:null,strapLayers:1,brackets:null,colTops:null,postIndex:1,roofCladding:"none",wallCladding:"none",bargeFlashing:true,system:"cold",type:"gable",W:10,H:4,pitch:11,bays:[5,5,5,5],gsp:1.0,psp:1.0,col:11,raf:11,gir:3,pur:7,endposts:true,gableflush:false,brace:true,braceBays:{},doors:[],windows:[],rollers:[],foundation:{show:true,showSlab:true,slab:100,offset:0,pad:1000,depth:1000,shape:"square"},grids:true,dims:true,galv:true,frames:[],focusFrame:null,eaves:true,eaveIndex:1,connections:false,overallLock:false,overallTargetW:null,overallTargetL:null,vis:{}};
 GROUPS.forEach(g=>S.vis[g[0]]=true);
 const $=id=>document.getElementById(id);
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -79,9 +318,12 @@ function memberSections(){return S.system==="cold"
 // Overall footprint: width uses external column depth; end-wall length
 // uses the column flange width, matching the original girt contact set-out.
 // End frames may be a back-to-back pair; an end-wall mullion flange wider than the column also sets the end face.
+/* Back-to-back C pairs: with standard haunch / apex brackets the two plates sit between the webs,
+   so each C sits one plate thickness off the frame centre plane (otherwise half a web thickness). */
+function pairOffM(c){const b=S.system==="cold"&&S.brackets&&(S.brackets.L||S.brackets.R||S.brackets.apex)?(S.brackets.T||3)/1000:0;return Math.max((c[5]||0)/2,b)}
 function endHalfM(i,c){const ss=memberSections(),p=ss.col[Math.min(S.postIndex??1,ss.col.length-1)],n=S.bays.length+1;
  const f=(S.frames&&S.frames[i])||((i>0&&i<n-1)?"double":"single");
- const h=(S.system==="cold"&&f==="double"&&c[4]==="mc")?c[1]+(c[5]||0)/2:c[1]/2;
+ const h=(S.system==="cold"&&f==="double"&&c[4]==="mc")?c[1]+pairOffM(c):c[1]/2;
  return S.endposts&&S.W>6?Math.max(h,p[1]/2):h;}
 function footprintOffsets(){
  const ss=memberSections(),c=ss.col[S.col],g=ss.gir[S.gir];
@@ -265,12 +507,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
-renderer.localClippingEnabled=true;
-const perspCam=new THREE.PerspectiveCamera(38,1,.1,300);
-const orthoCam=new THREE.OrthographicCamera(-12,12,12,-12,-200,400);
-let camera=perspCam,isOrtho=false,xrayMode=false;
-const clipPlanes=[new THREE.Plane(new THREE.Vector3(-1,0,0),1e4),new THREE.Plane(new THREE.Vector3(0,-1,0),1e4),new THREE.Plane(new THREE.Vector3(0,0,-1),1e4)];
-renderer.clippingPlanes=clipPlanes;
+const camera=new THREE.PerspectiveCamera(38,1,.1,300);
 scene.add(new THREE.HemisphereLight(0xffffff,0x6a7078,.85));
 const sun=new THREE.DirectionalLight(0xffffff,.9);sun.position.set(10,20,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;scene.add(sun);scene.add(sun.target);
 // Neutral studio environment instead of grass and a sky gradient.
@@ -378,6 +615,7 @@ function build(){enforceOverall();syncFrames();
   const sections=memberSections(),col=sections.col[S.col],raf=sections.raf[S.raf],gir=sections.gir[S.gir],pur=sections.pur[S.pur];
   const P=(x,y,z)=>new THREE.Vector3(x-W/2,y,z-L/2);
   G={};const sched={};LAST.members=[];LAST.solids=[];
+  const REC={girt:[],post:[],purl:[]};   // supports for the tek screw pass
   GROUPS.forEach(([k])=>{G[k]=new THREE.Group();G[k].visible=S.vis[k];root.add(G[k]);sched[k]={qty:0,len:0,kg:0,unknown:0}});
   // Build a stable local coordinate frame: section Y is the member depth direction,
   // section X is flange width and section Z runs along the member.
@@ -394,6 +632,7 @@ function build(){enforceOverall();syncFrames();
     const len=a.distanceTo(b);
     // girt runs shorter than 1 m are left out (no short stubs at the apex, beside openings or between posts)
     if(k==="girt"&&len<1-1e-9)return;
+    if(k==="girt"||k==="post")REC[k].push({a:a.clone(),b:b.clone(),s,o});
     const preferredY=o.normal?new THREE.Vector3(...o.normal):new THREE.Vector3(0,1,0);
     const basis=memberBasis(a,b,preferredY);
     const assembly=new THREE.Group();
@@ -403,7 +642,7 @@ function build(){enforceOverall();syncFrames();
     // Adjust end-ring vertices along the rafter axis (not the whole mesh),
     // preserving the C-section cross-section and its slope.
     function clippedGeometry(mirror=1,shift=0){
-      const geo=(k==="brace"?new THREE.BoxGeometry(.05,.005,len):secGeo(s,len)).clone();
+      const geo=(k==="brace"?new THREE.BoxGeometry(s[1],s[2],len):secGeo(s,len)).clone();
       if((k==="post"&&o.roofUnderside)||(k==="col"&&o.topAt)){
         // Cut only the top end ring to the underside of the sloping rafter.
         // The bottom end remains level at GFL. The profile is not stretched.
@@ -442,11 +681,11 @@ function build(){enforceOverall();syncFrames();
       // Independent channel solids, their flat web faces opposing at the
       // centre plane. Zero artificial display gap: visible seam is real geometry.
       // Two profile webs occupy x=[-t,0] and [0,t], respectively.
-      const t=s[5];
+      const t=s[5],po=pairOffM(s);
       for(const sign of [-1,1]){
-        const mesh=new THREE.Mesh(clippedGeometry(sign,sign*t/2),MAT[k]);
+        const mesh=new THREE.Mesh(clippedGeometry(sign,sign*po),MAT[k]);
         mesh.scale.x=sign;
-        mesh.position.x=sign*t/2;
+        mesh.position.x=sign*po;
         mesh.castShadow=true;mesh.material.side=THREE.DoubleSide;
         assembly.add(mesh);
         const edge=new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry,15),
@@ -480,9 +719,7 @@ function build(){enforceOverall();syncFrames();
     const count=double?2:1,e=sched[k];e.qty+=count;e.len+=len*count;
     if(s[3]!=null)e.kg+=len*s[3]*count;else e.unknown=(e.unknown||0)+count;
     const r=v=>Math.round(v*1000);
-    const info={...(o.meta||{}),tag:o.tagOverride||tag||k.toUpperCase(),kind:k,frame:o.frame??null,opensToward:(k==="col"||k==="raf")&&!double?"+Y":null,section:s[0],quantity:count,backToBack:double,massKgPerM:s[3],lenMm:Math.round(len*1000),kgTotal:s[3]!=null?+(len*s[3]*count).toFixed(1):null,start:[r(a.x+W/2),r(a.z+L/2),r(a.y)],end:[r(b.x+W/2),r(b.z+L/2),r(b.y)]};
-    assembly.traverse(ch=>{if(ch.isMesh)ch.userData.cadInfo=info});
-    LAST.members.push(info);
+    LAST.members.push({...(o.meta||{}),tag,kind:k,frame:o.frame??null,opensToward:(k==="col"||k==="raf")&&!double?"+Y":null,section:s[0],quantity:count,backToBack:double,massKgPerM:s[3],start:[r(a.x+W/2),r(a.z+L/2),r(a.y)],end:[r(b.x+W/2),r(b.z+L/2),r(b.y)]});
   }
   // GEOMETRY DATUMS (metres): S.H is the roof support line at the eave.
   // Column centre-lines at x=0,W; the inner column face is offset by half
@@ -500,8 +737,8 @@ function build(){enforceOverall();syncFrames();
   let colTopL=S.eaves?hAt(-eaveWallOff)+eaveCrown-COL_TOP_DROP:H,colTopR=S.eaves?hAt(W+eaveWallOff)+eaveCrown-COL_TOP_DROP:hAt(W);
   if(S.colTops){if(S.colTops.B!=null)colTopL=S.colTops.B;if(S.colTops.A!=null)colTopR=S.colTops.A}   // flush with the standard haunch bracket top (set by the designer)
   // Purlins and eaves C run to the OUTSIDE face of the end rafters (single C or back-to-back pair).
-  const rafOut=i=>(S.system==="cold"&&S.frames[i]==="double"&&raf[4]==="mc")?raf[1]+raf[5]/2:raf[1]/2;
-  const ovhM=Math.max(0,(+S.overhang||0)/1000);const zEnd0=-rafOut(0)-ovhM,zEnd1=L+rafOut(zs.length-1)+ovhM;
+  const rafOut=i=>(S.system==="cold"&&S.frames[i]==="double"&&raf[4]==="mc")?raf[1]+pairOffM(raf):raf[1]/2;
+  const zEnd0=-rafOut(0),zEnd1=L+rafOut(zs.length-1);
   const eh0=endHalfM(0,col),ehN=endHalfM(zs.length-1,col),flush=S.gableflush;
   // No clash with the roof purlins: where a purlin sits over a column, its top is raked from the eaves-purlin top
   // at the outside face, keeping 3 mm below every purlin cross-section (same rule as the drawings).
@@ -562,14 +799,7 @@ function build(){enforceOverall();syncFrames();
       const slab=new THREE.Mesh(new THREE.BoxGeometry(slabW,th,slabL),
         new THREE.MeshStandardMaterial({color:0xd2d4d6,roughness:.95}));
       slab.renderOrder=0;
-      slab.position.set(0,-th/2,0);slab.receiveShadow=true;slab.userData={tag:"Slab",thicknessMm:f.slab,overallWidthMm:external.width,overallLengthMm:external.length,cadInfo:{tag:"SLAB",section:`${f.slab} mm concrete slab`,lenMm:Math.round(external.length),start:[0,0,-f.slab],end:[Math.round(external.width),Math.round(external.length),0]}};G.foot.add(slab);
-      if(S.edgeBeam&&S.edgeBeam.enabled){
-        const bw=Math.max(.15,(+S.edgeBeam.width||300)/1000),bd=Math.max(th+.05,(+S.edgeBeam.depth||300)/1000),drop=bd-th;
-        const ebMat=new THREE.MeshStandardMaterial({color:0xb8bcc0,roughness:.92});
-        const addEB=(wx,wz,px,pz,lbl)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(wx,drop,wz),ebMat);m.position.set(px,-th-drop/2,pz);m.receiveShadow=true;m.userData.cadInfo={tag:"EB1",section:`Edge beam ${Math.round(bw*1000)}×${Math.round(bd*1000)}`,lenMm:Math.round(Math.max(wx,wz)*1000),frame:lbl};G.foot.add(m)};
-        addEB(bw,slabL,-slabW/2+bw/2,0,"Left edge");addEB(bw,slabL,slabW/2-bw/2,0,"Right edge");
-        addEB(slabW-2*bw,bw,0,-slabL/2+bw/2,"Front edge");addEB(slabW-2*bw,bw,0,slabL/2-bw/2,"Rear edge");
-      }
+      slab.position.set(0,-th/2,0);slab.receiveShadow=true;slab.userData={tag:"Slab",thicknessMm:f.slab,overallWidthMm:external.width,overallLengthMm:external.length};G.foot.add(slab);
     }
   }
   // Eaves members have two physical reference planes:
@@ -597,93 +827,115 @@ function build(){enforceOverall();syncFrames();
         mem("eave",P(xCenter,yCenter,b===0?zEnd0:zs[b]),P(xCenter,yCenter,b===zs.length-2?zEnd1:zs[b+1]),eaveSec,{normal:[0,1,0],mirrorSingle:!left,meta});
     });
   }
-  // Connection models are separate visual objects, not haunch triangles.
-  const cm=new THREE.MeshStandardMaterial({color:0x75818e,metalness:.65,roughness:.36,side:THREE.DoubleSide});
-  const boltMat=new THREE.MeshStandardMaterial({color:0x323b43,metalness:.6,roughness:.38});
-  function plate(center,w,h,thick,angle=0){
-    const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,thick),cm);
-    m.position.copy(center);m.rotation.z=angle;m.castShadow=true;G.conn.add(m);return m;
+  /* ---------------------------------------------------------------------------------------------
+     PORTAL BRACKETS — from the engineer's standard details (catalogue passed in as S.brackets by the
+     designer: HB haunch, APB apex and SED base brackets for this column depth and roof pitch).
+     Plate outlines and holes traced from the embedded detail sheets where a view exists (geo), otherwise
+     built from the catalogue bolt positions. All plates 3 mm. Haunch / apex: one plate on the flat web back of a single C, two plates between
+     the webs of a back-to-back pair. Base: SED angle inside each C against the web.
+     Bolt holes Ø18 with M16 bolts; base cleats with 2 epoxy anchors 125 into the slab.
+     --------------------------------------------------------------------------------------------- */
+  const BR=S.system==="cold"&&S.brackets?S.brackets:null;
+  LAST.brackets=[];
+  {
+    const names=BR?[BR.L&&BR.L.mark,BR.R&&BR.R.mark!==(BR.L&&BR.L.mark)&&BR.R.mark,BR.apex&&BR.apex.mark,BR.base&&BR.base.mark].filter(Boolean):[];
+    $("conn-status").textContent=S.system==="hot"?"Hot-rolled UB portals: no standard cold-formed brackets.":
+      names.length?`Standard brackets: ${names.join(", ")} (3 mm plate, M16 bolts).`:
+      `MC ${Math.round(col[2]*1000)} at ${S.pitch}°: no standard bracket in the details — connections to the engineer.`;
   }
-  function bolt(x,y,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.035,8),boltMat);m.rotation.x=Math.PI/2;m.position.copy(P(x,y,z));G.conn.add(m)}
-  const connectionMap={200:{knee:"HB5200",apex:"APB-series 200",base:"DB2004H3b",bolt:"M12"},250:{knee:"HB5250",apex:"APB-series 250",base:"DB2504H3b",bolt:"M16"}};
-  const depthMm=Math.round(col[2]*1000),standard=S.system==="cold"?connectionMap[depthMm]:null;
-  const status=S.system==="hot"?"Hot-rolled UB connections: no Fairdinkum cold-formed standard assigned.":standard?`MC ${depthMm}: ${standard.knee} knee, ${standard.base} base; apex bracket varies with roof pitch and detail. Schematic connection geometry only.`:`MC ${depthMm}: no matching connection preset confirmed; manually specify bracket and fasteners.`;
-  $("conn-status").textContent=status;
-  const connLib=(typeof CONNECTIONS!=='undefined')?CONNECTIONS:null;
-  if(S.connections!==false&&S.system==="cold"&&connLib){
-    const dCol=Math.round(col[2]*1000),dRaf=Math.round(raf[2]*1000),pitchDeg=Math.round(S.pitch);
-    const hbLow=connLib.haunch.find(b=>b.depth===dCol&&Math.abs(b.pitch-S.pitch)<.51&&b.pos==="lower");
-    const hbUp=S.type==="skillion"?connLib.haunch.find(b=>b.depth===dCol&&Math.abs(b.pitch-S.pitch)<.51&&b.pos==="upper"):hbLow;
-    const apb=S.type==="gable"?connLib.apex.find(b=>b.depth===dCol&&Math.abs(b.pitch-S.pitch)<.51):null;
-    const sed=connLib.base.find(b=>b.depth===dCol);
-    const plT=(connLib.plateThickness||3)/1000;
-    const plMat=new THREE.MeshStandardMaterial({color:0x475569,metalness:.68,roughness:.32,side:THREE.DoubleSide});
-    const ancMat=new THREE.MeshStandardMaterial({color:0x94a3b8,metalness:.75,roughness:.25});
-    const addBolt3=(x,y,z,diaMm,lenM,axis="z",info=null)=>{
-      const r=(diaMm/2)/1000,m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,lenM,8),boltMat);
-      if(axis==="z")m.rotation.x=Math.PI/2;else if(axis==="x")m.rotation.z=Math.PI/2;
-      m.position.copy(P(x,y,z));if(info)m.userData.cadInfo=info;G.conn.add(m);
+  if(BR){
+    const T=(BR.T||3)/1000,mm=v=>v/1000,tw=col[5]||.0015,dC=col[2],wC=col[1];
+    const PM=MAT.conn,BM=new THREE.MeshStandardMaterial({color:0x2f3a44,metalness:.7,roughness:.35});
+    const edgeMat=new THREE.LineBasicMaterial({color:0x303943,transparent:true,opacity:.8});
+    const BOLT_R=.008,HOLE_R=.009,HEAD_R=.012,HEAD_H=.010;
+    const geoCache={};
+    const cyl=(r,h,n)=>{const k=r+"|"+h.toFixed(5)+"|"+n;return geoCache[k]||(geoCache[k]=new THREE.CylinderGeometry(r,r,h,n))};
+    const sched_=(mark,qty,kg,where,frame)=>{sched.conn.qty+=qty;sched.conn.kg+=qty*(kg||0);LAST.brackets.push({mark,qty,kgEach:kg||null,where,frame})};
+    /* a flat plate: outline + holes in the frame plane (x,y in metres), from zFace extruded T towards dir */
+    function plateXY(poly,holes,zFace,dir){
+      const sh=new THREE.Shape();poly.forEach(([x,y],q)=>q?sh.lineTo(x,y):sh.moveTo(x,y));
+      for(const [x,y] of holes){const h=new THREE.Path();h.absarc(x,y,HOLE_R,0,Math.PI*2,true);sh.holes.push(h)}
+      const g=new THREE.ExtrudeGeometry(sh,{depth:T,bevelEnabled:false,curveSegments:10});
+      const z0=dir>0?zFace:zFace-T;g.translate(-W/2,0,z0-L/2);
+      const m=new THREE.Mesh(g,PM);m.castShadow=true;G.conn.add(m);
+      const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,20),edgeMat);G.conn.add(e);
+    }
+    /* bolt through the stack along z (frame-plane hole at x,y), head and nut both ends */
+    function boltZ(x,y,za,zb){
+      const lo=Math.min(za,zb)-.004,hi=Math.max(za,zb)+.006,len=hi-lo;
+      const b=new THREE.Mesh(cyl(BOLT_R,len,10),BM);b.rotation.x=Math.PI/2;b.position.copy(P(x,y,(lo+hi)/2));G.conn.add(b);
+      for(const [zc] of [[lo-HEAD_H/2],[hi-.004]]){const h=new THREE.Mesh(cyl(HEAD_R,HEAD_H,6),BM);h.rotation.x=Math.PI/2;h.position.copy(P(x,y,zc));G.conn.add(h)}
+    }
+    function box(x0,x1,y0,y1,z0,z1){
+      const g=new THREE.BoxGeometry(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0));
+      const m=new THREE.Mesh(g,PM);m.position.copy(P((x0+x1)/2,(y0+y1)/2,(z0+z1)/2));m.castShadow=true;G.conn.add(m);
+      const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),edgeMat);e.position.copy(m.position);G.conn.add(e);
+    }
+    /* rafter segments, exactly as the members: top face on the roof datum, square ends */
+    const segs=[];
+    for(let j=0;j<tp.length-1;j++){
+      const A=tp[j],B=tp[j+1],ln=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/ln,uy=(B[1]-A[1])/ln,nx=-uy,ny=ux,d=raf[2];
+      const xb=j===0?columnInside:A[0],xe=j===tp.length-2?W-columnInside:B[0];
+      const s0=(xb-A[0]-Math.min(0,uy*d))/ux,s1=(xe-A[0]-Math.max(0,uy*d))/ux;
+      segs.push({A,ux,uy,nx,ny,d,s0,s1,top:s=>[A[0]+ux*s,A[1]+uy*s],bot:s=>[A[0]+ux*s-nx*d,A[1]+uy*s-ny*d],
+        axis:(s,off)=>[A[0]+ux*s-nx*(d/2-off),A[1]+uy*s-ny*(d/2-off)],sAtX:(x,onBot)=>(x-A[0]+(onBot?nx*d:0))/ux});
+    }
+    /* plate stacks per frame: [plate faces], bolt span */
+    const stackOf=i=>{
+      const z=zs[i],double=S.frames[i]==="double";
+      if(double){const po=pairOffM(col);return{plates:[[z,-1],[z,1]],za:z-po-tw,zb:z+po+tw,count:2,webs:[[z-po,1],[z+po,-1]]}}
+      const sb=(i===0)?1:-1,back=z+sb*wC/2;             // flat web back (faces the shed interior at the end frames)
+      return{plates:[[back,sb]],za:back-sb*tw,zb:back+sb*T,count:1,webs:[[back,sb]]};
     };
-    const addBox3=(x,y,z,wx,wy,wz,rz,mat,info)=>{
-      const m=new THREE.Mesh(new THREE.BoxGeometry(wx,wy,wz),mat||plMat);
-      m.position.copy(P(x,y,z));m.rotation.z=rz||0;m.castShadow=true;if(info)m.userData.cadInfo=info;G.conn.add(m);
+    /* ---- HB haunch brackets ---- */
+    const knee=(hb,left,i,st)=>{
+      const seg=segs[left?0:segs.length-1],xc=left?0:W,so=left?-1:1,xo=xc+so*dC/2,xf=xc-so*dC/2,k=left?1:-1,se=left?seg.s0:seg.s1;
+      const top=seg.top(seg.sAtX(xf,false))[1]+mm(hb.plateTopAboveRafterTop);
+      const Hc=mm(Math.max(...hb.col.map(c=>c.at))+(dC<=.25?65:35)),La=mm(Math.max(...hb.raf.map(r=>r.at))+45),sf=se+k*La;
+      const tF=seg.top(seg.sAtX(xf,false)),bF=seg.bot(seg.sAtX(xf,true));
+      let poly=[[xo,top],[xf,top],tF,seg.top(sf),seg.bot(sf),bF,[xf,top-Hc],[xo,top-Hc]];
+      let holes=[...hb.col.map(c=>[xc+mm(c.off),top-mm(c.at)]),...hb.raf.map(r=>seg.axis(se+k*mm(r.at),mm(r.off)))];
+      // traced from the standard detail sheet: x from the column centreline towards the rafter, y down from the plate top (mm)
+      if(hb.geo){const toW=([lx,ly])=>[xc+k*mm(lx),top-mm(ly)];poly=hb.geo.outline.map(toW);holes=hb.geo.holes.map(toW)}
+      for(const [zf,dir] of st.plates)plateXY(poly,holes,zf,dir);
+      for(const [x,y] of holes)boltZ(x,y,st.za,st.zb);
+      sched_(hb.mark,st.count,hb.kg,left?"haunch B":"haunch A",i+1);
+    };
+    /* ---- APB apex brackets ---- */
+    const apex=(ab,i,st)=>{
+      const a=segs[0],b=segs[1],La=mm(Math.max(...ab.raf.map(r=>r.at))+35),sfa=a.s1-La,sfb=b.s0+La;
+      const peak=[W/2,hAt(W/2)],bc=a.bot(a.s1);
+      let poly=[peak,b.top(sfb),b.bot(sfb),[W/2,bc[1]],a.bot(sfa),a.top(sfa)];
+      let holes=[...ab.raf.map(r=>a.axis(a.s1-mm(r.at),mm(r.off))),...ab.raf.map(r=>b.axis(b.s0+mm(r.at),mm(r.off)))];
+      // traced from the standard detail sheet: x from the apex centreline, y down from the peak of the roof datum (mm)
+      if(ab.geo){const toW=([lx,ly])=>[W/2+mm(lx),peak[1]-mm(ly)];poly=ab.geo.outline.map(toW);holes=ab.geo.holes.map(toW)}
+      for(const [zf,dir] of st.plates)plateXY(poly,holes,zf,dir);
+      for(const [x,y] of holes)boltZ(x,y,st.za,st.zb);
+      sched_(ab.mark,st.count,ab.kg,"apex",i+1);
+    };
+    /* ---- SED base brackets: angle inside each C, upright leg on the web, horizontal leg on the slab ---- */
+    const base=(sb_,i,st)=>{
+      const Lc=mm(sb_.L),D=mm(sb_.D||(dC<=.25?110:135)),H=.075,boltY=.035;
+      for(const x of [0,W])for(const [wf,dir] of st.webs){      // wf = web face towards the plates; the C opens towards -dir
+        const zi=wf-dir*tw,o=-dir;                                 // inner face of the web, cleat grows into the C
+        box(x-Lc/2,x+Lc/2,0,H,zi,zi+o*T);
+        box(x-Lc/2,x+Lc/2,0,T,zi,zi+o*D);
+        for(const k2 of [-1,1]){boltZ(x+k2*mm(sb_.boltCrs)/2,boltY,wf,zi+o*T);
+          const ax=x+k2*mm(sb_.anchorCrs)/2,az=zi+o*(T+(D-T)/2),rod=new THREE.Mesh(cyl(BOLT_R,.125+T+.02,10),BM);
+          rod.position.copy(P(ax,(T+.02-.125)/2,az));G.conn.add(rod);
+          const nut=new THREE.Mesh(cyl(HEAD_R,HEAD_H,6),BM);nut.position.copy(P(ax,T+HEAD_H/2,az));G.conn.add(nut)}
+        sched_(sb_.mark,1,sb_.kg,x===0?"base B":"base A",i+1);
+      }
     };
     zs.forEach((z,i)=>{
-      const dbl=S.frames[i]==="double",colT=col[5]||.0024,colW=col[1];
-      const zPlOffs=dbl?[-colT-.004,colT+.004]:[i===0?colW/2-.004:-colW/2+.004];
-      const bLen=dbl?(colT*2+.032):.028;
-      // SED Base cleats + column bolts + epoxy anchors into slab
-      if(sed){
-        const cL=sed.L/1000,cH=.075,cD=(sed.depth<=250?.11:.135),cT=(sed.t||3)/1000,bDia=sed.bolt==="M12"?12:16;
-        const cleatSigns=dbl?[-1,1]:[i===0?-1:1];
-        for(const x of [0,W]){
-          const info={tag:sed.mark,section:`${sed.mark} base cleat (${sed.t} mm)`,lenMm:sed.L,frame:i+1,kgTotal:sed.kg};
-          for(const sg of cleatSigns){
-            const zWeb=dbl?z+sg*(colT+cT/2):z+sg*(-colW/2+colT+cT/2);
-            addBox3(x,cH/2,zWeb,cL,cH,cT,0,plMat,info);
-            addBox3(x,cT/2,zWeb+sg*(cD/2),cL,cT,cD,0,plMat,info);
-            for(const k2 of [-1,1]){
-              const ax=x+k2*(sed.anchorCrs/2000),az=zWeb+sg*(cD/2);
-              const am=new THREE.Mesh(new THREE.CylinderGeometry((bDia/2)/1000,(bDia/2)/1000,.14,8),ancMat);
-              am.position.copy(P(ax,-.045,az));am.userData.cadInfo={tag:sed.bolt,section:sed.anchor,lenMm:125,frame:i+1};G.conn.add(am);
-            }
-          }
-          for(const k2 of [-1,1])addBolt3(x+k2*(sed.boltCrs/2000),.035,z,bDia,bLen,"z",{tag:sed.bolt,section:`${sed.bolt} 8.8/S base bolt`,lenMm:Math.round(bLen*1000),frame:i+1});
-        }
-      }
-      // Knee Haunch Brackets (HB*)
-      for(const [side,x,topY,brk,sgX] of [["B",0,colTopL,hbLow,1],["A",W,colTopR,hbUp,-1]]){
-        if(!brk)continue;
-        const info={tag:brk.mark,section:`${brk.mark} (${connLib.plateThickness||3} mm plate, ${brk.bolts}-${brk.bolt})`,lenMm:Math.round(col[2]*1000),frame:i+1,kgTotal:brk.kg};
-        const rAng=(S.type==="gable"?(side==="B"?1:-1):1)*S.pitch*Math.PI/180;
-        for(const zo of zPlOffs){
-          addBox3(x,topY-.24,z+zo,col[2]*.96,.48,plT,0,plMat,info);
-          addBox3(x+sgX*(col[2]/2+.14),hAt(x+sgX*(col[2]/2+.14))-raf[2]/2,z+zo,.36,raf[2]*.95,plT,rAng,plMat,info);
-        }
-        for(const h of brk.col)addBolt3(x+sgX*(h.off/1000),topY-h.at/1000,z,16,bLen,"z",{tag:"M16",section:"M16 8.8/S knee bolt",lenMm:Math.round(bLen*1000),frame:i+1});
-        for(const h of brk.raf){
-          const ux=Math.cos(rAng)*sgX,uy=Math.sin(rAng)*sgX,nx=-Math.sin(rAng),ny=Math.cos(rAng);
-          const rx=x+sgX*(col[2]/2)+ux*(h.at/1000)+nx*(h.off/1000);
-          const ry=hAt(x+sgX*(col[2]/2))-raf[2]/2+uy*(h.at/1000)+ny*(h.off/1000);
-          addBolt3(rx,ry,z,16,bLen,"z",{tag:"M16",section:"M16 8.8/S knee bolt",lenMm:Math.round(bLen*1000),frame:i+1});
-        }
-      }
-      // Apex Bracket (APB*) for gable
-      if(S.type==="gable"&&apb){
-        const info={tag:apb.mark,section:`${apb.mark} (${connLib.plateThickness||3} mm apex plate, ${apb.bolts}-${apb.bolt})`,lenMm:480,frame:i+1,kgTotal:apb.kg};
-        const yAp=hAt(W/2)-raf[2]/2;
-        for(const zo of zPlOffs)addBox3(W/2,yAp-.02,z+zo,.52,raf[2]*.92,plT,0,plMat,info);
-        for(const sg of [-1,1]){
-          const rAng=-sg*S.pitch*Math.PI/180,ux=Math.cos(rAng)*sg,uy=Math.sin(rAng)*sg,nx=-Math.sin(rAng),ny=Math.cos(rAng);
-          for(const h of apb.raf)addBolt3(W/2+ux*(h.at/1000)+nx*(h.off/1000),yAp+uy*(h.at/1000)+ny*(h.off/1000),z,16,bLen,"z",{tag:"M16",section:"M16 8.8/S apex bolt",lenMm:Math.round(bLen*1000),frame:i+1});
-        }
-      }
-      // Back-to-back stitch bolts at 500 mm centres
-      if(dbl){
-        for(const [x,topY] of [[0,colTopL],[W,colTopR]])for(let yy=.6;yy<topY-.5;yy+=.5)addBolt3(x,yy,z,12,bLen,"z",{tag:"SB",section:"M12 back-to-back stitch bolt @ 500",lenMm:Math.round(bLen*1000),frame:i+1});
-      }
+      const st=stackOf(i);
+      if(BR.L)knee(BR.L,true,i,st);
+      if(BR.R)knee(BR.R,false,i,st);
+      if(BR.apex&&S.type==="gable")apex(BR.apex,i,st);
+      if(BR.base)base(BR.base,i,st);
     });
   }
+  // No triangular haunch solids are generated.
 
   // Wall girts: first CENTRELINE 150 mm above the slab top (datum 0).
   // Subsequent girts are evenly distributed up to the highest side-wall
@@ -923,134 +1175,205 @@ function build(){enforceOverall();syncFrames();
       const x=ax+ux*d,y=ay+uy*d;
       const px2=x-uy*po,py=y+ux*po;
       mem("pur",P(px2,py,zEnd0),P(px2,py,zEnd1),pur,{normal:[-uy,ux,0]});
+      REC.purl.push({x,y,ux,uy});
     }
   }
-  // 50 mm wide x 5 mm thick flat-bar X bracing. Section Y is the
-  // support normal (5 mm thickness); section X lies in the support plane.
+  /* ---------------------------------------------------------------------------------------------
+     STRAP BRACING — standard detail "TYPICAL WALL BRACE DETAIL": 50 x 0.95 G550 strap, single or doubled
+     (S.strapLayers from the designer's strap check), on the outside column face behind the girts, fixed with
+     6-14g tek screws each end. Ends within 200 of the slab at the foot and of the EP1 underside at the top.
+     Each strap runs 45 mm past the column line so the screw group sits on the column flange.
+     Roof straps: same strap on the rafter top face, under the purlins.
+     --------------------------------------------------------------------------------------------- */
+  const STRAP_T=.00095,strapLayers=Math.max(1,Math.min(2,Math.round(+S.strapLayers||1)));
+  const strapSec=["Strap 50x0.95",.05,STRAP_T,.373,"flat",STRAP_T,0];
+  const strapEnds=[],strapBodies=[];      // {p (column-face point at the screw group centre), u (along strap, into the bay), n (outward), stack}
   if(S.brace){
-    const flat=["FB 50x5",.05,.005,1.9625,"flat",.005,0];
     const selected=(side,i)=>S.braceBays[side+"-"+i]??(i===0||i===S.bays.length-1);
-    const xBrace=(a,b,c,d,normal)=>{
-      mem("brace",a,b,flat,{normal});
-      mem("brace",c,d,flat,{normal});
+    const EXT=.045;
+    /* one diagonal: a,b in model coords [x,y,z] on the support face; n outward; layer offset k0 */
+    const strap=(a,b,n,k0,wall,frames)=>{
+      const v=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...v),u=v.map(c=>c/l);
+      const A=a.map((c,i)=>c-u[i]*EXT),B=b.map((c,i)=>c+u[i]*EXT);
+      for(let k=0;k<strapLayers;k++){const off=STRAP_T*(k0+k+.5);
+        mem("brace",P(A[0]+n[0]*off,A[1]+n[1]*off,A[2]+n[2]*off),P(B[0]+n[0]*off,B[1]+n[1]*off,B[2]+n[2]*off),strapSec,{normal:n,meta:{strap:true,layer:k+1,wall}})}
+      strapEnds.push({p:a,u,n,stack:STRAP_T*(k0+strapLayers),frame:frames[0],roof:!wall},{p:b,u:u.map(c=>-c),n,stack:STRAP_T*(k0+strapLayers),frame:frames[1],roof:!wall});
+      strapBodies.push({a,b,u,n,top:STRAP_T*(k0+strapLayers),wall});
     };
-    const pitchRad=S.pitch*Math.PI/180;
-    for(let b=0;b<zs.length-1;b++){
-      const z0=zs[b],z1=zs[b+1];
-      // Wall bars bear on the OUTSIDE column face (passing behind the girts).
-      const y0=.15,y1=Math.max(y0+.1,H-.25);
-      const left=-columnOutside-.0025,right=W+columnOutside+.0025,wz0=z0,wz1=z1;
-      if(selected("left",b))
-        xBrace(P(left,y0,wz0),P(left,y1,wz1),P(left,y1,wz0),P(left,y0,wz1),[-1,0,0]);
-      if(selected("right",b))
-        xBrace(P(right,y0,wz0),P(right,y1,wz1),P(right,y1,wz0),P(right,y0,wz1),[1,0,0]);
+    const eaveUnder=x=>S.eaves?hAt(x)+eaveCrown-eaveSec[2]:hAt(x);
+    for(let bb=0;bb<zs.length-1;bb++){
+      const z0=zs[bb],z1=zs[bb+1];
+      for(const [key,xs,n] of [["left",-columnOutside,[-1,0,0]],["right",W+columnOutside,[1,0,0]]]){
+        if(!selected(key,bb))continue;
+        const xw=key==="left"?-eaveWallOff:W+eaveWallOff,yTop=Math.min(eaveUnder(xw)-.15,(key==="left"?colTopL:colTopR)-.15),y0=.15,y1=Math.max(y0+.3,yTop);
+        // the screw group sits on the column flange: single C at the column line, back-to-back pair on the flange towards the bay
+        const zIn=(i,dir)=>{const dbl=S.frames[i]==="double";return zs[i]+(dbl?dir*(pairOffM(col)+col[1]/2):0)};
+        const za=zIn(bb,1),zb=zIn(bb+1,-1);
+        strap([xs,y0,za],[xs,y1,zb],n,0,key,[bb,bb+1]);
+        strap([xs,y1,za],[xs,y0,zb],n,strapLayers,key,[bb,bb+1]);
+      }
       for(let side=0;side<tp.length-1;side++){
         const key=side===0?"roofL":"roofR";
-        if(!selected(key,b))continue;
-        const A=tp[side],B=tp[side+1];
-        const dx=B[0]-A[0],dy=B[1]-A[1],length=Math.hypot(dx,dy);
-        const nx=-dy/length,ny=dx/length;
-        // Roof bars bear on the rafter TOP face (passing under the purlins), from the inside column face to the apex,
-        // 30 mm short of the column top and the opposite rafter.
-        const D=-.0025,xa=side===0?columnInside+.03:W/2+.03,xb=side===tp.length-2?W-columnInside-.03:W/2-.03;
-        const p=(x,z)=>P(x-nx*D,hAt(x)-ny*D,z);
-        xBrace(p(xa,z0),p(xb,z1),p(xa,z1),p(xb,z0),[nx,ny,0]);
+        if(!selected(key,bb))continue;
+        const A=tp[side],B=tp[side+1],dx=B[0]-A[0],dy=B[1]-A[1],length=Math.hypot(dx,dy),nx=-dy/length,ny=dx/length;
+        const xa=side===0?columnInside+.03:W/2+.03,xb=side===tp.length-2?W-columnInside-.03:W/2-.03;
+        const p=(x,z)=>[x,hAt(x),z],zr=(i,dir)=>zs[i]+(S.frames[i]==="double"?dir*(pairOffM(raf)+raf[1]/2):0);
+        strap(p(xa,zr(bb,1)),p(xb,zr(bb+1,-1)),[nx,ny,0],0,null,[bb,bb+1]);
+        strap(p(xa,zr(bb+1,-1)),p(xb,zr(bb,1)),[nx,ny,0],strapLayers,null,[bb+1,bb]);
       }
     }
   }
+  /* ---------------------------------------------------------------------------------------------
+     FIXINGS — counted exactly as the designer's parts list (one rule for both):
+     * purlins and girts: Metalcraft fixings table, S.fixings.{pur,girt} = {n, g} screws per connection
+       (single span fixS / lapped fixL). Runs are cut into pieces over the portals like the parts list
+       (single span = one bay; lapped = up to two bays, lapped 15 % of the longer span past the joint;
+       container-length splits); every piece end is one connection of n screws on the support it lands on,
+       n/2 through each foot of the top hat, on that piece's half of the support flange.
+     * end-wall girt ends: at a column / post -> n screws (flush girts: a 120x80x2 L bracket, 165 deep,
+       4-14g to the support and 4-14g to the girt, in place of the n); at the gable rafter -> n screws through
+       the trimmed girt into the portal web plus a 3 mm girt cleat with 4-12g tek screws (typical details).
+     * eaves purlin: EPB150S (single) / EPB150D (back-to-back) bracket at every column, 4-14g each.
+     * straps (wall and roof): 6-14g each end through every layer; one tensioner per strap.
+     --------------------------------------------------------------------------------------------- */
+  {
+    const SC=[];const cnt={purlin:0,girt:0,girtLBracket:0,girtCleat:0,eave:0,strap:0};
+    const add=(p,d,len,kind)=>{SC.push({p,d,len});cnt[kind]=(cnt[kind]||0)+1};
+    const FX=S.system==="cold"?S.fixings:null;
+    const hat=s=>HAT_GEO[Math.round(s[2]*1000)]||{W:s[1]*1000,B:s[1]*600};
+    const footU=s=>{const h=hat(s);return (h.B/2+h.W/2)/2000};
+    const tR=raf[5]||.0015,tC=col[5]||.0015,tP=pur[5]||.0012,tG=gir[5]||.001,mmm=v=>v/1000;
+    const plateM=MAT.conn,edgeM=new THREE.LineBasicMaterial({color:0x303943,transparent:true,opacity:.8});
+    const solid=(geo,at,q)=>{const m=new THREE.Mesh(geo,plateM);m.position.copy(at);if(q)m.quaternion.copy(q);m.castShadow=true;G.conn.add(m);const e=new THREE.LineSegments(new THREE.EdgesGeometry(geo),edgeM);e.position.copy(at);if(q)e.quaternion.copy(q);G.conn.add(e)};
+    const boxW=(x0,x1,y0,y1,z0,z1)=>solid(new THREE.BoxGeometry(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)),P((x0+x1)/2,(y0+y1)/2,(z0+z1)/2));
+    const extraBr=(mark,kg)=>{sched.conn.qty++;sched.conn.kg+=kg||0;LAST.brackets.push({mark,qty:1,kgEach:kg||null})};
+    /* parts-list pieces of a run along the building (z0..z1, m) -> [{z, side}] piece ends (side +1: the piece lies towards +z) */
+    const lapped=!!(FX&&FX.lapped)&&S.bays.length>1,maxL=FX&&FX.maxL||11.8;
+    const lapAt=z=>{const k=zs.findIndex(v=>Math.abs(v-z)<.001);return k<0?0:.15*Math.max(S.bays[k-1]||0,S.bays[k]||0)/2};
+    const pieceEnds=(z0,z1)=>{const inner=zs.filter(z=>z>z0+.3&&z<z1-.3);let cuts=[z0,...inner,z1];
+      if(lapped){const g2=[cuts[0]];let i=0;while(i<cuts.length-1){let j=Math.min(i+2,cuts.length-1);if(cuts[j]-cuts[i]>maxL)j=i+1;g2.push(cuts[j]);i=j}cuts=g2}
+      const ends=[];for(let i=0;i<cuts.length-1;i++){let a=cuts[i],b=cuts[i+1];if(lapped){if(i>0)a-=lapAt(cuts[i]);if(i<cuts.length-2)b+=lapAt(cuts[i+1])}
+        const L_=b-a,n=Math.ceil(L_/maxL-1e-9);for(let k=0;k<n;k++){ends.push({z:a+L_*k/n,side:1},{z:a+L_*(k+1)/n,side:-1})}}
+      return ends};
+    const nearestFrame=z=>{let bi=0;zs.forEach((v,i)=>{if(Math.abs(v-z)<Math.abs(zs[bi]-z))bi=i});return bi};
+    /* along-run screw stations on the support flange: whole flange when one end lands there, else that piece's half */
+    const stations=(i,side,shared,k,w,po)=>{const zc=zs[i],dbl=S.frames[i]==="double";let zones;
+      if(dbl){zones=[[zc-po-w,zc-po],[zc+po,zc+po+w]];if(shared)zones=[side>0?zones[1]:zones[0]]}
+      else{zones=[[zc-w/2+.008,zc+w/2-.008]];if(shared)zones=[side>0?[zc+.004,zc+w/2-.008]:[zc-w/2+.008,zc-.004]]}
+      const out=[];for(let j=0;j<k;j++){const zn=zones[j%zones.length],m=Math.floor(j/zones.length),per=Math.ceil(k/zones.length);out.push(zn[0]+(zn[1]-zn[0])*(m+.5)/per)}return out};
+    const runScrews=(z0,z1,n,seat,into,stack,w,po,kind)=>{
+      const ends=pieceEnds(z0,z1),by={};for(const e of ends){const i=nearestFrame(e.z);(by[i]??=[]).push(e)}
+      for(const [i,list] of Object.entries(by))for(const e of list){const per=Math.max(1,Math.round(n/2));
+        for(const zz of stations(+i,e.side,list.length>1,per,w,po))for(const sg of [-1,1])add(seat(sg,zz),into,stack,kind)}};
+    if(FX&&FX.pur){
+      for(const q of REC.purl){const n=[-q.uy,q.ux,0],uf=footU(pur);
+        runScrews(zEnd0,zEnd1,FX.pur.n,(sg,z)=>[q.x+q.ux*sg*uf+n[0]*tP,q.y+q.uy*sg*uf+n[1]*tP,z],[-n[0],-n[1],0],tP+tR,raf[1],pairOffM(raf),"purlin")}
+    }
+    /* girts */
+    const posts=REC.post.map(r=>({x:r.a.x+W/2,z:r.a.z+L/2,y0:Math.min(r.a.y,r.b.y),y1:Math.max(r.a.y,r.b.y),d:(r.o.normal&&Math.abs(r.o.normal[0])>.5)?r.s[2]:r.s[1]}));
+    const rafU=x=>hAt(x)-raf[2]/Math.cos(S.pitch*Math.PI/180);
+    if(FX&&FX.girt)for(const r of REC.girt){
+      const a=[r.a.x+W/2,r.a.y,r.a.z+L/2],b=[r.b.x+W/2,r.b.y,r.b.z+L/2],n=r.o.normal||[1,0,0],h=r.s[2]/2,uf=footU(r.s);
+      const into=[-n[0],-n[1],-n[2]],nScrew=FX.girt.n,per=Math.max(1,Math.round(nScrew/2));
+      if(Math.abs(b[2]-a[2])>Math.abs(b[0]-a[0])){         // side wall: pieces over the portal columns
+        const xf=a[0]-n[0]*h+n[0]*tG;
+        runScrews(Math.min(a[2],b[2]),Math.max(a[2],b[2]),nScrew,(sg,z)=>[xf,a[1]+sg*uf,z],into,tG+tC,col[1],pairOffM(col),"girt");
+        continue;
+      }
+      /* end wall: one piece per panel (split at the container length like the parts list); each end classified */
+      const zf=a[2]-n[2]*h,x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y=a[1];
+      const sup=[...[0,W].map(x=>({x,d:col[2]})),...posts.filter(p=>Math.abs(p.z-zf)<.45&&y>=p.y0-.01&&y<=p.y1+.01)];
+      const nPieces=Math.ceil((x1-x0)/maxL-1e-9),ends=[];for(let k=0;k<nPieces;k++)ends.push({x:x0+(x1-x0)*k/nPieces,dir:1},{x:x0+(x1-x0)*(k+1)/nPieces,dir:-1});
+      for(const e of ends){
+        const s_=sup.find(q=>Math.abs(q.x-e.x)<=q.d/2+.03);
+        if(s_&&S.gableflush){                               // flush girt: L bracket in place of the n screws
+          const face=s_.x+e.dir*s_.d/2,yb=y-.0825,yt=y+.0825,T2=.002;
+          boxW(face,face+e.dir*T2,yb,yt,zf,zf+n[2]*.08);                 // 80 leg on the support side face
+          boxW(face,face+e.dir*.12,yb,yt,zf-n[2]*T2,zf);                 // 120 leg under the girt feet
+          for(const yy of [y-.05,y+.05])for(const zz of [.025,.055]){add([face+e.dir*T2,yy,zf+n[2]*zz],[-e.dir,0,0],T2+tC,"girtLBracket");add([face+e.dir*(zz+.03),yy,zf-n[2]*T2],[n[0],n[1],n[2]],T2+tG,"girtLBracket")}
+          extraBr("Girt L bracket 120x80x2",.52);continue;
+        }
+        if(s_){const zone=[s_.x-s_.d/2+.015,s_.x+s_.d/2-.015],own=[e.dir>0?Math.max(zone[0],e.x):zone[0],e.dir>0?zone[1]:Math.min(zone[1],e.x)];
+          for(let j=0;j<per;j++){const xx=own[0]+(own[1]-own[0])*(j+.5)/per;for(const sg of [-1,1])add([xx,y+sg*uf,zf+n[2]*tG],into,tG+tC,"girt")}
+          continue}
+        /* gable rafter end: trimmed girt screwed to the portal web + 3 mm girt cleat (4-12g) */
+        for(let j=0;j<per;j++){const xx=e.x+e.dir*(.015+.03*j);for(const sg of [-1,1])add([xx,y+sg*uf,zf+n[2]*tG],into,tG+tR,"girt")}
+        const xa=e.x-e.dir*.02,xb=e.x+e.dir*.10,yb=y-uf-.025,ru=x=>rafU(x)+.05,T3=.003;
+        const sh=new THREE.Shape();[[xa,yb],[xb,yb],[xb,ru(xb)],[xa,ru(xa)]].forEach(([x,yy],i)=>i?sh.lineTo(x-W/2,yy):sh.moveTo(x-W/2,yy));
+        const gC=new THREE.ExtrudeGeometry(sh,{depth:T3,bevelEnabled:false});gC.translate(0,0,(n[2]>0?zf:zf-T3)-L/2);
+        const mC=new THREE.Mesh(gC,plateM);mC.castShadow=true;G.conn.add(mC);G.conn.add(new THREE.LineSegments(new THREE.EdgesGeometry(gC),edgeM));
+        for(const xx of [xa+e.dir*.03,xb-e.dir*.03]){add([xx,ru(xx)-.025,zf+n[2]*T3],into,T3+tR,"girtCleat");add([xx,y-uf,zf+n[2]*T3],into,T3+tG,"girtCleat")}
+        extraBr("Girt cleat 3 mm (gable)",.28);
+      }
+    }
+    /* eaves purlin brackets EPB150S / EPB150D: angle from the column web out to the EP1 web, 4-14g */
+    if(S.eaves&&S.system==="cold"&&col[4]==="mc"){
+      const wE=eaveSec[1],dE=eaveSec[2],tE=eaveSec[5]||.0012,T4=.003;
+      zs.forEach((z,i)=>{const dbl=S.frames[i]==="double",po=pairOffM(col),w=col[1];
+        for(const left of [true,false]){
+          const so=left?-1:1,xo=(left?0:W)+so*col[2]/2,xw=(left?0:W)+so*(col[2]/2+gir[2])-so*tE;   // column outer face, EP1 web inner face
+          const yTop=hAt(left?-eaveWallOff:W+eaveWallOff)+eaveCrown,yb=yTop-dE+.012,yt=yTop-.012,ym=(yb+yt)/2;
+          if(!dbl){const sb=i===0?1:-1,zb=z+sb*w/2;
+            boxW(xo-so*.07,xw,yb,yt,zb,zb+sb*T4);                       // leg on the flat web back, out to EP1
+            boxW(xw,xw-so*T4,yb,yt,zb,zb+sb*.05);                       // return against the EP1 web
+            add([xo-so*.035,ym,zb+sb*T4],[0,0,-sb],T4+tC,"eave");add([xo-so*.035,ym+.03,zb+sb*T4],[0,0,-sb],T4+tC,"eave");
+            add([xw-so*T4,ym,zb+sb*.025],[so,0,0],T4+tE,"eave");add([xw-so*T4,ym+.03,zb+sb*.025],[so,0,0],T4+tE,"eave");
+            extraBr("EPB150S",0)}
+          else{const ze=po+w+T4;                                          // U bracket round the pair
+            for(const s2 of [-1,1]){boxW(xo-so*.07,xw,yb,yt,z+s2*(po+w),z+s2*ze);add([xo-so*.035,ym,z+s2*ze],[0,0,-s2],T4+.03,"eave")}
+            boxW(xw,xw-so*T4,yb,yt,z-ze,z+ze);
+            for(const zz of [-.03,.03])add([xw-so*T4,ym,z+zz],[so,0,0],T4+tE,"eave");
+            extraBr("EPB150D",0)}
+        }});
+    }
+    /* strap ends: 3 along the strap at 25 mm, 2 across at 12 mm, on the column / rafter flange */
+    for(const e of strapEnds){
+      const v=[e.n[1]*e.u[2]-e.n[2]*e.u[1],e.n[2]*e.u[0]-e.n[0]*e.u[2],e.n[0]*e.u[1]-e.n[1]*e.u[0]];
+      for(const s_ of [-.025,0,.025])for(const t_ of [-.012,.012]){
+        const p=[0,1,2].map(i=>e.p[i]+e.u[i]*s_+v[i]*t_+e.n[i]*e.stack);
+        add(p,e.n.map(c=>-c),e.stack+(e.roof?tR:tC),"strap")}
+    }
+    /* strap tensioner: one per strap, 300 mm in from the upper end */
+    const tq=new THREE.Quaternion(),tBody=new THREE.BoxGeometry(.03,.016,.11);
+    for(const s_ of strapBodies){
+      const hi=s_.a[1]>=s_.b[1]?s_.a:s_.b,dir=s_.a[1]>=s_.b[1]?s_.u:s_.u.map(c=>-c),c=[0,1,2].map(i=>hi[i]+dir[i]*.3+s_.n[i]*(s_.top+.008));
+      const zA=new THREE.Vector3(...dir).normalize(),yA=new THREE.Vector3(...s_.n).normalize(),xA=new THREE.Vector3().crossVectors(yA,zA);
+      tq.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xA,yA,zA));
+      const m=new THREE.Mesh(tBody,new THREE.MeshStandardMaterial({color:0x2f3a44,metalness:.6,roughness:.4}));m.position.copy(P(...c));m.quaternion.copy(tq);G.fix.add(m);
+    }
+    if(SC.length){
+      const sMat=new THREE.MeshStandardMaterial({color:0x3b4650,metalness:.6,roughness:.4});
+      const parts=[[new THREE.CylinderGeometry(.0062,.0062,.0012,14),"washer"],[new THREE.CylinderGeometry(.0046,.0046,.0042,6),"head"],[new THREE.CylinderGeometry(.0026,.0026,1,6),"shank"]];
+      const Y=new THREE.Vector3(0,1,0),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),pos=new THREE.Vector3();
+      for(const [geo,kind] of parts){
+        const im=new THREE.InstancedMesh(geo,sMat,SC.length);
+        SC.forEach((c,i)=>{const d=new THREE.Vector3(...c.d).normalize(),up=d.clone().negate();q.setFromUnitVectors(Y,up);
+          const base=P(...c.p);
+          if(kind==="washer"){pos.copy(base).addScaledVector(up,.0006);sc.set(1,1,1)}
+          else if(kind==="head"){pos.copy(base).addScaledVector(up,.0012+.0021);sc.set(1,1,1)}
+          else{const L_=c.len+.012;pos.copy(base).addScaledVector(d,L_/2);sc.set(1,L_,1)}
+          m4.compose(pos,q,sc);im.setMatrixAt(i,m4)});
+        im.instanceMatrix.needsUpdate=true;G.fix.add(im);
+      }
+    }
+    sched.fix.qty=SC.length;
+    LAST.fixings={screws:SC.length,...cnt,tensioners:strapBodies.length,perConnection:FX?{purlin:FX.pur,girt:FX.girt,lapped}:null,strapLayers};
+  }
+
   // ---- Cladding: wall and roof sheets (same profiles and options as the timber pole generator) ----
   // Metalcraft Corrugate: 76 mm pitch, 18 mm deep, 760 cover (Sept 2025 flyer). Roof sheets sit on the purlin
   // crown line; wall sheets sit outside the outer girt faces; openings are left clear.
-  // ---- Diagonal Column & Rafter Fly Braces (50x50 steel struts) ----
-  if(S.flyBraces!==false&&S.system==="cold"){
-    const flySec=["EA 50x50x1.2",.05,.05,.92,"flat",.0012,0];
-    const fCol=Math.max(1,Math.round(+S.flyCol||2)),fRaf=Math.max(1,Math.round(+S.flyRaf||2));
-    const flyMat=MAT.fly;
-    const addFly=(p1,p2,fr,where)=>{
-      const ln=p1.distanceTo(p2);if(ln<.05)return;
-      const m=new THREE.Mesh(new THREE.BoxGeometry(.045,.006,ln),flyMat);
-      m.position.copy(p1).add(p2).multiplyScalar(.5);m.lookAt(p2);m.castShadow=true;
-      const info={tag:"FB1",kind:"fly",section:"50×50×1.2 Fly Brace",frame:fr,lenMm:Math.round(ln*1000),kgTotal:+(ln*.92).toFixed(2),where};
-      m.userData.cadInfo=info;G.fly.add(m);sched.fly.qty++;sched.fly.len+=ln;sched.fly.kg+=ln*.92;
-    };
-    zs.forEach((z,i)=>{
-      if(i===0||i===zs.length-1)return; // internal portals
-      const zOff=Math.min(.42,(S.bays[i-1]||4)*.15);
-      if(fCol<90){
-        girtLevels.forEach((gy,gi)=>{
-          if(gi===0||gi%fCol!==0)return;
-          addFly(P(col[2]/2,gy,z),P(-col[2]/2-.02,gy,z+zOff),i+1,"Column B fly brace");
-          addFly(P(col[2]/2,gy,z),P(-col[2]/2-.02,gy,z-zOff),i+1,"Column B fly brace");
-          addFly(P(W-col[2]/2,gy,z),P(W+col[2]/2+.02,gy,z+zOff),i+1,"Column A fly brace");
-          addFly(P(W-col[2]/2,gy,z),P(W+col[2]/2+.02,gy,z-zOff),i+1,"Column A fly brace");
-        });
-      }
-      if(fRaf<90){
-        for(let si=0;si<tp.length-1;si++){
-          const [ax,ay]=tp[si],[bx,by]=tp[si+1],ln=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/ln,uy=(by-ay)/ln,nx=-uy,ny=ux;
-          const iv=Math.max(1,Math.ceil((ln-.4)/S.psp));
-          for(let j=1;j<iv;j++){
-            if(j%fRaf!==0)continue;
-            const d=.2+(ln-.4)*j/iv,px=ax+ux*d,py=ay+uy*d;
-            addFly(P(px-nx*raf[2],py-ny*raf[2],z),P(px+nx*.02,py+ny*.02,z+zOff),i+1,"Rafter fly brace");
-            addFly(P(px-nx*raf[2],py-ny*raf[2],z),P(px+nx*.02,py+ny*.02,z-zOff),i+1,"Rafter fly brace");
-          }
-        }
-      }
-    });
-  }
-
-  // ---- Optional Lean-To / Awning (attached to Grid A or Grid B) ----
-  const lt=S.leanto;
-  if(lt&&lt.enabled&&lt.width>=1.5){
-    const ltSide=lt.side==="left"?"left":"right",sg=ltSide==="right"?1:-1;
-    const b0=Math.max(0,Math.min(zs.length-2,Math.floor(+lt.startBay||0)));
-    const b1=lt.endBay<0||lt.endBay>=zs.length-1?zs.length-2:Math.max(b0,Math.floor(+lt.endBay));
-    const ltCol=sections.col[Math.min(sections.col.length-1,Math.max(0,+lt.col||4))];
-    const ltRaf=sections.raf[Math.min(sections.raf.length-1,Math.max(0,+lt.raf||4))];
-    const ltPur=sections.pur[Math.min(sections.pur.length-1,Math.max(0,+lt.pur||2))];
-    const xAtt=ltSide==="right"?W:0,xOut=xAtt+sg*lt.width;
-    const ltPitchRad=(+lt.pitch||5)*Math.PI/180,ltTn=Math.tan(ltPitchRad);
-    const yAtt=Math.min(hAt(xAtt)-.15,H-.05),yOut=Math.max(2.1,yAtt-lt.width*ltTn);
-    const zLT0=zs[b0],zLT1=zs[b1+1];
-    for(let i=b0;i<=b1+1;i++){
-      const z=zs[i];
-      mem("col",P(xOut,0,z),P(xOut,yOut,z),ltCol,{normal:[sg,0,0],frame:i+1,tagOverride:"C3",meta:{leanto:true}});
-      mem("raf",P(xAtt+sg*(col[2]/2),yAtt-ltRaf[2]/2,z),P(xOut-sg*(ltCol[2]/2),yOut-ltRaf[2]/2,z),ltRaf,{normal:[-Math.sin(ltPitchRad)*sg,Math.cos(ltPitchRad),0],frame:i+1,tagOverride:"R3",meta:{leanto:true}});
-      if(S.foundation.show){
-        const pd=.6,dp=.6,m=new THREE.Mesh(new THREE.BoxGeometry(pd,dp,pd),new THREE.MeshStandardMaterial({color:0xc2c5c7,roughness:.88}));
-        m.position.copy(P(xOut,-dp/2,z));m.userData.cadInfo={tag:"F2",section:"600×600×600 lean-to pad",lenMm:600,frame:i+1};G.foot.add(m);sched.foot.qty++;
-      }
-    }
-    const rLen=Math.hypot(lt.width,yAtt-yOut),nP=Math.max(2,Math.ceil(rLen/S.psp));
-    for(let j=0;j<=nP;j++){
-      const f=j/nP,px=xAtt+sg*lt.width*f,py=yAtt-(yAtt-yOut)*f+ltPur[2]/2;
-      mem("pur",P(px,py,zLT0-.05),P(px,py,zLT1+.05),ltPur,{normal:[Math.sin(ltPitchRad)*sg,Math.cos(ltPitchRad),0],tagOverride:"P2",meta:{leanto:true}});
-    }
-    if(S.roofCladding!=="none"){
-      const ltMat=new THREE.MeshStandardMaterial({color:S.roofColor||"#cfd5d8",metalness:.3,roughness:.42,side:THREE.DoubleSide,transparent:true,opacity:xrayMode?.32:.94});
-      const rM=new THREE.Mesh(new THREE.BoxGeometry(rLen+.14,.022,(zLT1-zLT0)+.1),ltMat);
-      rM.position.copy(P((xAtt+xOut)/2,(yAtt+yOut)/2+ltPur[2]+.015,(zLT0+zLT1)/2));
-      rM.rotation.z=-sg*ltPitchRad;rM.castShadow=true;rM.userData.cadInfo={tag:"CLAD",section:"Lean-to roof cladding",lenMm:Math.round((zLT1-zLT0)*1000)};G.clad.add(rM);
-    }
-  }
-
-  // ---- Cladding (Colorsteel® colours, Per-Bay Enclosure, Gutters, Downpipes & Ridge Cap) ----
-  const bayMode=(w,b)=>(S.wallBayMode&&S.wallBayMode[w+"-"+b])||"full";
-  if(S.roofCladding!=="none"||S.wallCladding!=="none"||S.gutters){
-    const rColHex=S.roofColor||"#cfd5d8",wColHex=S.wallColor||"#e4e6e4",tColHex=S.trimColor||"#3a4146";
-    const opVal=xrayMode?.32:.95;
-    const roofSheetMat=new THREE.MeshStandardMaterial({color:rColHex,metalness:.28,roughness:.42,side:THREE.DoubleSide,transparent:true,opacity:opVal});
-    const wallSheetMat=new THREE.MeshStandardMaterial({color:wColHex,metalness:.24,roughness:.46,side:THREE.DoubleSide,transparent:true,opacity:opVal});
-    const boardMat=new THREE.MeshStandardMaterial({color:wColHex,metalness:.05,roughness:.78,side:THREE.DoubleSide,transparent:true,opacity:opVal});
-    const trimMat=new THREE.MeshStandardMaterial({color:tColHex,metalness:.45,roughness:.35,side:THREE.DoubleSide});
+  if(S.roofCladding!=="none"||S.wallCladding!=="none"){
+    const sheetMat=new THREE.MeshStandardMaterial({color:0xd4dbdf,metalness:.3,roughness:.42,side:THREE.DoubleSide,transparent:true,opacity:.94});
+    const boardMat=new THREE.MeshStandardMaterial({color:0xe7e2d6,metalness:0,roughness:.82,side:THREE.DoubleSide});
     const md=(v,p)=>((v%p)+p)%p;
-    const makeProf=(isRoof)=>({
-      corrugate:{dir:"v",step:.022,amp:.009,mat:isRoof?roofSheetMat:wallSheetMat,f:v=>.009*Math.cos(2*Math.PI*v/.076)},
-      trapezoidal:{dir:"v",step:.01,amp:.0145,mat:isRoof?roofSheetMat:wallSheetMat,f:v=>{const d=Math.min(md(v,.19),.19-md(v,.19)),top=.015,side=.022,h=.029;return d<=top?h/2:d<=top+side?h/2-h*(d-top)/side:-h/2}},
-      boardbatten:{dir:"v",step:.01,amp:.01,mat:boardMat,f:v=>{const d=Math.min(md(v,.2),.2-md(v,.2));return d<=.025?.01:-.01}},
-      weatherboard:{dir:"h",step:.012,amp:.009,mat:boardMat,f:v=>.009-.018*md(v,.15)/.15}
-    });
+    const PROF={
+      corrugate:{dir:"v",step:.019,amp:.009,mat:sheetMat,f:v=>.009*Math.cos(2*Math.PI*v/.076)},
+      trapezoidal:{dir:"v",step:.008,amp:.0145,mat:sheetMat,f:v=>{const d=Math.min(md(v,.19),.19-md(v,.19)),top=.015,side=.022,h=.029;return d<=top?h/2:d<=top+side?h/2-h*(d-top)/side:-h/2}},
+      boardbatten:{dir:"v",step:.008,amp:.01,mat:boardMat,f:v=>{const d=Math.min(md(v,.2),.2-md(v,.2));return d<=.025?.01:-.01}},
+      weatherboard:{dir:"h",step:.01,amp:.009,mat:boardMat,f:v=>.009-.018*md(v,.15)/.15}
+    };
+    // profiled surface across u0..u1, spanning v from vb(u) to vt(u); pt(u,v,wave) gives the world point
     function sheet(prof,u0,u1,vb,vt,pt){
       if(u1-u0<.01)return;
       const nu=Math.max(2,Math.ceil((u1-u0)/(prof.dir==="v"?prof.step:.25)));
@@ -1061,70 +1384,54 @@ function build(){enforceOverall();syncFrames();
       const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(V,3));g.setIndex(I);g.computeVertexNormals();
       const m=new THREE.Mesh(g,prof.mat);m.castShadow=true;m.receiveShadow=true;G.clad.add(m);
     }
-    const crown=pur[2]/Math.cos(S.pitch*Math.PI/180),roofY=x=>hAt(x)+crown;
+    const crown=pur[2]/Math.cos(S.pitch*Math.PI/180),roofY=x=>hAt(x)+crown;      // purlin crown line (underside of roof sheets)
     const wallOff=columnOutside+gir[2];
     const ext={x0:-wallOff,x1:W+wallOff,z0:-(eh0+(S.gableflush?0:gir[2])),z1:L+ehN+(S.gableflush?0:gir[2])};
-    const proj=.05,xLow=ext.x0-proj,xHigh=ext.x1+proj,zLow=ext.z0-proj-ovhM,zHigh=ext.z1+proj+ovhM;
+    const proj=.05,xLow=ext.x0-proj,xHigh=ext.x1+proj,zLow=ext.z0-proj,zHigh=ext.z1+proj;
     if(S.wallCladding!=="none"){
-      const prof=makeProf(false)[S.wallCladding],off=.010+prof.amp;
-      function wallStrip(key,u0,u1,topFn,pt,breaks=[],yStart=0){
+      const prof=PROF[S.wallCladding],off=.010+prof.amp;
+      // one wall: split into vertical strips at every opening edge; each strip is sheeted around the openings it crosses
+      function wall(key,u0,u1,top,pt,breaks=[]){
         const holes=openingList.filter(o=>o.valid&&o.cfg.wall===key);
         const cuts=[...new Set([u0,u1,...breaks,...holes.flatMap(o=>[o.lo,o.hi])])].filter(u=>u>=u0&&u<=u1).sort((a,b)=>a-b);
         for(let i=0;i<cuts.length-1;i++){
           const a=cuts[i],b=cuts[i+1];if(b-a<.005)continue;const mid=(a+b)/2;
           const hs=holes.filter(o=>o.lo<mid&&o.hi>mid).map(o=>[o.low,o.high]).sort((p,q)=>p[0]-q[0]);
-          let y=yStart;for(const [lo,hi] of hs){if(lo>y+.005){const y0=y;sheet(prof,a,b,()=>y0,()=>lo,pt)}y=Math.max(y,hi)}
-          const y1=y;sheet(prof,a,b,()=>y1,topFn,pt);
+          let y=0;for(const [lo,hi] of hs){if(lo>y+.005){const y0=y;sheet(prof,a,b,()=>y0,()=>lo,pt)}y=Math.max(y,hi)}
+          const y1=y;sheet(prof,a,b,()=>y1,top,pt);
         }
       }
-      // Side walls split by bay to respect per-bay Full / Half / Open enclosure
-      for(let bi=0;bi<zs.length-1;bi++){
-        const za=bi===0?ext.z0-.03:zs[bi],zb=bi===zs.length-2?ext.z1+.03:zs[bi+1];
-        const mL=bayMode("left",bi),mR=bayMode("right",bi);
-        if(mL!=="open")wallStrip("left",za,zb,()=>mL==="half"?H*.5:roofY(ext.x0),(z,y,w)=>P(ext.x0-off-w,y,z));
-        if(mR!=="open")wallStrip("right",za,zb,()=>mR==="half"?H*.5:roofY(ext.x1),(z,y,w)=>P(ext.x1+off+w,y,z));
-      }
-      const xA=ext.x0-.03,xB=ext.x1+.03,mF=bayMode("front",0),mBk=bayMode("rear",0);
-      if(mF!=="open")wallStrip("front",xA,xB,x=>mF==="half"?H*.5:roofY(Math.max(ext.x0,Math.min(ext.x1,x))),(x,y,w)=>P(x,y,ext.z0-off-w),S.type==="gable"?[W/2]:[]);
-      if(mBk!=="open")wallStrip("rear",xA,xB,x=>mBk==="half"?H*.5:roofY(Math.max(ext.x0,Math.min(ext.x1,x))),(x,y,w)=>P(x,y,ext.z1+off+w),S.type==="gable"?[W/2]:[]);
+      const zA=ext.z0-.03,zB=ext.z1+.03,xA=ext.x0-.03,xB=ext.x1+.03,dirV=prof.dir==="v";
+      // side walls: u = z (sheets run the full building length)
+      wall("left",zA,zB,()=>roofY(ext.x0),(z,y,w)=>P(ext.x0-off-w,y,z));
+      wall("right",zA,zB,()=>roofY(ext.x1),(z,y,w)=>P(ext.x1+off+w,y,z));
+      // end walls: u = x, cut to the underside of the roof sheets
+      wall("front",xA,xB,x=>roofY(Math.max(ext.x0,Math.min(ext.x1,x))),(x,y,w)=>P(x,y,ext.z0-off-w),S.type==="gable"?[W/2]:[]);
+      wall("rear",xA,xB,x=>roofY(Math.max(ext.x0,Math.min(ext.x1,x))),(x,y,w)=>P(x,y,ext.z1+off+w),S.type==="gable"?[W/2]:[]);
+      void dirV;
     }
     if(S.roofCladding!=="none"){
-      const prof=makeProf(true)[S.roofCladding],lift=.003+prof.amp;
+      const prof=PROF[S.roofCladding],lift=.003+prof.amp;
       const planes=S.type==="gable"?[[xLow,W/2,1],[W/2,xHigh,-1]]:[[xLow,xHigh,1]];
       for(const [xa,xb,sg] of planes){
         const tn=Math.tan(S.pitch*Math.PI/180)*sg,nl=Math.hypot(tn,1),nx=-tn/nl,ny=1/nl;
+        // ribs run down the slope: the profile varies across the building length (u = z)
         sheet(prof,zLow,zHigh,()=>xa,()=>xb,(z,x,w)=>P(x+nx*(lift+w),roofY(x)+ny*(lift+w),z));
       }
       if(S.bargeFlashing){
+        const flashMat=new THREE.MeshStandardMaterial({color:0xc6d0d4,metalness:.8,roughness:.27,side:THREE.DoubleSide});
         const top=x=>roofY(x)+.03;
         const strip=(pts,n,at)=>{const V=[],I=[];for(let i=0;i<=n;i++)for(const q of at(i/n)){const p=P(...q);V.push(p.x,p.y,p.z)}
           const k=pts;for(let i=0;i<n;i++)for(let j=0;j<k-1;j++){const a=k*i+j,b=a+k;I.push(a,a+1,b,a+1,b+1,b)}
           const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(V,3));g.setIndex(I);g.computeVertexNormals();
-          const m=new THREE.Mesh(g,trimMat);m.castShadow=true;G.clad.add(m)};
+          const m=new THREE.Mesh(g,flashMat);m.castShadow=true;G.clad.add(m)};
+        // barge flashings along both gable / end edges (fascia leg 70, crown 60, return 20)
         const segs=S.type==="gable"?[[xLow,W/2],[W/2,xHigh]]:[[xLow,xHigh]];
         for(const [z,sg] of [[zLow,-1],[zHigh,1]])for(const [xa,xb] of segs){const n=Math.max(2,Math.ceil((xb-xa)/.25));
           strip(4,n,t=>{const x=xa+(xb-xa)*t,y=top(x),ze=z+sg*.002;return[[x,y-.07,ze],[x,y,ze],[x,y,ze-sg*.06],[x,y-.02,ze-sg*.08]]})}
+        // eave / edge flashings along both long roof edges
         for(const [x,sg] of [[xLow,-1],[xHigh,1]]){const y=top(x),xo=x+sg*.002,xi=x-sg*.06;
           strip(4,1,t=>{const z=zLow+(zHigh-zLow)*t;return[[xo,y-.07,z],[xo,y,z],[xi,y,z],[xi,y-.02,z]]})}
-        // Gable Ridge Cap
-        if(S.type==="gable"){
-          const ry=roofY(W/2)+.038,tn=Math.tan(S.pitch*Math.PI/180);
-          strip(3,1,t=>{const z=zLow+(zHigh-zLow)*t;return[[W/2-.16,ry-.16*tn,z],[W/2,ry,z],[W/2+.16,ry-.16*tn,z]]});
-        }
-      }
-      // Eaves Gutters & Downpipes
-      if(S.gutters){
-        const gutterSides=S.type==="gable"?[[xLow,-1],[xHigh,1]]:[[xLow,-1]];
-        const gLen=zHigh-zLow;
-        for(const [xe,sg] of gutterSides){
-          const gy=roofY(xe)-.035,gx=xe+sg*.065;
-          const gm=new THREE.Mesh(new THREE.BoxGeometry(.13,.095,gLen),trimMat);
-          gm.position.copy(P(gx,gy,(zLow+zHigh)/2));gm.castShadow=true;gm.userData.cadInfo={tag:"GUT",section:"150×100 Box Gutter",lenMm:Math.round(gLen*1000)};G.clad.add(gm);
-          for(const zd of [ext.z0+.18,ext.z1-.18]){
-            const dp=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,gy,12),trimMat);
-            dp.position.copy(P(xe+sg*.05,gy/2,zd));dp.castShadow=true;dp.userData.cadInfo={tag:"DP",section:"Ø80 Downpipe",lenMm:Math.round(gy*1000)};G.clad.add(dp);
-          }
-        }
       }
     }
   }
@@ -1192,13 +1499,10 @@ function build(){enforceOverall();syncFrames();
 // ---- 3D orbit controls ----
 const tgt=new THREE.Vector3(),pan=new THREE.Vector3(),cam={theta:.75,phi:1.1,dist:26,ref:10};   // pan: right-drag / shift-drag offset, kept across rebuilds
 function place(){
-  cam.phi=Math.max(.02,Math.min(Math.PI-.04,cam.phi));cam.dist=Math.max(3,Math.min(140,cam.dist));
+  cam.phi=Math.max(.02,Math.min(Math.PI/2,cam.phi));cam.dist=Math.max(5,Math.min(120,cam.dist));
   const T=tgt.clone().add(pan);
-  const pos=new THREE.Vector3(T.x+cam.dist*Math.sin(cam.phi)*Math.sin(cam.theta),T.y+cam.dist*Math.cos(cam.phi),T.z+cam.dist*Math.sin(cam.phi)*Math.cos(cam.theta));
-  perspCam.position.copy(pos);perspCam.up.set(0,1,0);perspCam.lookAt(T);
-  const w=stage.clientWidth||1,h=stage.clientHeight||1,asp=w/h,fr=cam.dist*.48;
-  orthoCam.left=-fr*asp;orthoCam.right=fr*asp;orthoCam.top=fr;orthoCam.bottom=-fr;orthoCam.updateProjectionMatrix();
-  orthoCam.position.copy(pos);orthoCam.up.set(0,1,0);orthoCam.lookAt(T);
+  camera.position.set(T.x+cam.dist*Math.sin(cam.phi)*Math.sin(cam.theta),T.y+cam.dist*Math.cos(cam.phi),T.z+cam.dist*Math.sin(cam.phi)*Math.cos(cam.theta));
+  camera.up.set(0,1,0);camera.lookAt(T);
 }
 const ptrs=new Map();let pinch=0;const cv=renderer.domElement;
 let panning=false;
@@ -1215,10 +1519,86 @@ cv.addEventListener("pointermove",e=>{
   else if(ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)cam.dist*=pinch/d;pinch=d}
 });
 cv.addEventListener("wheel",e=>{e.preventDefault();cam.dist*=1+e.deltaY*.001},{passive:false});
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);perspCam.aspect=w/h;perspCam.updateProjectionMatrix();place()}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(stage);
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>setTimeout(build,50));
 (function loop(){place();renderer.render(scene,camera);requestAnimationFrame(loop)})();
 function initCladding(){[["c-roof","roofCladding"],["c-wall","wallCladding"]].forEach(([id,k])=>{const el=$(id);el.value=S[k];el.onchange=()=>{S[k]=el.value;build()}});const b=$("c-barge");b.checked=S.bargeFlashing;b.onchange=()=>{S.bargeFlashing=b.checked;build()}}
 bayRows();initOpeningControls();initOverallUI();initCladding();build();cam.dist=cam.ref*1.6+6;resize();
+</script>
+<script>
+/* =====================================================================
+   LINK TO THE DRAWINGS PAGE (ColdRolledShedDrawings.html loads this file in a frame)
+   - remembers the current settings in this browser for the drawings page
+   - sends the settings to the drawings whenever the model changes
+   - applies settings the drawings page sends back
+   - renders a snapshot from a requested view for drawing sheet 2
+   Messages: in  {type:'cr-shed-request-settings'} | {type:'cr-shed-set-settings',settings}
+                 {type:'cr-shed-request-snapshot',view:'corner-1A'|'current',width,height,background} | {type:'cr-shed-resize'}
+             out {type:'cr-shed-settings',settings} | {type:'cr-shed-snapshot',dataUrl,view} | {type:'cr-shed-view-changed'}
+   ===================================================================== */
+(function(){
+  const LIVE_KEY='cold-rolled-shed-live-v1',embedded=window.parent!==window;
+  const current=()=>{const o=JSON.parse(JSON.stringify(S));delete o.vis;return o};
+  const reply=msg=>{try{window.parent.postMessage(msg,'*')}catch(e){}};
+  let postTimer=null;
+  const postSettings=()=>{if(!embedded)return;clearTimeout(postTimer);postTimer=setTimeout(()=>reply({type:'cr-shed-settings',settings:current()}),200)};
+  const baseBuild=build;
+  build=function(){const r=baseBuild.apply(this,arguments);try{localStorage.setItem(LIVE_KEY,JSON.stringify(current()))}catch(e){}postSettings();return r};
+  const copyBtn=document.getElementById('copyForDrawings');
+  if(copyBtn)copyBtn.onclick=()=>{const t=JSON.stringify(current());(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{copyBtn.textContent='Settings copied ✓';setTimeout(()=>copyBtn.textContent='Copy settings for drawings',1800)}).catch(()=>{prompt('Copy these settings:',t)})};
+  /* viewer toggles: dimensions, grids, galvanised look (were checkboxes in the designer's Members panel) */
+  const VT=[['dims','Dimensions'],['grids','Grids'],['galv','Galvanised']],views=$("views");
+  views.innerHTML=VT.map(([k,n])=>`<button type="button" data-vt="${k}">${n}</button>`).join('')+'<button type="button" data-vt="reset">⟲ Reset view</button>';
+  const syncViews=()=>views.querySelectorAll('[data-vt]').forEach(b=>b.classList.toggle('on',!!S[b.dataset.vt]));
+  views.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{const k=b.dataset.vt;if(k==='reset'){pan.set(0,0,0);cam.theta=.75;cam.phi=1.1;cam.dist=cam.ref*1.45+6;return}S[k]=!S[k];const el=$("o-"+k);if(el)el.checked=S[k];build()});
+  const b2=build;build=function(){const r=b2.apply(this,arguments);syncViews();return r};syncViews();
+  if(!embedded)return;                                     // opened on its own: nothing more to link to
+  function applySettings(o){
+    if(!o||typeof o!=='object'||!Array.isArray(o.bays)||o.bays.length<1||o.bays.length>14||!o.bays.every(n=>Number.isFinite(+n)&&+n>0))return;
+    for(const k of Object.keys(S)){
+      if(k==='vis'||!Object.prototype.hasOwnProperty.call(o,k))continue;
+      const cur=S[k],v=o[k];
+      if(cur===null||v===null||typeof cur===typeof v)S[k]=JSON.parse(JSON.stringify(v));
+    }
+    S.bays=S.bays.map(Number);S.system='cold';
+    populateMemberSelects();
+    $("s-eaves").value=S.eaveIndex;
+    for(const k of ["eaves","endposts","brace","dims","galv","gableflush","grids"]){const el=$("o-"+k);if(el)el.checked=!!S[k]}
+    $("c-roof").value=S.roofCladding;$("c-wall").value=S.wallCladding;$("c-barge").checked=!!S.bargeFlashing;
+    const f=S.foundation;
+    [["f-show","show"],["f-slab-show","showSlab"],["f-slab","slab"],["f-pad","pad"],["f-depth","depth"],["f-shape","shape"]].forEach(([id,key])=>{const el=$(id);if(el)el[el.type==="checkbox"?"checked":"value"]=f[key]});
+    bayRows();build();
+  }
+  function snapshot(d){
+    const w=Math.max(200,Math.min(4096,+d.width||2400)),h=Math.max(200,Math.min(4096,+d.height||1500));
+    let keepPan=null;const keep={...cam},bg=scene.background,fog=scene.fog,pr=renderer.getPixelRatio(),cladVis=G.clad?G.clad.visible:null;
+    const vis=Object.fromEntries(Object.entries(G).filter(([,o])=>o&&'visible' in o).map(([k,o])=>[k,o.visible]));
+    if(d.showAll)for(const k of Object.keys(vis))G[k].visible=true;   // finished-building view: everything, whatever the chips show
+    if(d.hideCladding&&G.clad)G.clad.visible=false;   // structure view: no cladding
+    let url=null;
+    try{
+      if(d.view!=='current'){cam.theta=2.3;cam.phi=1.08;cam.dist=cam.ref*1.45+6;keepPan=pan.clone();pan.set(0,0,0)}   // corner of GL-1 and GL-A, looking in
+      scene.background=new THREE.Color(d.background||'#ffffff');scene.fog=null;
+      renderer.setPixelRatio(1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();place();
+      renderer.render(scene,camera);
+      url=renderer.domElement.toDataURL('image/png');
+    }catch(e){console.warn(e)}
+    Object.assign(cam,keep);if(keepPan)pan.copy(keepPan);for(const [k,v] of Object.entries(vis))G[k].visible=v;if(cladVis!==null)G.clad.visible=cladVis;scene.background=bg;scene.fog=fog;renderer.setPixelRatio(pr);resize();place();renderer.render(scene,camera);
+    reply({type:'cr-shed-snapshot',dataUrl:url,view:d.view||'corner-1A',tag:d.tag||'structure'});
+  }
+  window.addEventListener('message',e=>{
+    if(e.source!==window.parent)return;
+    const d=e.data||{};
+    if(d.type==='cr-shed-request-settings')reply({type:'cr-shed-settings',settings:current()});
+    else if(d.type==='cr-shed-set-settings')applySettings(d.settings);
+    else if(d.type==='cr-shed-request-snapshot')snapshot(d);
+    else if(d.type==='cr-shed-resize')resize();
+  });
+  // layer toggles change the picture too, so tell the drawings page; orbiting is picked up when the Drawings tab opens
+  document.querySelectorAll('#chips .chip').forEach(b=>b.addEventListener('click',()=>reply({type:'cr-shed-view-changed'})));
+})();
+</script>
 
+</body>
+</html>
