@@ -334,15 +334,16 @@ function buildModel(S){
   for(const y of girtLevels){sideGirt('left',y);sideGirt('right',y)}
   for(const y of highExtra)sideGirt('right',y);
 
-  /* end-wall girts: below the eave to the outside column flange; above it to the outer rafter flange edge */
+  /* end-wall girts: below the eave to the outside face of the side-wall girts (flush girts: the column flange); above it to the outer rafter flange edge */
   for(const y of [...girtLevels,...gableExtra,...highExtra]){
     [0,L].forEach((z,j)=>{
       const side=j?'rear':'front',eh=j?ehN:eh0,eo=flush?eh-gir.d/2:eh+gir.d/2,zz=z+(j?1:-1)*eo;
       // flush girts sit in the rafter plane: keep their top edge clear of the rafter underside; outside girts reach the rafter flange edge
       const gH=flush?gir.w/2+5:gir.d/2,reachR=flush?0:raf.w/2;
-      let left=-col.d/2,right=W+col.d/2;
+      // outside girts run past the corner columns to the outside face of the side-wall girts (they lap over the side girt ends)
+      const xr=col.d/2+(flush?0:gir.d);let left=-xr,right=W+xr;
       if(gable&&y>H-clearance-gH){if(t<=1e-8)return;const rise=y+clearance+gH-H;left=Math.max(0,rise/t-reachR);right=Math.min(W,W-rise/t+reachR)}
-      if(!gable){const rise=y+clearance+gH-H;if(rise>0&&t>1e-8)left=Math.max(-col.d/2,rise/t-reachR);if(y>hAt(W)-clearance-gH+1e-3)return}
+      if(!gable){const rise=y+clearance+gH-H;if(rise>0&&t>1e-8)left=Math.max(-xr,rise/t-reachR);if(y>hAt(W)-clearance-gH+1e-3)return}
       if(right-left<=1e-2)return;
       const sl=flush?Math.max(left,col.d/2):left,sr=flush?Math.min(right,W-col.d/2):right;if(sr-sl<=1e-2)return;
       const xs=[sl,...px.filter(x=>x>sl+1e-2&&x<sr-1e-2),sr];

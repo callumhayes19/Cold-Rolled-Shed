@@ -1073,7 +1073,9 @@ function build(){enforceOverall();syncFrames();
       const o=new THREE.Vector3(0,0,(j?1:-1)*endGirtOffset);
       // End girt lower ends finish at the OUTSIDE column flange plane,
       // rather than stopping on the portal grid/column centreline.
-      let left=-columnOutside,right=W+columnOutside;
+      // Outside girts continue past the corner column to the outside face of the side-wall girts.
+      const endReach=columnOutside+(S.gableflush?0:gir[2]);
+      let left=-endReach,right=W+endReach;
       if(S.type==="gable"&&y>H-gableRoofClearance-gH){
         const pitch=Math.tan(S.pitch*Math.PI/180);
         if(pitch<=1e-8)return;
@@ -1092,7 +1094,7 @@ function build(){enforceOverall();syncFrames();
         const pitch=Math.tan(S.pitch*Math.PI/180);
         const rise=y+gableRoofClearance+gH-H;
         if(rise>0&&pitch>1e-8){
-          left=Math.max(-columnOutside,rise/pitch-reachR);
+          left=Math.max(-endReach,rise/pitch-reachR);
         }
         // No part of a girt may sit above the high-end rafter.
         if(y>hAt(W)-gableRoofClearance-gH+1e-6)return;
