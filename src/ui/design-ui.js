@@ -127,27 +127,51 @@ function printParts(){const P=currentParts();if(!P)return;const d={...DOC_DEFAUL
 /* punch schedule for the manufacturer: a schematic of each holed part mark (both ends to scale, middle broken out)
    with running X dimensions from End A, and the exact hole table */
 function punchSvg(g){const d=g.sec.d||250,L=g.len,near=g.punch.filter(h=>h.x<L/2),far=g.punch.filter(h=>h.x>=L/2);
-  const zA=near.length?Math.max(...near.map(h=>h.x))+120:0,zB=far.length?L-Math.min(...far.map(h=>h.x))+120:0,gap=zB?120:0,k=.42;
-  const W=(zA+zB+gap)*k+70,H=d*k+100,X=x=>35+(x<L/2?x:zA+gap+(x-(L-zB)))*k,Y=y=>38+(d/2-y)*k,y0=Y(d/2),y1=Y(-d/2);
-  const xL=X(0),xR=zB?X(L):X(zA);
-  let o=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="${W.toFixed(0)}" style="max-width:100%;font:8px Arial">`;
-  /* one continuous member: outline and centreline run straight through, a single break line shows the length not drawn */
-  o+=`<rect x="${xL}" y="${y0}" width="${xR-xL}" height="${y1-y0}" fill="#f4f4f2" stroke="#111" stroke-width=".8"/>`;
-  o+=`<line x1="${xL-6}" x2="${xR+6}" y1="${Y(0)}" y2="${Y(0)}" stroke="#c8102e" stroke-dasharray="6 2 1 2" stroke-width=".5"/>`;
-  if(zB){const bx=35+(zA+gap/2)*k,m=(y0+y1)/2;
-    /* two break lines with the member blanked out (white) between them */
-    const zz=x=>`M${x} ${y0-7}V${m-7}l4 3l-8 8l4 3V${y1+7}`,bk=x=>`${x} ${y0-7} ${x} ${m-7} ${x+4} ${m-4} ${x-4} ${m+4} ${x} ${m+7} ${x} ${y1+7}`,w=9;
-    o+=`<polygon points="${bk(bx-w)} ${bk(bx+w).split(' ').reduce((r,v,i,a)=>i%2?r:[a[i]+' '+a[i+1],...r],[]).join(' ')}" fill="#fff" stroke="none"/>`;
-    o+=`<path d="${zz(bx-w)}${zz(bx+w)}" fill="none" stroke="#111" stroke-width=".6"/>`}
-  /* overall length dimension */
-  const yd=y1+40;o+=`<g stroke="#333" stroke-width=".5"><line x1="${xL}" x2="${xL}" y1="${y1+3}" y2="${yd+3}"/><line x1="${xR}" x2="${xR}" y1="${y1+3}" y2="${yd+3}"/><line x1="${xL}" x2="${xR}" y1="${yd}" y2="${yd}"/><line x1="${xL-3}" x2="${xL+3}" y1="${yd+3}" y2="${yd-3}"/><line x1="${xR-3}" x2="${xR+3}" y1="${yd+3}" y2="${yd-3}"/></g><text x="${(xL+xR)/2}" y="${yd-2}" text-anchor="middle" font-weight="bold">${L} OVERALL</text>`;
-  o+=`<text x="${X(0)}" y="${y0-20}" font-weight="bold">END A (${esc(g.endA.toUpperCase())})</text>`;if(zB)o+=`<text x="${X(L)}" y="${y0-20}" text-anchor="end" font-weight="bold">END B (${esc(g.endB.toUpperCase())})</text>`;
+  const zA=near.length?Math.max(...near.map(h=>h.x))+140:0,zB=far.length?L-Math.min(...far.map(h=>h.x))+140:0,gap=zB?150:0,k=.6,OX=86,OY=46,FS=9;
+  const X=x=>OX+(x<L/2?x:zA+gap+(x-(L-zB)))*k,Y=y=>OY+(d/2-y)*k,y0=Y(d/2),y1=Y(-d/2),xL=X(0),xR=zB?X(L):X(zA);
+  const r1=y1+20,r2=y1+44,r3=y1+68,W=xR+40,H=r3+16;
+  let o=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="${W.toFixed(0)}" style="max-width:100%;font:${FS}px Arial">`;
+  const ln=(x1,y1_,x2,y2,c='#333',w=.5)=>o+=`<line x1="${x1}" y1="${y1_}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
+  const tick=(x,y)=>ln(x-3,y+3,x+3,y-3,'#111',.8);
+  const tw=t=>String(t).length*FS*.56;
+  /* horizontal chain dimension between two x positions on row y: text above the line, centred, or outside if tight */
+  const hdim=(xa,xb,y,txt,bold)=>{ln(xa,y,xb,y);tick(xa,y);tick(xb,y);const c=(xa+xb)/2,fits=xb-xa>tw(txt)+6;
+    o+=`<text x="${fits?c:xb+4}" y="${y-3}" text-anchor="${fits?'middle':'start'}"${bold?' font-weight="bold"':''}>${txt}</text>`};
+  /* member: one piece, double break with white between */
+  o+=`<rect x="${xL}" y="${y0}" width="${xR-xL}" height="${y1-y0}" fill="#f4f4f2" stroke="#111" stroke-width=".9"/>`;
+  ln(xL-8,Y(0),xR+8,Y(0),'#c8102e',.5);o=o.replace(/(<line[^>]*stroke="#c8102e"[^>]*)\/>$/,'$1 stroke-dasharray="7 2 1.5 2"/>');
+  if(zB){const bx=OX+(zA+gap/2)*k,m=(y0+y1)/2,w=10;
+    const zz=x=>`M${x} ${y0-8}V${m-8}l5 4l-10 8l5 4V${y1+8}`,pts=x=>[[x,y0-8],[x,m-8],[x+5,m-4],[x-5,m+4],[x,m+8],[x,y1+8]];
+    o+=`<polygon points="${[...pts(bx-w),...pts(bx+w).reverse()].map(p=>p.join(' ')).join(' ')}" fill="#fff"/>`;
+    o+=`<path d="${zz(bx-w)}${zz(bx+w)}" fill="none" stroke="#111" stroke-width=".7"/>`}
+  /* holes */
+  for(const h of g.punch)o+=`<circle cx="${X(h.x)}" cy="${Y(h.y)}" r="${Math.max(2.5,h.dia/2*k)}" fill="#fff" stroke="#111" stroke-width=".9"/>`;
   const xs=[...new Set(g.punch.map(h=>h.x))].sort((a,b)=>a-b);
-  for(const h of g.punch)o+=`<circle cx="${X(h.x)}" cy="${Y(h.y)}" r="${Math.max(2,h.dia/2*k)}" fill="#fff" stroke="#111" stroke-width=".8"/>`;
-  xs.forEach((x,i)=>{const xx=X(x);o+=`<line x1="${xx}" x2="${xx}" y1="${y1+2}" y2="${y1+24}" stroke="#555" stroke-width=".4"/><text transform="translate(${xx+3} ${y1+24}) rotate(-90)" font-size="7.5">${x}</text>`});
-  const grp={};for(const h of g.punch)if(h.br)(grp[h.br]??=[]).push(h.x);
-  for(const [br,xx] of Object.entries(grp)){const a=X(Math.min(...xx)),b=X(Math.max(...xx)),yy=y0-5;o+=`<path d="M${a} ${yy+3}V${yy}H${b}V${yy+3}" fill="none" stroke="#c8102e" stroke-width=".6"/><text x="${(a+b)/2}" y="${yy-2}" text-anchor="middle" fill="#c8102e" font-size="7.5">${esc(br.split(' ')[0])}</text>`}
-  const ys=[...new Set(g.punch.map(h=>h.y))].sort((a,b)=>b-a);ys.forEach(y=>{o+=`<text x="${X(0)-3}" y="${Y(y)+3}" text-anchor="end" font-size="7.5">${y>0?'+':''}${y}</text>`});
+  /* extension lines from each hole column down to the running row */
+  for(const x of xs)ln(X(x),y1+3,X(x),r2+3,'#888',.4);
+  ln(xL,y1+3,xL,r3+3,'#888',.4);ln(xR,y1+3,xR,r3+3,'#888',.4);
+  /* row 1 — chain: end A to first hole, hole to hole within each end group, last hole to end B */
+  const chain=(pts)=>{for(let i=0;i<pts.length-1;i++)hdim(X(pts[i]),X(pts[i+1]),r1,pts[i+1]-pts[i])};
+  const nx=[...new Set(near.map(h=>h.x))].sort((a,b)=>a-b),fx=[...new Set(far.map(h=>h.x))].sort((a,b)=>a-b);
+  if(nx.length)chain([0,...nx]);if(fx.length)chain([...fx,L]);
+  /* row 2 — running (ordinate) from End A: 0 at End A, value at every hole column */
+  ln(xL,r2,X(xs.at(-1)),r2,'#333',.5);o+=`<text x="${xL+2}" y="${r2-3}" font-size="${FS-1}">0</text>`;
+  for(const x of xs){tick(X(x),r2);const t=String(x);o+=`<text x="${X(x)+2}" y="${r2-3}" font-weight="bold">${t}</text>`}
+  o+=`<text x="${xL-6}" y="${r1+3}" text-anchor="end" font-size="${FS-1.5}" fill="#555">CENTRES</text><text x="${xL-6}" y="${r2+3}" text-anchor="end" font-size="${FS-1.5}" fill="#555">FROM END A</text>`;
+  /* row 3 — overall */
+  hdim(xL,xR,r3,`${L} OVERALL`,true);
+  /* Y dimensions up the left: centreline to each hole row, and row to row */
+  const ys=[...new Set(g.punch.map(h=>h.y))].sort((a,b)=>b-a),vx=xL-16;
+  const yv=[...new Set([...ys,0])].sort((a,b)=>b-a);ln(vx,Y(yv[0]),vx,Y(yv.at(-1)));
+  for(const y of yv){tick(vx,Y(y));ln(vx-3,Y(y),xL-2,Y(y),'#888',.4)}
+  for(let i=0;i<yv.length-1;i++){const a=Y(yv[i]),b=Y(yv[i+1]);o+=`<text transform="translate(${vx-4} ${(a+b)/2}) rotate(-90)" text-anchor="middle">${Math.round(yv[i]-yv[i+1])}</text>`}
+  if(ys.length>1){const v2=vx-22;ln(v2,Y(ys[0]),v2,Y(ys.at(-1)));tick(v2,Y(ys[0]));tick(v2,Y(ys.at(-1)));o+=`<text transform="translate(${v2-4} ${(Y(ys[0])+Y(ys.at(-1)))/2}) rotate(-90)" text-anchor="middle" font-weight="bold">${Math.round(ys[0]-ys.at(-1))} CRS</text>`}
+  o+=`<text x="${xR+4}" y="${Y(0)+3}" font-size="${FS-1.5}" fill="#c8102e">CL</text>`;
+  /* labels: ends, bracket groups, hole size */
+  o+=`<text x="${xL}" y="${y0-24}" font-weight="bold">END A (${esc(g.endA.toUpperCase())})</text>`;if(zB)o+=`<text x="${xR}" y="${y0-24}" text-anchor="end" font-weight="bold">END B (${esc(g.endB.toUpperCase())})</text>`;
+  const grp={};for(const h of g.punch)if(h.br)(grp[h.br]??=[]).push(h);
+  for(const [br,hs] of Object.entries(grp)){const xx=hs.map(h=>h.x),a=X(Math.min(...xx)),b=X(Math.max(...xx)),yy=y0-6;
+    o+=`<path d="M${a} ${yy+3}V${yy}H${b}V${yy+3}" fill="none" stroke="#c8102e" stroke-width=".6"/><text x="${(a+b)/2}" y="${yy-3}" text-anchor="middle" fill="#c8102e">${esc(br.split(' ')[0])} — ${hs.length} × Ø${hs[0].dia}</text>`}
   return o+'</svg>'}
 function punchHtml(P){const pm=P.parts.filter(g=>g.punch&&g.punch.length);if(!pm.length)return'';
   return`<h2 style="break-before:page">Punch schedule (holes for the roll former)</h2><p class="sum">X = along the member from End A (column base / rafter eave or low end). Y = across the web from the web centreline, + towards the rafter top flange or the column's inside face. All holes punched in the web. These are the holes in the C sections that the bracket bolts pass through — the brackets themselves come pre-drilled to the standard details; the bracket each hole group is for is marked in red. Positions are the dimensioned values from the standard connection details — do not scale.</p>
