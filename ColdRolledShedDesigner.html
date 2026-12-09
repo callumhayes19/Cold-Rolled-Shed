@@ -4670,15 +4670,18 @@ function printParts(){const P=currentParts();if(!P)return;const d={...DOC_DEFAUL
   openDoc(`Parts list — ${d.project||'shed'}`,css,body)}
 /* punch schedule for the manufacturer: a schematic of each holed part mark (both ends to scale, middle broken out)
    with running X dimensions from End A, and the exact hole table */
-function punchSvg(g){const d=g.sec.d||250,ends=[],L=g.len,near=g.punch.filter(h=>h.x<L/2),far=g.punch.filter(h=>h.x>=L/2);
-  const zA=near.length?Math.max(...near.map(h=>h.x))+120:0,zB=far.length?L-Math.min(...far.map(h=>h.x))+120:0,gap=160,k=.42;
-  const W=(zA+zB+gap)*k+70,H=d*k+80,X=x=>35+(x<L/2?x:zA+gap+(x-(L-zB)))*k,Y=y=>38+(d/2-y)*k,y0=Y(d/2),y1=Y(-d/2);
+function punchSvg(g){const d=g.sec.d||250,L=g.len,near=g.punch.filter(h=>h.x<L/2),far=g.punch.filter(h=>h.x>=L/2);
+  const zA=near.length?Math.max(...near.map(h=>h.x))+120:0,zB=far.length?L-Math.min(...far.map(h=>h.x))+120:0,gap=zB?120:0,k=.42;
+  const W=(zA+zB+gap)*k+70,H=d*k+100,X=x=>35+(x<L/2?x:zA+gap+(x-(L-zB)))*k,Y=y=>38+(d/2-y)*k,y0=Y(d/2),y1=Y(-d/2);
+  const xL=X(0),xR=zB?X(L):X(zA);
   let o=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="${W.toFixed(0)}" style="max-width:100%;font:8px Arial">`;
-  const seg=(a,b)=>o+=`<rect x="${X(a)}" y="${y0}" width="${X(b)-X(a)}" height="${y1-y0}" fill="#f4f4f2" stroke="#111" stroke-width=".8"/>`;
-  if(zA)seg(0,zA);if(zB)seg(L-zB,L);
-  const bx=35+zA*k+gap*k/2;o+=`<path d="M${bx-8} ${y0-4}l6 ${(y1-y0)/2}l-4 4l6 ${(y1-y0)/2}" fill="none" stroke="#111" stroke-width=".6"/><text x="${bx}" y="${y1+12}" text-anchor="middle">${L} OVERALL</text>`;
-  o+=`<line x1="${X(0)}" x2="${X(zA||L)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#c8102e" stroke-dasharray="6 2 1 2" stroke-width=".5"/>`;
-  if(zB)o+=`<line x1="${X(L-zB)}" x2="${X(L)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#c8102e" stroke-dasharray="6 2 1 2" stroke-width=".5"/>`;
+  /* one continuous member: outline and centreline run straight through, a single break line shows the length not drawn */
+  o+=`<rect x="${xL}" y="${y0}" width="${xR-xL}" height="${y1-y0}" fill="#f4f4f2" stroke="#111" stroke-width=".8"/>`;
+  o+=`<line x1="${xL-6}" x2="${xR+6}" y1="${Y(0)}" y2="${Y(0)}" stroke="#c8102e" stroke-dasharray="6 2 1 2" stroke-width=".5"/>`;
+  if(zB){const bx=35+(zA+gap/2)*k,m=(y0+y1)/2;
+    o+=`<path d="M${bx} ${y0-7}V${m-7}l4 3l-8 8l4 3V${y1+7}" fill="none" stroke="#111" stroke-width=".6"/>`}
+  /* overall length dimension */
+  const yd=y1+40;o+=`<g stroke="#333" stroke-width=".5"><line x1="${xL}" x2="${xL}" y1="${y1+3}" y2="${yd+3}"/><line x1="${xR}" x2="${xR}" y1="${y1+3}" y2="${yd+3}"/><line x1="${xL}" x2="${xR}" y1="${yd}" y2="${yd}"/><line x1="${xL-3}" x2="${xL+3}" y1="${yd+3}" y2="${yd-3}"/><line x1="${xR-3}" x2="${xR+3}" y1="${yd+3}" y2="${yd-3}"/></g><text x="${(xL+xR)/2}" y="${yd-2}" text-anchor="middle" font-weight="bold">${L} OVERALL</text>`;
   o+=`<text x="${X(0)}" y="${y0-20}" font-weight="bold">END A (${esc(g.endA.toUpperCase())})</text>`;if(zB)o+=`<text x="${X(L)}" y="${y0-20}" text-anchor="end" font-weight="bold">END B (${esc(g.endB.toUpperCase())})</text>`;
   const xs=[...new Set(g.punch.map(h=>h.x))].sort((a,b)=>a-b);
   for(const h of g.punch)o+=`<circle cx="${X(h.x)}" cy="${Y(h.y)}" r="${Math.max(2,h.dia/2*k)}" fill="#fff" stroke="#111" stroke-width=".8"/>`;
