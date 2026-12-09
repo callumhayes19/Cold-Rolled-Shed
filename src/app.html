@@ -1,22 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1c1c1c"><title>Cold Rolled Shed — 3D Model and Drawings</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1d2730"><title>Cold Rolled Shed Designer</title>
 <style>
-/* ---- look and layout shared with the Timber Pole Shed Designer ---- */
-:root{--bg:#f5f5f4;--ink:#1c1c1c;--muted:#6b6b6b;--line:#dedede;--accent:#1c1c1c;--soft:#f2f2f1;--brand:#c8102e;--brand2:#cd2027}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 system-ui,Segoe UI,sans-serif;min-height:100vh}
-.app-tabs{height:44px;display:flex;gap:6px;align-items:center;padding:5px 12px;background:#fff;border-bottom:2px solid var(--brand);position:sticky;top:0;z-index:10}
-.app-tabs button.active{background:var(--accent);border-color:var(--accent);color:#fff}
-.app-tabs button.new-job{background:#fff;border:2px solid var(--accent);color:var(--accent);font-weight:700;margin-right:6px}.app-tabs button.new-job:hover{background:var(--accent);color:#fff}
-.workspace[hidden]{display:none!important}
-.shell{display:flex;height:calc(100vh - 44px)}
-aside{width:320px;flex:0 0 320px;background:#fff;border-right:1px solid var(--line);padding:14px;height:100%;overflow:auto}
-.views{flex:1;min-width:0;position:relative;overflow:auto}
-main{padding:14px 18px}
-body.tab-model .draw-only{display:none}
-body:not(.tab-model) #modelForm,body:not(.tab-model) #modelForm+p.note{display:none}
-body.tab-dl #sidePanel,body.tab-dl #menuBtn,body.tab-dl #backdrop{display:none!important}
-.model-workspace{height:100%;min-height:420px;position:relative;background:#cbd0d0}
-.model-workspace iframe{width:100%;height:100%;border:0;display:block}
-.model-status{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#cbd0d0;color:var(--muted);pointer-events:none}.model-status[hidden]{display:none}
 .brand{margin-bottom:6px}.brand-mark[hidden]{display:none}.brand-mark{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:9px;background:var(--accent);color:#fff;font-weight:800;letter-spacing:-.03em}h1{font-size:16px;margin:0}
 .sub,.note{color:var(--muted);font-size:11px}label{display:block;font-size:12px;font-weight:600;margin:10px 0 3px}
 input[type=text],select,textarea{width:100%;padding:7px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}
@@ -42,27 +25,6 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent);fo
 .auto-sw{display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0 2px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fafafa}.auto-sw.off{background:#fff7e6;border-color:#ead4a2}
 .dc-basis{font-size:11.5px;color:#444;background:#fafafa;border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin:8px 0}
 .bar{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
-/* ---- step tabs: the 3D Model page and the Drawings page show their settings one step at a time ---- */
-.steps,.step-head,.step-nav{display:none}
-body.steps-on .steps{display:flex;flex-wrap:nowrap;margin:6px -18px 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#f6f6f5;position:sticky;top:-16px;z-index:5}
-.steps button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;border:0;border-radius:0;border-bottom:3px solid transparent;background:none;font-weight:600;font-size:11.5px;line-height:1.15;color:#555;white-space:nowrap}
-.steps button+button{border-left:1px solid var(--line)}
-.steps button b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e4e4e2;font-size:12px;color:#333}
-.steps button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.steps button.on{background:#fff;color:#111;border-bottom-color:var(--brand2)}.steps button.on b{background:var(--brand2);color:#fff}
-body.steps-on .step-head{display:block;margin:0 0 12px}.step-head h2{margin:0 0 4px;font-size:22px}.step-head p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.45}
-body.steps-on .step-nav{display:flex;gap:8px;margin:16px 0 8px;padding-top:12px;border-top:1px solid var(--line)}.step-nav button.next{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-/* only the active page's step bar shows */
-body.tab-model #dtTabs,body.tab-model #dtHead,body.tab-model #dtNav,body.tab-draw #ptTabs,body.tab-draw #ptHead,body.tab-draw #ptNav{display:none!important}
-/* inside a step every section is open, with a plain heading */
-body.steps-on [data-step]{display:none!important}
-body.steps-on.tab-model [data-step].pt-show,body.steps-on.tab-draw [data-step].dt-show{display:block!important}
-body.steps-on.tab-model details.pt-show,body.steps-on.tab-draw details.dt-show{border:1px solid var(--line);border-radius:12px;padding:4px 14px 12px;margin:0 0 12px;background:#fff}
-body.steps-on.tab-model details.pt-show>summary,body.steps-on.tab-draw details.dt-show>summary{list-style:none;pointer-events:none;font-size:16px;font-weight:700;padding:10px 0 6px;border:0;background:none}
-body.steps-on details.pt-show>summary::-webkit-details-marker,body.steps-on details.dt-show>summary::-webkit-details-marker{display:none}
-body.steps-on.tab-model details.pt-show>div,body.steps-on.tab-draw details.dt-show>div{padding:0}
-body.steps-on.tab-model details.pt-solo>summary,body.steps-on.tab-draw details.dt-solo>summary{display:none!important}
-@media(min-width:901px){body.steps-on aside{width:max(400px,33.333%);flex:0 0 max(400px,33.333%);padding:16px 18px}}
 /* ---- clickable wall plan (Walls step and the new-job pop-up) ---- */
 .wplan svg{width:100%;height:auto;display:block;user-select:none}.wplan .wp-seg{cursor:pointer}.wplan .wp-seg:hover rect{stroke:#1c1c1c;stroke-width:2}
 .wplan .wp-sel rect{stroke:#111!important;stroke-width:2.6!important}
@@ -73,21 +35,6 @@ body.steps-on.tab-model details.pt-solo>summary,body.steps-on.tab-draw details.d
 @media (max-width:760px){.geo-wrap{flex-direction:column}.geo-diag{flex:none;width:100%;position:static}}
 /* ---- downloads page ---- */
 #dlWorkspace{overflow:auto}.dl-page{max-width:1000px;margin:0 auto;padding:22px 24px 40px}.dl-page h2{margin:0 0 4px}.dl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}.dl-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}.dl-card h3{margin:0 0 10px;font-size:15px}.dl-btns{display:flex;flex-direction:column;gap:7px}.dl-btns button{width:100%;text-align:left}
-/* ---- inbox ---- */
-.ib-badge[hidden]{display:none}.ib-badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--brand2);color:#fff;font-size:11px;line-height:18px;text-align:center;margin-left:4px}
-#inboxWorkspace{overflow:auto;background:#f4f4f3}.ib-page{max-width:1200px;margin:0 auto;padding:18px 20px 40px}.ib-head h2{margin:0 0 4px}
-.ib-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}.ib-bar button:not(.primary){background:#fff;border:1px solid #d5d5d3;border-radius:999px;padding:5px 12px;font-size:13px;color:#333}.ib-bar button.on{background:#1c1c1c;color:#fff;border-color:#1c1c1c}.ib-bar button span{opacity:.7;margin-left:3px}
-.ib-tab{width:100%;border-collapse:collapse;background:#fff;border:1px solid #dedede;border-radius:10px;overflow:hidden;font-size:13px}.ib-tab th{text-align:left;background:#efefed;padding:8px 10px;font-weight:600;color:#444}.ib-tab td{padding:9px 10px;border-top:1px solid #eee;vertical-align:top}.ib-tab .n{text-align:right;white-space:nowrap}
-.ib-row{cursor:pointer}.ib-row:hover td{background:#fafafa}.ib-row.open td{background:#f3f3f2}.ib-det td{background:#fafafa;border-top:0}
-.ib-pill{display:inline-block;padding:2px 9px;border-radius:999px;color:#fff;font-size:11.5px;font-weight:600;white-space:nowrap}
-.ib-detail{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}.ib-detail img{width:300px;max-width:100%;border:1px solid #ddd;border-radius:8px;background:#fff}
-.ib-acts{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px;align-items:center}.ib-acts button{font-size:13px;padding:6px 12px}
-.ib-tl{border-left:2px solid #d5d5d3;margin:4px 0 8px 6px;padding-left:12px}.ib-ev{margin:0 0 6px;font-size:12.5px}.ib-ev .nt{white-space:pre-wrap;background:#fff;border:1px solid #e3e3e1;border-radius:6px;padding:6px 8px;margin-top:3px}
-.ib-empty{background:#fff;border:1px dashed #cfcfcd;border-radius:10px;padding:26px;text-align:center;color:#555}
-body.tab-inbox #sidePanel,body.tab-inbox #menuBtn,body.tab-inbox #backdrop{display:none!important}
-/* ---- client version (CR_PORTAL): design, price and send only ---- */
-html:not(.portal) .portal-only{display:none!important}html.portal .eng-note{display:none!important}
-html.portal .app-tabs [data-tab="drawWorkspace"],html.portal .app-tabs [data-tab="dlWorkspace"],html.portal #dtTabs,html.portal #dtHead,html.portal #dtNav{display:none!important}
 /* ---- new-job pop-ups ---- */
 .start{position:fixed;inset:0;z-index:80;background:#1c1c1cb8;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(24px,env(safe-area-inset-top)) 16px 24px}
 .start[hidden]{display:none}
@@ -103,31 +50,213 @@ body.wiz-up #sidePanel,body.wiz-up .views{visibility:hidden}
 .sv-bar button{min-width:44px;min-height:40px;font-size:16px}
 .sv-pane{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}.sv-pane>div{background:#fff;margin:12px;transform-origin:0 0}.sv-pane svg{display:block;width:100%;height:auto}
 /* ---- tablets (portrait) and phones: the 3D model / sheets fill the screen, the settings slide in from the left ---- */
-.menu-btn,.panel-close,.backdrop{display:none}
+/* =====================================================================
+   COLD ROLLED SHED DESIGNER — "steel" look: slate top bar, step rail with icons,
+   compact settings, floating CAD tools over the drawing canvas, properties inspector.
+   Light by default; dark with the ◐ button (remembered on this computer).
+   ===================================================================== */
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2329;--muted:#66727c;--line:#d9dee3;--soft:#f4f6f8;--accent:#2f6fab;--accent2:#245a8e;--acc-soft:#e3edf7;--brand:#c8102e;--brand2:#c8102e;
+ --bar:#1d2730;--bar2:#26323c;--bar-ink:#e6ebef;--bar-mut:#9fb0bd;--canvas:#dfe4e8;--paper:#fff;--sel:#e0742b;--hov:#2f6fab;--ok:#2e7d4f;--top:50px;--sb:28px;--r:8px}
+html[data-theme="dark"]{--bg:#11161a;--panel:#182027;--ink:#e3e8ec;--muted:#8c98a2;--line:#2a343d;--soft:#1f2830;--acc-soft:#1d3245;--bar:#0c1115;--bar2:#18212a;--canvas:#0f1418;--paper:#f3f4f2}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Inter,system-ui,Segoe UI,sans-serif;overflow:hidden}
+.workspace[hidden],[hidden]{display:none!important}
+/* controls */
+button{cursor:pointer;background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:5px 10px;border-radius:6px;font:inherit;font-weight:600;line-height:1.3}
+button:hover{border-color:var(--accent);color:var(--accent)}button:disabled{opacity:.45;cursor:default}button:disabled:hover{border-color:var(--line);color:inherit}
+button.primary,.step-nav button.next{background:var(--accent);border-color:var(--accent);color:#fff}button.primary:hover{background:var(--accent2);color:#fff}
+input[type=text],input[type=number],select,textarea{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc-soft);border-color:var(--accent)}
+label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin:9px 0 3px}.form label{font-size:11px;margin:7px 0 2px}
+.sub,.note{color:var(--muted);font-size:11px}
+details{border:0;border-radius:0;margin:0;overflow:visible}summary{background:none;padding:8px 0;font-weight:700;cursor:pointer}details>div{padding:0 0 8px}
+/* top bar */
+.topbar{height:var(--top);display:flex;align-items:center;gap:14px;padding:0 14px;background:var(--bar);color:var(--bar-ink)}
+.tb-brand{display:flex;align-items:center;gap:10px;min-width:0}.tb-brand img{height:26px;width:auto;background:#fff;border-radius:5px;padding:3px 6px}
+.tb-brand b{font-size:13.5px;white-space:nowrap;letter-spacing:.01em}.tb-brand small{display:block;color:var(--bar-mut);font-size:10.5px;line-height:1.1}
+.brand-mark[hidden]{display:none}.brand-mark{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;background:var(--accent);color:#fff;font-weight:800;font-size:12px}
+.app-tabs{display:flex;gap:2px;background:var(--bar2);border-radius:8px;padding:3px;margin-left:6px}
+.app-tabs button{border:0;background:none;color:var(--bar-mut);padding:5px 13px;border-radius:6px}.app-tabs button:hover{color:#fff}
+.app-tabs button.active{background:var(--accent);color:#fff}
+.tb-job{flex:1;min-width:0;text-align:right;color:var(--bar-mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb-job b{color:#fff}.tb-job span[style]{color:#ffb4a8!important}
+.tb-acts{display:flex;gap:4px;align-items:center}.tb-acts button{background:transparent;border-color:#3a4752;color:var(--bar-ink);padding:5px 10px}
+.tb-acts button:hover{background:var(--bar2);border-color:#5b6b78;color:#fff}.tb-acts .ico{min-width:32px;line-height:0;padding:6px 8px}
+.tb-acts .new-job{background:var(--accent);border-color:var(--accent);color:#fff}
+/* shell */
+.shell{display:flex;height:calc(100vh - var(--top) - var(--sb))}
+.panel-close,.backdrop,.menu-btn{display:none}
+body:not(.tab-model) aside#sidePanel,body:not(.tab-model) #props{display:none}
+/* left: step rail + settings */
+aside#sidePanel{width:420px;flex:0 0 420px;background:var(--panel);border-right:1px solid var(--line);overflow:auto;display:grid;grid-template-columns:70px 1fr;align-content:start;padding:0}
+aside#sidePanel>*{grid-column:2;margin-left:18px;margin-right:18px}aside#sidePanel>.brand{display:none}
+.steps{grid-column:1!important;grid-row:1/span 40;margin:0!important;position:sticky;top:0;height:calc(100vh - var(--top) - var(--sb));display:flex;flex-direction:column;gap:2px;padding:10px 6px;background:var(--soft);border-right:1px solid var(--line)}
+body:not(.steps-on) .steps,.step-head,.step-nav{display:none}
+.steps button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px 8px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:10.5px;font-weight:600;line-height:1.1;position:relative}
+.steps button b{display:grid;place-items:center;width:30px;height:30px;border-radius:8px}.steps button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.steps button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.steps button:hover{color:var(--ink);background:var(--panel)}.steps button.on{color:var(--accent);background:var(--panel);box-shadow:0 1px 3px #0000000f}.steps button.on b{background:var(--acc-soft)}
+.steps button.on::before{content:"";position:absolute;left:-6px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+body.steps-on .step-head{display:block;padding:16px 0 4px;border-bottom:1px solid var(--line);margin-bottom:4px!important}
+.step-head h2{margin:0 0 3px;font-size:17px;letter-spacing:-.01em}.step-head p{margin:0 0 10px;color:var(--muted);font-size:12px;line-height:1.45}
+body.steps-on .step-nav{display:flex;gap:8px;justify-content:space-between;margin-top:14px!important;padding:12px 0 18px;border-top:1px solid var(--line)}
+/* one step at a time: sections are always open with a small-caps heading */
+body.steps-on [data-step]{display:none!important}body.steps-on.tab-model [data-step].pt-show{display:block!important}
+body.steps-on details.pt-show{border-bottom:1px solid var(--line)!important;padding:4px 0 10px}body.steps-on details.pt-show:last-of-type{border-bottom:0!important}
+body.steps-on details.pt-show>summary{list-style:none;pointer-events:none;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:12px 0 2px}
+body.steps-on details.pt-show>summary::-webkit-details-marker{display:none}body.steps-on details.pt-solo>summary{display:none!important}
+#modelForm>details:not(.pt-show){display:none}
+/* centre: views bar, floating tools, canvas */
+.centre{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--canvas)}
+.viewsbar{display:flex;align-items:center;gap:8px;padding:7px 12px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;flex:0 0 auto}
+.viewsbar .lbl{font-size:10px;letter-spacing:.1em;color:var(--muted)}
+#viewTabs{display:flex;gap:2px;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:2px}
+.viewsbar button{border:0;border-radius:6px;background:none;padding:4px 11px;white-space:nowrap;font-weight:600;color:var(--muted)}
+.viewsbar button:hover{color:var(--ink)}.viewsbar button.on{background:var(--panel);color:var(--accent);box-shadow:0 1px 3px #0000001a}
+.viewport{flex:1;min-height:0;position:relative}
+.toolbar{position:absolute;z-index:5;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;pointer-events:none}
+.toolbar>*{pointer-events:auto}
+.toolbar .tgrp{display:flex;gap:2px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px;box-shadow:0 2px 10px #0000001a}
+.toolbar .tgrp>.note,.toolbar .tgrp>label{padding:0 6px}
+.toolbar button{border:0;background:none;padding:4px 9px;font-size:12px;border-radius:6px}.toolbar button:hover{background:var(--soft)}
+.toolbar button.on{background:var(--accent);color:#fff}.toolbar select{width:auto;padding:3px 6px;font-size:12px}
+.toolbar kbd{font:10px ui-monospace,monospace;opacity:.55;margin-left:5px}.toolbar>.note{background:var(--panel);border-radius:8px;padding:6px 10px;box-shadow:0 2px 10px #0000001a}
+.model-workspace{position:absolute;inset:0;background:#cbd0d0}.model-workspace iframe{width:100%;height:100%;border:0;display:block}
+.model-status{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);pointer-events:none}
+.cad{position:absolute;inset:0;overflow:hidden;touch-action:none}
+.cad svg.lv{position:absolute;left:0;top:0;width:100%;height:100%;display:block}.cad .lv-paper{fill:var(--paper)}
+.cad [data-m]{cursor:pointer}.cad [data-m]:hover{stroke:var(--hov);stroke-width:.5}
+.cad .sel{fill:#f6c9ab!important;stroke:var(--sel)!important;stroke-width:.6!important}
+.cad .hot{fill:transparent;stroke:none;cursor:pointer}.cad .hot:hover{fill:rgba(47,111,171,.14);stroke:var(--hov);stroke-width:.35;stroke-dasharray:1.2 .8}
+.cad .gdrag{stroke:rgba(47,111,171,.25);stroke-width:2.4;cursor:ew-resize}.cad .gdrag:hover,.cad .gdrag.on{stroke:rgba(224,116,43,.6)}
+.cad .meas{stroke:var(--sel);stroke-width:.3;fill:none}.cad .meast{fill:var(--sel);font:3px system-ui;paint-order:stroke;stroke:#fff;stroke-width:.8}
+.cad-coord:empty{display:none}.cad-coord{position:absolute;right:10px;bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font:11px ui-monospace,monospace;color:var(--muted);pointer-events:none}
+.hint{flex:0 0 auto;padding:5px 12px;background:var(--panel);border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* properties inspector */
+#props{width:290px;flex:0 0 290px;background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:0 14px 14px}
+body.props-off #props{display:none}
+.props-h{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--panel);padding:13px 0 9px;border-bottom:1px solid var(--line);margin-bottom:8px;z-index:2}
+.props-h span{font-size:10px;letter-spacing:.1em;color:var(--muted)}.props-h b{font-size:13px;color:var(--accent)}
+.pp-k{display:grid;grid-template-columns:40% 1fr;gap:4px 8px;font-size:12px;margin:6px 0}.pp-k dt{color:var(--muted)}.pp-k dd{margin:0;font-weight:600}
+.pp-act{display:flex;flex-direction:column;gap:5px;margin:10px 0}.pp-act button{text-align:left;font-weight:600}
+.pp-sec{font-size:10px;letter-spacing:.09em;color:var(--muted);margin:14px 0 4px;text-transform:uppercase}
+/* pages: drawings, kitset, quote, downloads */
+.page{flex:1;overflow:auto;padding:20px 24px 40px}.page-wrap{max-width:1200px;margin:0 auto}.page h2{margin:0 0 4px;font-size:19px}
+.two{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}.two>.card{position:sticky;top:0}
+.card,.dl-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px}.card h3,.dl-card h3{margin:0 0 6px;font-size:14px}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:0 0 16px;overflow:hidden;box-shadow:none}.sheet>header{background:var(--soft)}
+#dlWorkspace .dl-page{max-width:1100px;margin:0 auto;padding:20px 24px 40px}.dl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}.dl-btns{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+/* status bar */
+.statusbar{height:var(--sb);display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--bar);color:var(--bar-mut);font-size:11.5px;white-space:nowrap;overflow:hidden}
+.statusbar b{color:#fff}.statusbar .cmd{display:flex;align-items:center;gap:6px;flex:1;min-width:120px;margin:0;font-weight:500;font-size:11.5px;color:var(--bar-mut)}
+.statusbar .cmd input{flex:1;min-width:0;padding:1px 8px;border:1px solid #3a4752;border-radius:5px;background:var(--bar2);color:#fff;font:11.5px ui-monospace,monospace}
+.sb-pill{display:inline-block;padding:0 8px;border-radius:999px;color:#fff;font-weight:700;font-size:11px}.sb-pill.pass{background:var(--ok)}.sb-pill.fail{background:var(--brand)}
+.sb-warn{color:#f0c060;cursor:pointer}
+/* reused components, tuned to the new look */
+.form input[type=number],.form input[type=text],.form select,.form textarea,input[type=number]{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.warnitem{background:#fff6e0;border:1px solid #edd59a;border-radius:6px}.design-box,.dc-basis,.auto-sw,.op-card,.geo-diag,.readout{background:var(--soft);border-color:var(--line)}
+.opening-row{border-color:var(--line)}.dc-pill.pass{background:var(--ok)}
+#wpMenu{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0003}#wpMenu button{background:var(--soft);border-color:var(--line);color:var(--ink)}#wpMenu button:hover{border-color:var(--accent);color:var(--accent)}
+.start{background:#0d141bcc}.start-card{border-radius:12px}
+html[data-theme="dark"] .warnitem{background:#3a3220;border-color:#6b5a2a;color:var(--ink)}
+html[data-theme="dark"] .start-card,html[data-theme="dark"] .dc-tab td{background:var(--panel);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .wplan svg,html[data-theme="dark"] .geo-diag svg{background:#f3f4f2;border-radius:6px}
+/* smaller screens */
+@media(max-width:1180px){#props{position:fixed;right:0;top:var(--top);bottom:var(--sb);z-index:35;box-shadow:-8px 0 30px #0003}body:not(.props-open) #props{display:none}}
 @media(max-width:900px){
- .app-tabs{height:52px;padding:6px 10px;padding-left:max(10px,env(safe-area-inset-left));overflow-x:auto}
- .app-tabs button{padding:9px 14px;font-size:14px;white-space:nowrap}
- .menu-btn{display:inline-block;margin-left:auto;background:var(--accent);color:#fff;border-color:var(--accent)}
- .shell{display:block;height:calc(100vh - 52px);height:calc(100dvh - 52px)}
- .views{height:100%;overflow:auto;-webkit-overflow-scrolling:touch}
- .model-workspace{height:100%;min-height:0}
- aside{position:fixed;z-index:40;top:52px;left:0;bottom:0;width:min(420px,92vw);height:auto;transform:translateX(-104%);transition:transform .22s ease;box-shadow:0 10px 40px #0004;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
- body.panel-open aside{transform:none}
- .panel-close{display:block;position:sticky;top:-14px;margin:-14px -14px 8px;width:calc(100% + 28px);border-radius:0;border-width:0 0 1px;padding:12px;text-align:left;font-size:14px;z-index:6}
- .backdrop{position:fixed;inset:52px 0 0 0;background:#0004;z-index:30}
- body.panel-open .backdrop{display:block}
- main{padding:10px}
- body.steps-on .steps{margin:6px -14px 14px}
- .sheet>header{flex-wrap:wrap}.sheet>header span{flex-basis:100%;white-space:normal}.sheet>header div{flex-wrap:wrap}
- .svgwrap svg{width:100%!important;height:auto!important}
+ .tb-brand b,.tb-brand small,.tb-job{display:none}.menu-btn{display:inline-block}
+ aside#sidePanel{position:fixed;z-index:40;top:var(--top);left:0;bottom:var(--sb);width:min(430px,94vw);flex:none;transform:translateX(-104%);transition:transform .22s}
+ body.panel-open aside#sidePanel{transform:none}.backdrop{position:fixed;inset:var(--top) 0 var(--sb) 0;background:#0005;z-index:30}body.panel-open .backdrop{display:block}
+ .two{grid-template-columns:1fr}.two>.card{position:static}.statusbar .cmd{display:none}
 }
-@media(max-width:480px){.form{grid-template-columns:1fr}.app-tabs{gap:4px}.app-tabs button{padding:8px 9px;font-size:13px}.menu-btn{font-size:0!important}.menu-btn::before{content:"☰";font-size:18px}}
-@media(pointer:coarse){button{min-height:40px;padding:9px 12px}summary{padding:12px}input[type=text],input[type=number],select,textarea{font-size:16px;min-height:40px}
- input[type=checkbox]{width:20px;height:20px;vertical-align:middle}label{font-size:13px}.form label{font-size:12px}}
 </style></head><body class="tab-model">
-<nav class="app-tabs" aria-label="Application views"><button type="button" id="newJobTop" class="new-job" title="Start a new shed">+ New job</button><button type="button" class="active" data-tab="modelWorkspace">3D Model</button><button type="button" data-tab="drawWorkspace">Drawings</button><button type="button" data-tab="dlWorkspace">Downloads</button><button type="button" data-tab="inboxWorkspace" id="inboxTab">Inbox <span id="inboxBadge" class="ib-badge" hidden></span></button><button type="button" class="menu-btn" id="menuBtn" aria-controls="sidePanel" aria-expanded="false">☰ Settings</button></nav><div class="backdrop" id="backdrop"></div>
+<header class="topbar">
+ <div class="tb-brand"><img class="rce-logo" alt="Company logo" hidden><span class="brand-mark" id="brandMark">CR</span><div><b>Cold Rolled Shed Designer</b><small>version <span id="appVersion"></span></small></div></div>
+ <nav class="app-tabs" aria-label="Workspaces"><button type="button" class="active" data-tab="designWs">Design</button><button type="button" data-tab="drawWorkspace">Drawings</button><button type="button" data-tab="kitWs">Kitset</button><button type="button" data-tab="quoteWs">Quote</button><button type="button" data-tab="dlWorkspace">Downloads</button></nav>
+ <div class="tb-job" id="jobStatus"></div>
+ <div class="tb-acts">
+  <button type="button" class="ico" id="undoBtn" title="Undo (Ctrl+Z)" disabled><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="ico" id="redoBtn" title="Redo (Ctrl+Y)" disabled><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+  <button type="button" id="newJobTop" class="new-job" title="Start a new shed">+ New job</button><button type="button" id="jobOpen">Open…</button><button type="button" id="jobSave">Save</button><button type="button" id="jobSaveAs" title="Save as…">Save as…</button>
+  <button type="button" class="ico" id="themeBtn" title="Light / dark theme"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><button type="button" class="menu-btn" id="menuBtn" aria-expanded="false">Settings</button>
+ </div>
+</header>
+<div class="backdrop" id="backdrop"></div>
+<div class="shell">
+<aside id="sidePanel"><button type="button" class="panel-close" id="panelClose">✕ Close settings</button><div class="brand" id="ptAnchor"></div>
+ <details class="job" data-step><summary>Job</summary><div>
+  <div class="row"><button id="jobNew" type="button">New job…</button></div>
+  <input type="file" id="jobFile" accept=".crjob,.json,application/json" hidden>
+  <p class="note">Jobs save as small .crjob files (all settings, title block, site check and the sheet 2 image) that you can keep anywhere and re-open later. Ctrl/Cmd+S saves.</p>
+  <details><summary>Recent jobs (this browser)</summary><div id="recentJobs"></div></details></div></details>
+ <details id="projSec" data-step><summary>Project &amp; title block</summary><div>
+  <label for="project">Project name (title block)</label><input type="text" id="project">
+  <div id="docform" class="form" style="margin-top:6px"></div>
+  <div class="row" style="align-items:center;margin-top:10px"><b style="flex:1">Company logo</b><button type="button" id="logoPick">Load logo…</button><button type="button" id="logoClear">Remove</button><input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml" hidden></div>
+  <p class="note">Revisions: one per line as REV | DATE | DESCRIPTION. The last line is the current revision.</p></div></details>
+ <details id="siteSec" data-step><summary>Site &amp; loads (AS/NZS 1170)</summary><div><div id="siteform" class="form"></div>
+  <div id="desform" class="form" style="margin-top:4px"></div>
+  <p class="note">Wind to AS/NZS 1170.2: region, terrain category, and the topographic and lee multipliers (1.0 on flat ground away from lee zones). Snow to AS/NZS 1170.3: ground snow load, or 0. Dead and live loads to AS/NZS 1170.1.</p></div></details>
+ <details id="desMem" data-step><summary>Design &amp; sizing</summary><div><div id="desmem" class="form"></div>
+  <label class="auto-sw"><input type="checkbox" id="autoSize"> <b>Size members automatically</b> <span class="note">(recommended)</span></label>
+  <p class="note" id="autoNote"></p>
+  <div class="row"><button type="button" id="calcPack">Calc pack</button></div>
+  <div id="desMini"></div></div></details>
+ <details id="qcPanel" data-step><summary>Design check</summary><div>
+  <div id="design"></div>
+  <div class="row"><button type="button" id="calcPack2">Print the calc pack</button></div>
+  <div id="summary" class="note" style="margin-top:8px"></div><div id="warn"></div>
+  <p class="note">Re-checked on every change: AS/NZS 1170 loads, a 2D frame analysis of every portal, AS/NZS 4600 member checks (Direct Strength Method with the Metalcraft section data) and the Metalcraft MS Top Hat tables. A design aid — a CPEng reviews it and signs the PS1. Connections are specific design.</p></div></details>
+ <div id="modelForm"></div>
+</aside>
+<section id="designWs" class="workspace centre">
+ <div class="viewsbar"><span class="lbl">VIEWS</span><span id="viewTabs"></span></div>
+ <div class="viewport" id="viewport">
+  <div class="toolbar" id="toolbar"></div>
+  <div id="modelWorkspace" class="model-workspace"><iframe id="modelFrame" title="Cold rolled shed 3D model"></iframe><div id="modelStatus" class="model-status">Loading 3D model…</div></div>
+  <div id="cad" class="cad" hidden></div>
+ </div>
+ <div class="hint" id="cadHint"></div>
+</section>
+<aside id="props"><div class="props-h"><span>PROPERTIES</span><b id="propsTitle">Building</b></div><div id="propsBody"></div></aside>
 
-<!-- ===== new-job pop-ups: 1 job & site · 2 geometry & bays · 3 walls & openings · 4 cladding & slab ===== -->
+<main id="drawWorkspace" class="workspace page" hidden><div class="page-wrap two">
+ <div class="card"><h3>Drawing set</h3><div id="dtBadge"></div>
+  <label>Sheet size</label><select id="size"><option value="auto">Auto (A3 upward)</option><option selected>A3</option><option>A2</option><option>A1</option><option>A0</option></select>
+  <label>Section S1 — looking at gridline</label><select id="secGrid"><option value="2">GL-2</option></select>
+  <label style="font-weight:500"><input type="checkbox" id="beyond"> Show end-wall framing beyond the frame in the section</label>
+  <label>Standard detail sheets</label><div id="typList" class="note" style="margin:2px 0 6px"></div>
+  <label>Preview zoom</label><select id="zoom"><option value="fit">Fit width</option><option value="50">50 %</option><option value="75">75 %</option><option value="100">100 % actual size</option><option value="150">150 %</option><option value="200">200 %</option></select>
+  <div class="row"><button type="button" id="prall" class="primary">Print / PDF — all</button><button type="button" id="dxfAll">All DXF</button><button type="button" id="dlall">All SVG</button></div>
+  <p class="note">Auto uses A3 at 1:50 and drops to 1:100 when a view does not fit. Print at <b>100 % / Actual size</b>. DXF files are in paper millimetres with one layer per member type.</p></div>
+ <div id="sheets"></div></div></main>
+
+<main id="kitWs" class="workspace page" hidden><div class="page-wrap">
+ <h2>Kitset</h2><p class="note">Every piece cut to length with its holes, grade and coating, grouped into part marks, with the brackets, bolts, anchors and screws — the order for the manufacturer.</p>
+ <div class="two" style="margin-top:12px"><div class="card"><h3>Send to the manufacturer</h3>
+  <div class="row"><button type="button" id="partsCsv" class="primary">Parts list (CSV)</button><button type="button" id="partsPdf">Parts list (PDF)</button><button type="button" id="kitPkg">Kitset package (zip)</button></div>
+  <div id="cutform" class="form" style="margin-top:8px"></div>
+  <p class="note">Purlins and girts are cut over the portals (single span or lapped, as set under Members) and nothing is longer than the container limit. Stock lengths and kerf are only for steel bought locally.</p></div>
+ <div class="card"><div id="partsSum"></div></div></div></div></main>
+
+<main id="quoteWs" class="workspace page" hidden><div class="page-wrap">
+ <h2>Quote</h2><p class="note">RCE supplies the kitset: the client quote and the priced materials come from the parts list and a cladding take-off, with your price list and margin. The quote prints as DRAFT while any item has no price or the design check does not pass.</p>
+ <div class="two" style="margin-top:12px"><div class="card"><h3>Documents</h3>
+  <div class="row"><button type="button" id="qClient" class="primary">Client quote (PDF)</button><button type="button" id="qMat">Priced materials (PDF)</button></div>
+  <h3 style="margin-top:14px">Company &amp; quote settings</h3><div id="quoteform" class="form"></div><p class="note">Kept for every new job on this computer.</p></div>
+ <div><div class="card"><div id="quoteSum"></div></div>
+  <div class="card"><h3>Price list</h3><div class="row" style="margin-top:2px"><button type="button" id="prExample">Load example prices</button><button type="button" id="prExport">Export</button><button type="button" id="prImport">Import</button><input type="file" id="prFile" accept=".json,application/json" hidden></div>
+   <div id="priceForm"></div><p class="note">Factory steel in USD per kg (converted at the exchange rate); everything else in NZD excluding GST. The example prices are placeholders — replace them with your supplier prices.</p></div></div></div></div></main>
+
+<main id="dlWorkspace" class="workspace page" hidden><div class="dl-page"><h2>Downloads</h2><p class="note" id="dlSummary"></p>
+ <div class="dl-grid">
+  <section class="dl-card"><h3>Drawing set</h3><div class="dl-btns"><button type="button" id="dlPrall">Print / PDF — all sheets</button><button type="button" id="dlDxf">Download all DXF</button><button type="button" id="dlSvg">Download all SVG</button></div><p class="note">PDF: choose "Save as PDF" in the print window, at 100 % / Actual size.</p></section>
+  <section class="dl-card"><h3>Quote</h3><div class="dl-btns"><button type="button" id="dlQuote">Client quote (PDF)</button><button type="button" id="dlMat">Priced materials (PDF)</button></div><p class="note" id="dlQuoteNote"></p></section>
+  <section class="dl-card"><h3>Packages</h3><div class="dl-btns"><button type="button" id="dlPkgD">Drawing package (zip)</button><button type="button" id="dlPkgK">Kitset package for the manufacturer (zip)</button></div><p class="note">Drawing package: every sheet (SVG, DXF and a print-to-PDF set), the calc pack, the quote and the job file. Kitset package: the parts list and the drawing set.</p></section>
+  <section class="dl-card"><h3>Kitset</h3><div class="dl-btns"><button type="button" id="dlPartsCsv">Parts list (CSV)</button><button type="button" id="dlPartsPdf">Parts list (PDF)</button></div><p class="note" id="dlPartsNote">Part marks, cut lengths, holes, grades and coatings, brackets, bolts, anchors and screws.</p></section>
+  <section class="dl-card"><h3>Design</h3><div class="dl-btns"><button type="button" id="dlCalc">Calc pack (PDF)</button></div><p class="note">Loads, frame analysis, member checks, purlins and girts, posts, bracing and footings — for the engineer's review and the PS1.</p></section>
+  <section class="dl-card"><h3>Job file</h3><div class="dl-btns"><button type="button" id="dlSave">Save job</button><button type="button" id="dlSaveAs">Save job as…</button><button type="button" id="dlOpen">Open a job…</button></div><p class="note">.crjob files hold every setting, the title block, the site check and the sheet 2 image.</p></section>
+ </div></div></main>
+</div>
+<footer class="statusbar"><span id="sbDims"></span><span id="sbDesign"></span><label class="cmd">Command <input id="cmdLine" autocomplete="off" spellcheck="false" placeholder="type a command — ? for the list"></label><span id="sbWarn" class="sb-warn"></span><span id="sbSaved"></span></footer>
 <div class="start" id="loadsScreen" hidden role="dialog" aria-modal="true" aria-labelledby="loadsTitle"><div class="start-card" style="max-width:600px">
  <header><div><h2 id="loadsTitle">Set up the new job</h2><p>Project and title block details, then the site: wind region, terrain, topography and snow set the design loads (AS/NZS 1170).</p></div><button type="button" id="loadsClose" aria-label="Close">✕</button></header>
  <p class="start-warn" id="loadsWarn" hidden>The current job has unsaved changes — they will be lost when you start a new shed. <button type="button" id="loadsSave">Save it first</button></p>
@@ -155,998 +284,18 @@ body.wiz-up #sidePanel,body.wiz-up .views{visibility:hidden}
 </div></div>
 <div class="sv" id="sheetViewer" hidden><div class="sv-bar"><b id="svTitle"></b><button type="button" id="svOut" aria-label="Zoom out">−</button><button type="button" id="svIn" aria-label="Zoom in">+</button><button type="button" id="svClose" aria-label="Close">✕</button></div><div class="sv-pane" id="svPane"><div id="svBox"></div></div></div>
 <div id="wpMenu"></div>
-
-<div class="shell">
-<aside id="sidePanel"><button type="button" class="panel-close" id="panelClose">✕ Close settings</button>
- <div class="brand"><img class="rce-logo" alt="Company logo" style="height:40px;max-width:100%;display:block" hidden><span class="brand-mark" id="brandMark">CR</span><h1 style="margin-top:8px">Cold Rolled Shed Designer</h1><div class="sub">3D model · Design · Drawings · Kitset — version <span id="appVersion"></span></div></div>
- <details class="job" data-step><summary>Job</summary><div>
-  <p class="note" id="jobStatus"></p>
-  <div class="row"><button id="jobNew" type="button">New</button><button id="jobOpen" type="button">Open…</button><button id="jobSave" type="button">Save</button><button id="jobSaveAs" type="button">Save as…</button></div>
-  <input type="file" id="jobFile" accept=".crjob,.json,application/json" hidden>
-  <p class="note">Jobs save as small .crjob files (all settings, title block, site check and the sheet 2 image) that you can keep anywhere and re-open later. Ctrl/Cmd+S saves.</p>
-  <details><summary>Recent jobs (this browser)</summary><div id="recentJobs"></div></details></div></details>
- <details id="contactSec" data-step class="portal-only"><summary>Your details</summary><div><div id="contactform" class="form"></div><p class="note">So we can come back to you with the confirmed quote and drawings.</p></div></details>
- <details id="projSec" data-step><summary>Project &amp; title block</summary><div>
-  <label for="project">Project name (title block)</label><input type="text" id="project">
-  <div id="docform" class="form" style="margin-top:6px"></div>
-  <div class="row" style="align-items:center;margin-top:10px"><b style="flex:1">Company logo</b><button type="button" id="logoPick">Load logo…</button><button type="button" id="logoClear">Remove</button><input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml" hidden></div>
-  <p class="note">Shown in this panel and in every sheet title block. Saved on this computer.</p>
-  <p class="note">Revisions: one per line as REV | DATE | DESCRIPTION. The last line is the current revision.</p></div></details>
- <details id="siteSec" data-step><summary>Site &amp; loads (AS/NZS 1170)</summary><div><div id="siteform" class="form"></div>
-  <div id="desform" class="form" style="margin-top:4px"></div>
-  <p class="note">Wind to AS/NZS 1170.2: region (Figure 3.1(B)), terrain category, and the topographic and lee multipliers for the site (1.0 on flat ground away from lee zones). Snow to AS/NZS 1170.3: enter the ground snow load for the site's zone and altitude, or 0 where there is none. Dead and live loads to AS/NZS 1170.1.</p></div></details>
- <details id="desMem" data-step><summary>Design &amp; sizing</summary><div><div id="desmem" class="form"></div>
-  <label class="auto-sw"><input type="checkbox" id="autoSize"> <b>Size members automatically</b> <span class="note">(recommended)</span></label>
-  <p class="note" id="autoNote"></p>
-  <div class="row"><button type="button" id="calcPack">Calc pack</button></div>
-  <div id="desMini"></div></div></details>
- <details id="qcPanel" data-step><summary>Design check</summary><div>
-  <div id="design"></div>
-  <div class="row"><button type="button" id="calcPack2">Print the calc pack</button></div>
-  <div id="summary" class="note" style="margin-top:8px"></div><div id="warn"></div>
-  <p class="note">Re-checked on every change: AS/NZS 1170 loads, a 2D frame analysis of every portal, AS/NZS 4600 member checks (Direct Strength Method with the Metalcraft section data) and the Metalcraft MS Top Hat tables. A design aid — a CPEng reviews it and signs the PS1. Connections are specific design.</p></div></details>
- <details id="sendSec" data-step class="portal-only"><summary>Price &amp; send</summary><div id="sendBody"></div></details>
- <div id="modelForm"></div><p class="note eng-note">The same building settings drive the 3D model and every drawing sheet.</p>
- <div class="draw-only">
- <details id="dtSheets" data-step open><summary>Sheets</summary><div><div id="dtBadge"></div>
-  <label>Sheet size</label><select id="size"><option value="auto">Auto (A3 upward)</option><option selected>A3</option><option>A2</option><option>A1</option><option>A0</option></select>
-  <label>Section S1 — looking at gridline</label><select id="secGrid"><option value="2">GL-2</option></select>
-  <label style="font-weight:500"><input type="checkbox" id="beyond"> Show end-wall framing beyond the frame in the section</label>
-  <label>Standard detail sheets</label><div id="typList" class="note" style="margin:2px 0 6px"></div>
-  <label>Preview zoom</label><select id="zoom"><option value="fit">Fit width</option><option value="50">50 %</option><option value="75">75 %</option><option value="100">100 % actual size on screen</option><option value="150">150 %</option><option value="200">200 %</option></select>
-  <p class="note">The whole set downloads from the Downloads tab; single sheets from their own card. Scale is set separately for each sheet. Auto uses A3 at 1:50 and drops to 1:100 when a view does not fit; larger paper is only used if 1:100 still does not fit. Print at <b>100 % / Actual size</b>. DXF files are in paper millimetres (1 unit = 1 mm on the sheet) with one layer per member type.</p></div></details>
- <details id="dtParts" data-step open><summary>Parts list</summary><div><div id="partsSum"></div>
-  <div class="row"><button type="button" id="partsCsv" class="primary">Parts list for the manufacturer (CSV)</button><button type="button" id="partsPdf">Parts list (PDF)</button></div>
-  <div id="cutform" class="form" style="margin-top:8px"></div>
-  <p class="note">Every piece cut to length with its holes, grade and coating, grouped into part marks, with the brackets, bolts, anchors and screws. The CSV opens in Excel. Purlins and girts are cut over the portals (single span or lapped, as set under Members) and nothing is longer than the container limit. Stock lengths and kerf are only for steel bought locally in stock lengths — they set the cut list on the cover sheet.</p></div></details>
- <details id="dtQuote" data-step open><summary>Quote</summary><div><div id="quoteSum"></div>
-  <div class="row"><button type="button" id="qClient" class="primary">Client quote (PDF)</button><button type="button" id="qMat">Priced materials (PDF)</button></div>
-  <details><summary>Company &amp; quote settings</summary><div><div id="quoteform" class="form"></div><p class="note">Kept for every new job on this computer.</p></div></details>
-  <details><summary>Price list</summary><div><div class="row" style="margin-top:2px"><button type="button" id="prExample">Load example prices</button><button type="button" id="prExport">Export</button><button type="button" id="prImport">Import</button><button type="button" id="prPortal" title="Prices, margin and company details for the client designer">Export for the client version</button><input type="file" id="prFile" accept=".json,application/json" hidden></div>
-   <div id="priceForm"></div><p class="note">The master price list for this computer. Factory steel in USD per kg (converted at the exchange rate); everything else in NZD excluding GST. The example prices are placeholders to try the quote — replace them with your supplier prices.</p></div></details>
-  <p class="note">The quote prints as DRAFT while any item has no price or the design check does not pass.</p></div></details>
- </div>
-</aside>
-<div class="views">
-<section id="modelWorkspace" class="workspace model-workspace"><iframe id="modelFrame" title="Cold rolled shed 3D model"></iframe><div id="modelStatus" class="model-status">Loading 3D model…</div></section>
-<main id="drawWorkspace" class="workspace" hidden><div id="sheets"></div></main>
-<main id="inboxWorkspace" class="workspace" hidden><div class="ib-page" id="ibPage"></div></main>
-<main id="dlWorkspace" class="workspace" hidden><div class="dl-page"><h2>Downloads</h2><p class="note" id="dlSummary"></p>
- <div class="dl-grid">
-  <section class="dl-card"><h3>Drawing set</h3><div class="dl-btns"><button type="button" id="prall">Print / PDF — all sheets</button><button type="button" id="dxfAll">Download all DXF</button><button type="button" id="dlall">Download all SVG</button></div><p class="note">PDF: choose "Save as PDF" in the print window, at 100 % / Actual size. Single sheets download from their card on the Drawings tab.</p></section>
-  <section class="dl-card"><h3>Client documents</h3><div class="dl-btns"><button type="button" id="dlQuote">Client quote (PDF)</button><button type="button" id="dlMat">Priced materials (PDF)</button></div><p class="note" id="dlQuoteNote"></p></section>
-  <section class="dl-card"><h3>Packages for the client</h3><div class="dl-btns"><button type="button" id="dlPkgD">Drawing package (zip)</button><button type="button" id="dlPkgK">Kitset build package (zip)</button></div><p class="note">Drawing package: every sheet (SVG, DXF and a print-to-PDF set), the calc pack, the client quote and the job file. Kitset build package: the parts list and the drawing set.</p></section>
-  <section class="dl-card"><h3>Kitset</h3><div class="dl-btns"><button type="button" id="dlPartsCsv">Parts list for the manufacturer (CSV)</button><button type="button" id="dlPartsPdf">Parts list (PDF)</button></div><p class="note" id="dlPartsNote">Part marks, cut lengths, holes, grades and coatings, brackets, bolts, anchors and screws.</p></section>
-  <section class="dl-card"><h3>Design</h3><div class="dl-btns"><button type="button" id="dlCalc">Calc pack (PDF)</button></div><p class="note">Loads, frame analysis, member checks, purlins and girts, posts, bracing and footings — for the engineer's review and the PS1.</p></section>
-  <section class="dl-card"><h3>Job file</h3><div class="dl-btns"><button type="button" id="dlSave">Save job</button><button type="button" id="dlSaveAs">Save job as…</button><button type="button" id="dlOpen">Open a job…</button></div><p class="note">.crjob files hold every setting, the title block, the site check and the sheet 2 image.</p></section>
- </div></div></main>
-</div>
-</div>
 <script src="data/metalcraft.js"></script>
 <script src="design.js"></script>
 <script src="data/connections.js"></script>
 <script src="data/detail-sheets.js"></script>
 <script src="core.js"></script>
-<script>
-'use strict';
-/* ---------------- UI ---------------- */
-let STATE={raw:null,source:'factory defaults',out:null,scales:{}};
-const $=id=>document.getElementById(id);
-function loadFromStorage(){
-  try{const raw=localStorage.getItem(LIVE_KEY);if(raw){const o=JSON.parse(raw);if(o&&Array.isArray(o.bays))return{raw:o,source:'live generator session',stored:true}}}catch(e){}
-  return{raw:clone(FACTORY),source:'factory defaults (no generator settings found in this browser)',stored:false};
-}
-/* ==== SHARED OPTIONS — the same choices as the panel in src/generator.html ==== */
-const SHARED_OPTIONS={
- type:[['gable','Gable'],['skillion','Single Slope']],
- wall:[['left','Left wall'],['right','Right wall'],['front','Front gable'],['rear','Rear gable']],
- shape:[['round','Circular'],['square','Square']],
- frame:[['single','Single'],['double','Pair']],
- roofCladding:[['none','None'],['corrugate','Corrugated'],['trapezoidal','Trapezoidal']],
- wallCladding:[['none','None'],['corrugate','Corrugated'],['trapezoidal','Trapezoidal'],['boardbatten','Board and batten'],['weatherboard','Weatherboard']]
-};
-/* The building panel mirrors the 3D generator's panel: same sections, labels, choices and limits. */
-const opt=(list,v)=>list.map(o=>{const [val,name]=Array.isArray(o)?o:[o,o];return`<option value="${esc(val)}"${String(val)===String(v)?' selected':''}>${esc(name)}</option>`}).join('');
-const secOpts=list=>list.map((x,i)=>[i,`${x[0]}  ·  ${x[3]==null?'mass unverified':x[3]+' kg/m'}`]);
-const num=(k,label,min,max,step,R)=>`<div><label for="m_${k}">${label}</label><input type="number" id="m_${k}" data-k="${k}" data-t="num" min="${min}" max="${max}" step="${step}" value="${esc(+(+R[k]).toFixed(3))}"></div>`;
-const sel=(k,label,list,R,wide,t='txt')=>`<div${wide?' class="wide"':''}><label for="m_${k}">${label}</label><select id="m_${k}" data-k="${k}" data-t="${t}">${opt(list,R[k])}</select></div>`;
-/* lengths are stored in metres (shared with the 3D model) and shown in millimetres, like the timber pole designer */
-const numMM=(k,label,min,max,step,R)=>`<div><label for="m_${k}">${label}</label><input type="number" id="m_${k}" data-k="${k}" data-t="mm" min="${min*1000}" max="${max*1000}" step="${step}" value="${Math.round(R[k]*1000)}"></div>`;
-const chk=(k,label,R)=>`<label class="wide" style="font-weight:500"><input type="checkbox" id="m_${k}" data-k="${k}" data-t="chk"${R[k]?' checked':''}> ${label}</label>`;
-const modelR=()=>stripPriv(normalise(STATE.raw));
-function buildForm(){
-  const R=modelR(),nb=R.bays.length,n=nb+1,host=$('modelForm'),open={};
-  host.querySelectorAll('details[data-sec]').forEach(d=>open[d.dataset.sec]=d.open);
-  const ss=memberSections(R),od=overallDims(R),F=R.foundation,M=STATE.out&&STATE.out.M;
-  const fnum=(k,label,min,max,step)=>`<div><label for="f_${k}">${label}</label><input type="number" id="f_${k}" data-f="${k}" data-t="num" min="${min}" max="${max}" step="${step}" value="${esc(F[k])}"></div>`;
-  const fchk=(k,label)=>`<label class="wide" style="font-weight:500"><input type="checkbox" data-f="${k}" data-t="chk"${F[k]?' checked':''}> ${label}</label>`;
-  const braceOn=(key,i)=>R.braceBays[key+'-'+i]??(i===0||i===nb-1);
-  let pos=0;
-  const frameRows=R.frames.map((f,i)=>{if(i>0)pos+=R.bays[i-1];return`<div class="opening-row wide"><b>F${i+1}</b><span class="note" style="flex:1">${pos.toFixed(1)} m${i===0?' · front':i===n-1?' · rear':''}</span><select data-frame="${i}" style="flex:0 0 96px">${opt(SHARED_OPTIONS.frame,f)}</select></div>`}).join('');
-  const braceGrid=`<div class="bgrid wide"><b>Bay</b><b>Left wall</b><b>Right wall</b><b>Left roof</b><b>Right roof</b>${R.bays.map((_,i)=>`<span>B${i+1}</span>${['left','right','roofL','roofR'].map(k=>`<input type="checkbox" data-bb="${k}-${i}"${braceOn(k,i)?' checked':''}${k==='roofR'&&R.type!=='gable'?' disabled':''}>`).join('')}`).join('')}</div>`;
-  const status=(kind,i)=>M&&M.opStatus&&M.opStatus[kind]?M.opStatus[kind][i]||'':'';
-  const opCards=(key,kind,label)=>R[key].map((o,i)=>{const end=o.wall==='front'||o.wall==='rear',a=`data-op="${key}" data-i="${i}"`;return`<div class="op-card wide"><div class="op-head"><b>${label} ${i+1}</b><button type="button" data-oprm="${key}" data-i="${i}">Remove</button></div><div class="form">
-    <label class="wide" style="font-weight:500"><input type="checkbox" ${a} data-key="enabled" data-t="chk"${o.enabled?' checked':''}> Enabled</label>
-    <div><label>Wall</label><select ${a} data-key="wall" data-t="txt">${opt(SHARED_OPTIONS.wall,o.wall)}</select></div>
-    <div><label>Bay (side walls)</label><select ${a} data-key="bay" data-t="num"${end?' disabled':''}>${opt(R.bays.map((_,j)=>[j,'Bay '+(j+1)]),o.bay)}</select></div>
-    <div><label>Clear height (mm)</label><input type="number" min="300" step="10" ${a} data-key="height" data-t="num" value="${o.height}"></div>
-    <div><label>Clear width (mm)</label><input type="number" min="300" step="10" ${a} data-key="width" data-t="num" value="${o.width}"></div>
-    ${kind==='window'?`<div><label>Sill above floor (mm)</label><input type="number" min="0" step="10" ${a} data-key="sill" data-t="num" value="${o.sill}"></div>`:''}
-    <div${kind==='window'?'':' class="wide"'}><label>Offset from wall/bay centre (mm)</label><input type="number" step="50" ${a} data-key="offset" data-t="num" value="${o.offset}"></div>
-    <p class="note wide">${esc(status(kind,i))}</p></div></div>`}).join('');
-  const sec=(id,title,body)=>`<details data-sec="${id}" data-step${open[id]?' open':''}><summary>${title}</summary><div class="form">${body}</div></details>`;
-  host.innerHTML=
-   sec('dims','Dimensions &amp; slab footprint',chk('overallLock','Lock overall external dimensions',R)
-     +`<div><label for="m_overallTargetW">Overall width — outside girt to outside girt (mm)</label><input type="number" id="m_overallTargetW" data-overall="overallTargetW" min="4000" max="35000" step="10" value="${Math.round(R.overallLock&&R.overallTargetW?R.overallTargetW:od.width)}"></div>`
-     +`<div><label for="m_overallTargetL">Overall length — outside end girt to outside end girt (mm)</label><input type="number" id="m_overallTargetL" data-overall="overallTargetL" min="2000" max="140000" step="10" value="${Math.round(R.overallLock&&R.overallTargetL?R.overallTargetL:od.length)}"></div>`
-     +`<div class="readout wide">External footprint: ${Math.round(od.width)} × ${Math.round(od.length)} mm · ${(od.width*od.length/1e6).toFixed(1)} m²</div>`
-     +`<p class="note wide">${R.overallLock?'External footprint drives portal span and proportional bay lengths. Member changes retain the target external dimensions.':'Calculated from portal centrelines, column section and girt depth. Enable lock to drive the frame and bay dimensions from the external footprint.'} External girt faces are the slab set-out reference.</p>`)
-  + sec('geo','Geometry',sel('type','Roof type',SHARED_OPTIONS.type,R,true)+numMM('W','Span — portal centreline to centreline (mm)',4,30,100,R)+numMM('H','Eave height (mm)',2.4,8,50,R)+(PORTAL?sel('pitch','Roof pitch',STD_PITCH[R.type==='skillion'?'skillion':'gable'].map(v=>[v,v+'°']),R,false,'num'):num('pitch','Roof pitch (°)',3,30,1,R)))
-  + sec('bays','Bays',`<p class="note wide" style="margin:0 0 2px">Grid to grid (mm)</p>`+R.bays.map((b,i)=>`<div class="opening-row wide"><b>B${i+1}</b><input type="number" min="2000" max="9000" step="100" data-bay="${i}" value="${Math.round(b*1000)}"><button type="button" data-delbay="${i}" title="Remove bay">×</button></div>`).join('')
-     +`<div class="row wide"><button type="button" id="m_addBay">+ Bay</button><button type="button" id="m_even">Even out</button></div><p class="note wide">${nb} bays · ${Math.round(R.bays.reduce((a,b)=>a+b,0)*1000)} mm total · ${n} frames</p>`)
-  + sec('members','Members',sel('col','Columns',secOpts(ss.col),R,true,'num')+sel('raf','Rafters',secOpts(ss.raf),R,true,'num')+(R.endposts&&R.W>6?sel('postIndex','End-wall posts',secOpts(ss.col),R,true,'num'):'')+sel('gir','Girts',secOpts(ss.gir),R,true,'num')+sel('pur','Purlins',secOpts(ss.pur),R,true,'num')
-     +chk('eaves','Dedicated eaves C-section purlins (both sides)',R)+sel('eaveIndex','Eaves section',EAVE_LIST.map((x,i)=>[i,x[0]]),R,true,'num')
-     +numMM('gsp','Girt spacing, max (mm)',.7,2,50,R)+numMM('psp','Purlin spacing, max (mm)',.7,2,50,R)
-     +(true?`<div class="wide"><label>Portal frames: single C or back-to-back pair</label><div class="row" style="margin:4px 0 6px"><button type="button" data-fp="ends">Ends single</button><button type="button" data-fp="single">All single</button><button type="button" data-fp="double">All pairs</button></div>${frameRows}<p class="note">A pair is two identical single C sections placed web to web. A single C opens toward the rear.</p></div>`:'')
-     +chk('gableflush','End-wall girts recessed flush with outside column face',R)+chk('endposts','End wall posts',R)
-     +`<p class="note wide">Metalcraft MC C sections for the portals and posts, MS Top Hats for the purlins and girts.</p>`)
-  + sec('plan','Plan — click a wall',`<div class="wplan wide" id="mPlan">${wallPlanSVG(R)}</div><p class="note wide">${planSummary(R)}</p>`)
-  + sec('doors','PA doors',opCards('doors','door','PA door')+`<div class="row wide"><button type="button" data-opadd="doors">+ Add PA door</button></div><p class="note wide">Each door has independent wall, bay, size and offset. MC100 framing aligns with the external girt face.</p>`)
-  + sec('rollers','Roller doors',opCards('rollers','roller','Roller door')+`<div class="row wide"><button type="button" data-opadd="rollers">+ Add roller door</button></div><p class="note wide">Clear opening dimensions; MC100 jambs and schematic header only. No engineered lintel or door hardware.</p>`)
-  + sec('found','Foundations &amp; slab',fchk('show','Show F1 pad footings')+fchk('showSlab','Show concrete slab')+fnum('slab','Slab thickness (mm)',75,500,10)
-     +fnum('pad','F1 — footing width (mm)',300,3000,50)+fnum('depth','F1 — footing depth below datum (mm)',200,3000,50)
-     +`<div><label for="f_shape">F1 — footing shape</label><select id="f_shape" data-f="shape" data-t="txt">${opt(SHARED_OPTIONS.shape,F.shape)}</select></div><p class="note wide">Slab edges align with the overall external dimensions (outside girt faces). F1 sits beneath each main portal column only.</p>`)
-  + sec('windows','Windows',opCards('windows','window','Window')+`<div class="row wide"><button type="button" data-opadd="windows">+ Add window</button></div><p class="note wide">Each window has independent wall, bay, size, sill height and offset.</p>`)
-  + sec('clad','Cladding',sel('roofCladding','Roof cladding',SHARED_OPTIONS.roofCladding,R,true)+sel('wallCladding','Wall cladding',SHARED_OPTIONS.wallCladding,R,true)+chk('bargeFlashing','Show perimeter barge / edge flashing (all four roof edges)',R)
-     +`<p class="note wide">Corrugated is Metalcraft Corrugate (76 mm pitch, 18 mm deep, 760 cover, 8° minimum roof pitch); trapezoidal is schematic. Roof sheets sit on the purlin crown line; wall sheets sit outside the girts and leave openings clear. Cladding is drawn on the elevations and section.</p>`)
-  + sec('brace','Cross bracing',chk('brace','Strap bracing — 50 × 0.95 strap, 6-14g tek screws each end',R)+(R.brace?braceGrid:'')+`<p class="note wide">Tick X-bracing for each side-wall and roof-slope bay. Straps run over the outside column face or the top rafter face, fixed with 6-14g tek screws each end and tensioned; the design check doubles them where one strap is not enough.</p>`);
-
-  const commit=(R2,manual)=>{if(manual)setAuto(false);STATE.raw=stripPriv(autoApply(R2));STATE.source='settings panel';markDirty();sendSettingsToModel();render()};
-  const lockL=R2=>{if(R2.overallLock)R2.overallTargetL=Math.round(overallDims(R2).length)};
-  host.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{const R2=modelR(),k=el.dataset.k,t=el.dataset.t,man=MEMBER_KEYS.includes(k);
-    let v=t==='chk'?el.checked:t==='num'?+el.value:t==='mm'?+el.value/1000:el.value;if((t==='num'||t==='mm')&&!Number.isFinite(v))return buildForm();
-    R2[k]=v;
-    if(k==='type'){const std=STD_PITCH[v==='skillion'?'skillion':'gable'];if(PORTAL||!std.some(p=>Math.abs(p-R2.pitch)<.51))R2.pitch=std.reduce((a,b)=>Math.abs(b-R2.pitch)<Math.abs(a-R2.pitch)?b:a)}   // snap to a standard bracket pitch
-    if(k==='W'&&R2.overallLock)R2.overallTargetW=Math.round(overallDims(R2).width);
-    if(k==='overallLock'&&v){const d=overallDims(R2);R2.overallTargetW=Math.round(d.width);R2.overallTargetL=Math.round(d.length)}
-    commit(R2,man)});
-  host.querySelectorAll('[data-overall]').forEach(el=>el.onchange=()=>{const R2=modelR(),v=+el.value;if(!Number.isFinite(v)||v<=0)return buildForm();
-    if(!R2.overallLock){const d=overallDims(R2);R2.overallLock=true;R2.overallTargetW=Math.round(d.width);R2.overallTargetL=Math.round(d.length)}R2[el.dataset.overall]=v;commit(R2)});
-  host.querySelectorAll('[data-bay]').forEach(el=>el.onchange=()=>{const R2=modelR(),v=+el.value/1000;if(!(v>=2&&v<=9))return buildForm();R2.bays[+el.dataset.bay]=v;lockL(R2);commit(R2)});
-  host.querySelectorAll('[data-delbay]').forEach(el=>el.onclick=()=>{const R2=modelR(),i=+el.dataset.delbay;if(R2.bays.length<2)return;
-    R2.frames.splice(i<R2.bays.length-1?i+1:i,1);R2.bays.splice(i,1);lockL(R2);commit(R2)});
-  $('m_addBay').onclick=()=>{const R2=modelR();if(R2.bays.length>=14)return;R2.frames.splice(R2.frames.length-1,0,'double');R2.bays.push(R2.bays.at(-1));lockL(R2);commit(R2)};
-  $('m_even').onclick=()=>{const R2=modelR(),a=R2.bays.reduce((x,y)=>x+y,0)/R2.bays.length;R2.bays=R2.bays.map(()=>Math.round(a*10)/10);commit(R2)};
-  host.querySelectorAll('[data-frame]').forEach(el=>el.onchange=()=>{const R2=modelR();R2.frames[+el.dataset.frame]=el.value;commit(R2,true)});
-  host.querySelectorAll('[data-fp]').forEach(el=>el.onclick=()=>{const R2=modelR(),m=el.dataset.fp,k=R2.frames.length;R2.frames=R2.frames.map((_,i)=>m==='single'?'single':m==='double'?'double':(i>0&&i<k-1?'double':'single'));commit(R2,true)});
-  host.querySelectorAll('[data-bb]').forEach(el=>el.onchange=()=>{const R2=modelR();R2.braceBays[el.dataset.bb]=el.checked;commit(R2)});
-  host.querySelectorAll('[data-f]').forEach(el=>el.onchange=()=>{const R2=modelR(),t=el.dataset.t;let v=t==='chk'?el.checked:t==='num'?+el.value:el.value;if(t==='num'&&!Number.isFinite(v))return buildForm();R2.foundation[el.dataset.f]=v;commit(R2,['pad','depth','shape'].includes(el.dataset.f))});
-  host.querySelectorAll('[data-op]').forEach(el=>el.onchange=()=>{const R2=modelR(),t=el.dataset.t;let v=t==='chk'?el.checked:t==='num'?+el.value:el.value;if(t==='num'&&!Number.isFinite(v))return buildForm();R2[el.dataset.op][+el.dataset.i][el.dataset.key]=v;commit(R2)});
-  host.querySelectorAll('[data-oprm]').forEach(el=>el.onclick=()=>{const R2=modelR();R2[el.dataset.oprm].splice(+el.dataset.i,1);commit(R2)});
-  wirePlan($('mPlan'),()=>modelR(),commit);
-  host.querySelectorAll('[data-opadd]').forEach(el=>el.onclick=()=>{const R2=modelR(),k=el.dataset.opadd;R2[k].push(clone(OPEN_DEF[k==='doors'?'door':k==='windows'?'window':'roller']));
-    const d=host.querySelector(`details[data-sec="${k}"]`);if(d)d.open=true;commit(R2)});
-}
-const DOC_KEY='cold-rolled-drawings-doc-v1';
-const DOCF=[['client','Client','txt'],['job','Job number','txt'],['clientEmail','Client email','txt'],['clientPhone','Client phone','txt'],['site','Site address','txt','wide'],
-  ['designedBy','Designed by','txt'],['drawnBy','Drawn by','txt'],['checkedBy','Checked / approved by','txt'],['prefix','Drawing No prefix','txt'],['north','North (° clockwise from up)','num'],
-  ['textSize','Annotation text','sel',[['2.0','2.0 mm (standard)'],['2.5','2.5 mm (large)'],['3.0','3.0 mm (extra large)']]],['revisions','Revisions','area','wide']];
-const CUTF=[['maxPiece','Longest piece — container limit (mm)','num'],['kerf','Saw kerf (mm)','num'],['stock','Stock lengths for locally bought steel (mm)','txt','wide']];
-function loadDoc(){let d={};try{d=JSON.parse(localStorage.getItem(DOC_KEY)||'{}')||{}}catch(e){}return{...DOC_DEFAULTS(),...d}}
-function buildTypList(){const host=$('typList');if(!host)return;const on=new Set(STATE.doc.typSheets||[]);
-  host.innerHTML=(HAS_DETAILS?'<div style="margin-bottom:4px">Connection details for the columns, pitch and frame type are added automatically. Typical details:</div>':'Standard details not loaded.')
-    +TYPICAL_KEYS.map(k=>`<label style="display:block;font-weight:400;margin:1px 0"><input type="checkbox" data-typ="${esc(k)}"${on.has(k)?' checked':''}> ${esc(DETAIL_SHEETS[k].title.replace(/^TYPICAL DETAILS — /,''))}</label>`).join('');
-  host.querySelectorAll('[data-typ]').forEach(el=>el.onchange=()=>{const set=new Set(STATE.doc.typSheets||[]);el.checked?set.add(el.dataset.typ):set.delete(el.dataset.typ);
-    STATE.doc={...STATE.doc,typSheets:TYPICAL_KEYS.filter(k=>set.has(k))};saveDoc();markDirty();render()})}
-function saveDoc(){try{localStorage.setItem(DOC_KEY,JSON.stringify(STATE.doc))}catch(e){}}
-const SITEF=[['windRegion','Wind region','sel',[['A','A1–A7 (most of NZ)'],['W','W (Wellington)']]],['desTC','Terrain category','sel',[['TC1','TC1 — open water, flat treeless plains'],['TC2','TC2 — open farmland, few obstructions'],['TC2.5','TC2.5 — farmland with scattered trees'],['TC3','TC3 — suburban, many obstructions'],['TC4','TC4 — city centre']]],
-  ['desMt','Topographic multiplier Mt','num'],['desMlee','Lee multiplier Mlee','num'],
-  ['desIL','Importance level','sel',[['1','IL1 — low consequence (e.g. farm shed)'],['2','IL2 — normal'],['3','IL3 — high consequence']]],['desDominant','Dominant opening','sel',[['auto','Yes when there are roller doors'],['yes','Yes'],['no','No — doors wind-rated, closed in storms']]],
-  ['desSg','Ground snow load sg (kPa, 0 = none)','num']];
-const DESF=[['desGroof','Roof dead load: cladding, services (kPa)','num'],['desQ','Roof live load (kPa)','num'],['desBearing','Ground: ultimate bearing capacity (kPa)','num']];
-const DESM=[['desBase','Column bases','sel',[['pinned','Pinned (base cleats)'],['fixed','Fixed (specific design)']]],['desLapped','Purlins and girts','sel',[['single','Single span'],['lapped','Lapped over the portals']]],
-  ['desFlyCol','Column fly braces: every … girt','sel',[['1','every girt'],['2','every 2nd girt'],['3','every 3rd girt'],['99','none']]],['desFlyRaf','Rafter fly braces: every … purlin','sel',[['1','every purlin'],['2','every 2nd purlin'],['3','every 3rd purlin'],['99','none']]],
-  ['desSwayLim','Eave sway limit (SLS wind): H /','num'],['desVertLim','Rafter deflection limit: span /','num']];
-function buildDocForm(id='docform',list=DOCF,px='d_'){
-  $(id).innerHTML=list.map(([k,l,t,x])=>{const id=px+k,cls=x==='wide'?' class="wide"':'';
-    const ctl=t==='sel'?`<select id="${id}">${x.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select>`:t==='area'?`<textarea id="${id}" spellcheck="false"></textarea>`:`<input type="${t==='num'?'number':'text'}" id="${id}">`;
-    if(t==='chk')return`<label${cls} style="font-weight:500"><input type="checkbox" id="${id}"> ${l}</label>`;
-    return`<div${t==='sel'?'':cls}><label for="${id}">${l}</label>${ctl}</div>`}).join('');
-  for(const [k,,t] of list){const el=$(px+k);if(t==='chk')el.checked=!!STATE.doc[k];else el.value=STATE.doc[k]??'';
-    el.addEventListener('change',()=>{let v=t==='chk'?el.checked:el.value;if(t==='num'){v=+v;if(!isFinite(v))return}STATE.doc={...STATE.doc,[k]:v};saveDoc();markDirty();
-      if(/^des|^windRegion$/.test(k)&&STATE.doc.autoSize!==false){STATE.raw=stripPriv(autoApply(modelR()));sendSettingsToModel()}render()})}
-}
-/* ---- 3D model snapshot for sheet 2 ----
-   Protocol for the generator: the drawings page posts {type:'cr-shed-request-snapshot', view:'corner-1A', width, height, background}
-   and the generator replies {type:'cr-shed-snapshot', dataUrl} with an image rendered from that view. */
-const snapNote=t=>{const el=$('snapNote');if(el)el.textContent=t};
-const modelSig=S=>{const {project,...rest}=S;return JSON.stringify(rest)};
-function setSnapshot(url,src,key='snapshot'){
-  const img=new Image();img.onload=()=>{
-    // find the picture inside any plain white border and crop to it (small margin kept)
-    const t=document.createElement('canvas');t.width=img.width;t.height=img.height;const tg=t.getContext('2d');tg.fillStyle='#fff';tg.fillRect(0,0,t.width,t.height);tg.drawImage(img,0,0);
-    const px=tg.getImageData(0,0,t.width,t.height).data;let x0=t.width,y0=t.height,x1=-1,y1=-1;
-    for(let y=0;y<t.height;y+=2)for(let x=0;x<t.width;x+=2){const i=(y*t.width+x)*4;if(px[i]<244||px[i+1]<244||px[i+2]<244){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
-    if(x1<0){x0=0;y0=0;x1=t.width-1;y1=t.height-1}
-    const m=Math.round(Math.max(x1-x0,y1-y0)*.02);x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(t.width-1,x1+m);y1=Math.min(t.height-1,y1+m);
-    const cw=x1-x0+1,ch=y1-y0+1,k=Math.min(1,2800/Math.max(cw,ch)),c=document.createElement('canvas');c.width=Math.round(cw*k);c.height=Math.round(ch*k);
-    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(t,x0,y0,cw,ch,0,0,c.width,c.height);
-    // reject a blank capture (WebGL canvases are often cleared after drawing)
-    const d=g.getImageData(0,0,c.width,c.height).data;let mn=255,mx=0;for(let i=0;i<d.length;i+=4*97){const v=d[i]+d[i+1]+d[i+2];mn=Math.min(mn,v/3);mx=Math.max(mx,v/3)}
-    if(mx-mn<8){snapNote(`The ${src} image came back blank. Use "Upload screenshot" instead.`);return}
-    STATE.doc={...STATE.doc,[key]:{url:c.toDataURL('image/jpeg',.9),w:c.width,h:c.height,src,sig:modelSig(normalise(STATE.raw))}};saveDoc();render();
-    snapNote(`Sheet 2 is using the ${src} image (${c.width} x ${c.height}px), updated ${new Date().toLocaleTimeString()}.`);
-  };img.onerror=()=>snapNote('That file could not be read as an image.');img.src=url;
-}
-/* settings pass between the two files unchanged (the 3D-only 'vis' layer state stays in the generator) */
-function fromModel(o){return stripPriv(clone(o))}
-function toModel(raw){return stripPriv(normalise(raw))}
-let snapTimer=null;
-const wantCladShot=()=>{const R=STATE.raw||{};return(R.wallCladding&&R.wallCladding!=='none')||(R.roofCladding&&R.roofCladding!=='none')||['doors','rollers','windows'].some(k=>(R[k]||[]).some(o=>o.enabled!==false))};
-function requestModelSnapshot(){          // live link: debounced, after every model change — the structure view, then the finished building
-  if(wizUp())return;clearTimeout(snapTimer);
-  snapTimer=setTimeout(()=>{try{const w=$('modelFrame').contentWindow,base={type:'cr-shed-request-snapshot',view:'corner-1A',width:3000,height:1900,background:'#ffffff'};
-    w.postMessage({...base,hideCladding:true,tag:'structure'},'*');
-    if(wantCladShot())w.postMessage({...base,showAll:true,tag:'clad'},'*');else if(STATE.doc.snapshot2){const {snapshot2,...rest}=STATE.doc;STATE.doc=rest;saveDoc()}}catch(e){}},700);
-}
-/* ==== JOBS: save / open job files (.crjob = JSON), recent jobs in this browser ==== */
-const JOB_EXT='.crjob',RECENT_KEY='cold-rolled-recent-jobs-v1';
-const JOB={handle:null,name:'',dirty:false};
-const jobName=()=>{const d=STATE.doc||{},p=(STATE.doc&&STATE.doc.project)||'';return([d.job,p].filter(Boolean).join(' - ')||'Cold rolled shed').replace(/[\\/:*?"<>|]+/g,'-').trim()};
-function jobData(withImage=true){
-  const {snapshot,snapshot2,...doc}=STATE.doc||{};
-  return{app:'cold-rolled-shed',version:1,savedAt:new Date().toISOString(),name:jobName(),
-    settings:JSON.parse(JSON.stringify(STATE.raw||{})),doc:{...doc,...(withImage&&snapshot?{snapshot}:{}),...(withImage&&snapshot2?{snapshot2}:{})},
-    drawing:{size:$('size').value,secGrid:$('secGrid').value,beyond:$('beyond').checked,scales:{...STATE.scales},zoom:$('zoom').value}};
-}
-function markDirty(){if(JOB.applying||Date.now()<(JOB.quietUntil||0))return;JOB.dirty=true;showJob()}
-function showJob(){const el=$('jobStatus');if(!el)return;el.innerHTML=`<b>${esc(JOB.name||jobName())}</b>${STATE.request?` · request <b>${esc(STATE.request)}</b>`:''}${JOB.handle?' · saved to file':JOB.name?'':' · not saved yet'}${JOB.dirty?' · <span style="color:#a33">unsaved changes</span>':''}`;document.title=(JOB.dirty?'• ':'')+(JOB.name||jobName())+' — Cold Rolled Shed'}
-function rememberRecent(data){try{const list=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]').filter(j=>j.name!==data.name);const {snapshot,snapshot2,...doc}=data.doc;list.unshift({...data,doc});localStorage.setItem(RECENT_KEY,JSON.stringify(list.slice(0,20)))}catch(e){}renderRecent()}
-function renderRecent(){const host=$('recentJobs');if(!host)return;let list=[];try{list=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]')}catch(e){}
-  host.innerHTML=list.length?list.map((j,i)=>`<div class="opening-row"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(j.name)}">${esc(j.name)}<br><span class="note">${esc(new Date(j.savedAt).toLocaleString())}</span></span><button type="button" data-recent="${i}">Open</button><button type="button" data-recentdel="${i}" title="Remove from list">×</button></div>`).join(''):'<p class="note">Jobs you save appear here for quick re-opening in this browser.</p>';
-  host.querySelectorAll('[data-recent]').forEach(b=>b.onclick=()=>{if(!confirmLose())return;loadJob(list[+b.dataset.recent],null)});
-  host.querySelectorAll('[data-recentdel]').forEach(b=>b.onclick=()=>{list.splice(+b.dataset.recentdel,1);try{localStorage.setItem(RECENT_KEY,JSON.stringify(list))}catch(e){}renderRecent()});
-}
-const confirmLose=()=>!JOB.dirty||confirm('This job has unsaved changes. Continue without saving?');
-async function saveJob(saveAs=false){
-  const data=jobData(true),text=JSON.stringify(data,null,1);
-  try{
-    if(window.showSaveFilePicker){
-      if(!JOB.handle||saveAs)JOB.handle=await window.showSaveFilePicker({suggestedName:data.name+JOB_EXT,types:[{description:'Cold rolled shed job',accept:{'application/json':[JOB_EXT,'.json']}}]});
-      const w=await JOB.handle.createWritable();await w.write(text);await w.close();JOB.name=JOB.handle.name.replace(/\.(crjob|json)$/i,'');
-    }else{dl(data.name+JOB_EXT,text,'application/json');JOB.name=data.name}
-  }catch(e){if(e&&e.name==='AbortError')return;dl(data.name+JOB_EXT,text,'application/json');JOB.name=data.name}
-  JOB.dirty=false;rememberRecent(data);showJob();
-}
-function loadJob(data,handle){
-  if(!data||data.app!=='cold-rolled-shed'||!data.settings||!Array.isArray(data.settings.bays)){alert('That file is not a cold rolled shed job.');return}
-  JOB.applying=true;
-  STATE.raw=fromModel(data.settings);STATE.source='job file';
-  STATE.doc={...DOC_DEFAULTS(),...(data.doc||{})};saveDoc();
-  const d=data.drawing||{};if(d.size)$('size').value=d.size;if(d.zoom)$('zoom').value=d.zoom;$('beyond').checked=!!d.beyond;STATE.scales={...(d.scales||{})};
-  $('project').value=STATE.doc.project||'';buildTypList();
-  buildDocForm();buildDocForm('cutform',CUTF);buildDocForm('siteform',SITEF);buildDocForm('desform',DESF);buildDocForm('desmem',DESM);buildDocForm('quoteform',QUOTEF);
-  render();if(d.secGrid&&[...$('secGrid').options].some(o=>o.value===String(d.secGrid))){$('secGrid').value=String(d.secGrid);render()}
-  sendSettingsToModel();
-  JOB.handle=handle||null;JOB.name=data.name||jobName();JOB.dirty=false;JOB.applying=false;JOB.quietUntil=Date.now()+4000;showJob();   // the 3D model echoes the settings back
-}
-async function openJob(){
-  if(!confirmLose())return;
-  try{
-    if(window.showOpenFilePicker){const [h]=await window.showOpenFilePicker({types:[{description:'Cold rolled shed job',accept:{'application/json':[JOB_EXT,'.json']}}]});
-      const f=await h.getFile();return loadJob(JSON.parse(await f.text()),h)}
-  }catch(e){if(e&&e.name==='AbortError')return}
-  $('jobFile').click();
-}
-function newJob(){openWizard()}   // the new-job pop-ups (job & site, geometry, walls, cladding)
-function initJobs(){
-  $('jobNew').onclick=newJob;$('jobOpen').onclick=openJob;$('jobSave').onclick=()=>saveJob(false);$('jobSaveAs').onclick=()=>saveJob(true);
-  $('jobFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{loadJob(JSON.parse(t),null)}catch(err){alert('Could not read that job file: '+err.message)}});e.target.value=''};
-  window.addEventListener('beforeunload',e=>{if(JOB.dirty){e.preventDefault();e.returnValue=''}});
-  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveJob(e.shiftKey)}});
-  JOB.quietUntil=Date.now()+4000;renderRecent();showJob();
-}
-function fillForm(){buildForm()}
-function currentOpts(){return{doc:STATE.doc,size:$('size').value,grid:+$('secGrid').value||2,beyond:$('beyond').checked,scales:STATE.scales}}
-function refreshGridSelect(S){
-  const n=S.bays.length+1,sel=$('secGrid'),keep=sel.value;
-  sel.innerHTML=Array.from({length:Math.max(0,n-2)},(_,i)=>`<option value="${i+2}">GL-${i+2}</option>`).join('')||'<option value="2">GL-2</option>';
-  if(keep&&[...sel.options].some(o=>o.value===keep))sel.value=keep;
-}
-function render(){
-  try{
-    const S=normalise(STATE.raw);
-    refreshGridSelect(S);
-    const out=generate(S,currentOpts());STATE.out=out;
-    STATE.raw=stripPriv({...STATE.raw,...S});fillForm();
-    const sizes=[...new Set(out.sheets.map(s=>s.sizeKey))].join(', ');
-    const scales=[...new Set(out.sheets.filter(s=>s.scale).map(s=>s.scale))].map(s=>`1:${s}`).join(', ');
-    $('summary').innerHTML=out.sheets.length?`<b>${out.sheets.length} sheets</b> · ${esc(sizes)} landscape · ${esc(scales)}`:'';
-    renderDesign(out);renderParts(out);showAuto();renderQuote();if(PORTAL)renderSend();
-    $('warn').innerHTML=out.warnings.map(w=>`<div class="warnitem">${esc(w)}</div>`).join('');
-    $('dlall').disabled=!out.svgs?.length;$('prall').disabled=!out.svgs?.length;
-    $('dxfAll').disabled=!out.dxfs?.length;
-    const host=$('sheets');host.innerHTML='';
-    out.svgs?.forEach((svg,i)=>{
-      const card=document.createElement('section');card.className='sheet';
-      const sheet=out.sheets[i],names=sheet.name;
-      const selected=STATE.scales[sheet.scaleId]||'auto',scaleSel=sheet.scale&&!sheet.detail?`<select aria-label="Scale for ${esc(names)}" data-scale="${esc(sheet.scaleId)}"><option value="auto" ${selected==='auto'?'selected':''}>Auto</option><option value="1:50" ${selected==='1:50'?'selected':''}>1:50</option><option value="1:100" ${selected==='1:100'?'selected':''}>1:100</option></select>`:'';
-      card.innerHTML=`<header><b>${esc(sheet.dwg)}</b><span>${esc(names)} · ${sheet.scale?'1:'+sheet.scale:sheet.scaleId==='3d'?'not to scale':sheet.scaleId==='title'?'title page':'schedules'} · ${sheet.sizeKey}</span>${scaleSel}<div><button data-dl="${i}">Download SVG</button>${out.dxfs[i]?`<button data-dxf="${i}">Download DXF</button>`:''}<button data-pr="${i}">Print / PDF</button></div></header><div class="svgwrap" data-i="${i}" title="Click to view full screen">${svg.replace(/ width="[\d.]+mm" height="[\d.]+mm"/,'')}</div>`;
-      host.appendChild(card)});
-    applyZoom();if(!$('dlWorkspace').hidden)dlSummary();
-  }catch(err){console.error(err);$('warn').innerHTML=`<div class="warnitem">Error: ${esc(err.message)}</div>`}
-}
-function applyZoom(){
-  const z=$('zoom').value,host=$('sheets');
-  host.querySelectorAll('svg').forEach((s,i)=>{if(z==='fit'){s.style.width='100%'}else{s.style.width=(STATE.out.sheets[i].W*3.7795*(+z/100))+'px'}s.style.height='auto'});
-}
-function dl(name,content,mime){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type:mime}));a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
-function printHTML(indices){
-  const pages=indices.map(i=>STATE.out.svgs[i].replace('<svg ','<svg class="print-page page-'+i+'" ')).join('');
-  const rules=indices.map(i=>{const s=STATE.out.sheets[i],cls=`page-${i}`;return`@page ${cls}{size:${s.W}mm ${s.H}mm;margin:0}.${cls}{page:${cls};display:block;width:${s.W}mm;height:${s.H}mm;page-break-after:always}`}).join('');
-  return`<!doctype html><html><head><meta charset="utf-8"><title>Cold rolled shed drawings</title><style>html,body{margin:0;padding:0}${rules}</style></head><body>${pages}</body></html>`;
-}
-function doPrint(indices){
-  const w=window.open('','_blank');
-  if(!w){alert('Pop-up blocked. Use "Download SVG" instead, then print the SVG at 100% scale.');return}
-  w.document.open();w.document.write(printHTML(indices));w.document.close();setTimeout(()=>{w.focus();w.print()},400);
-}
-/* =====================================================================
-   DESIGNER UI — layout and workflow shared with the Timber Pole Shed Designer:
-   step tabs, clickable wall plan, new-job pop-ups, company logo, sheet viewer,
-   Downloads page, and the 3D model generator built into this file.
-   ===================================================================== */
-const APP_VERSION='2026.11.2';
-const OP_KINDS=[['rollers','roller','Roller door'],['doors','door','PA door'],['windows','window','Window']];
-const WALL_NAME={right:'GL-A side wall',left:'GL-B side wall',front:'GL-1 end wall',rear:'end wall'};
-const wallLabel=(R,wall,bay)=>wall==='rear'?`GL-${R.bays.length+1} end wall`:wall==='front'?'GL-1 end wall':`${WALL_NAME[wall]} · bay ${bay+1} (GL-${bay+1} to GL-${bay+2})`;
-const opsAt=(R,wall,bay)=>{const out=[];for(const [key,kind,name] of OP_KINDS)(R[key]||[]).forEach((o,i)=>{if(o.wall===wall&&(wall==='front'||wall==='rear'||+o.bay===bay))out.push({key,kind,name,o,i})});return out};
-/* a new opening sized to fit the wall it goes in */
-function newOpening(R,key,wall,bay){
-  const o=clone(OPEN_DEF[key==='doors'?'door':key==='windows'?'window':'roller']);o.wall=wall;o.bay=wall==='front'||wall==='rear'?0:bay;
-  const clearW=(wall==='front'||wall==='rear'?R.W:R.bays[bay]||R.bays[0])*1000-400,clearH=R.H*1000-300;
-  o.width=Math.max(600,Math.min(o.width,Math.floor(clearW/10)*10));o.height=Math.max(600,Math.min(o.height,Math.floor(clearH/10)*10));
-  if(key==='windows')o.sill=Math.max(0,Math.min(o.sill,clearH-o.height));
-  const n=opsAt(R,wall,bay).length;if(n)o.offset=(n%2?1:-1)*Math.ceil(n/2)*Math.round((o.width+400)/50)*50;   // side by side, not on top of each other
-  return o;
-}
-/* ---- plan of the shed: walls split at each portal, end walls, grid bubbles ---- */
-function wallPlanSVG(R,o={}){
-  const L=R.bays.reduce((a,b)=>a+b,0),W=R.W,m=34,VW=360,s=Math.min((VW-2*m)/L,170/W),VH=W*s+2*m+(o.dims?16:0);
-  const X=z=>m+z*s,Y=x=>m+(W-x)*s,zs=[0];R.bays.forEach(b=>zs.push(zs.at(-1)+b));
-  const fillOf=ops=>{const on=ops.filter(q=>q.o.enabled!==false);return on.some(q=>q.key==='rollers')?'#3b3f42':on.some(q=>q.key==='doors')?'#5f86ab':on.some(q=>q.key==='windows')?'#9fcde3':'#d6d9d6'};
-  const tag=ops=>{const c={rollers:0,doors:0,windows:0};ops.forEach(q=>{if(q.o.enabled!==false)c[q.key]++});return[c.rollers?(c.rollers>1?c.rollers:'')+'RD':'',c.doors?(c.doors>1?c.doors:'')+'PA':'',c.windows?(c.windows>1?c.windows:'')+'W':''].filter(Boolean).join(' ')};
-  const isSel=(w,b)=>o.sel&&o.sel.wall===w&&(w==='front'||w==='rear'||o.sel.bay===b);
-  let g=`<rect x="${X(0)}" y="${Y(W)}" width="${L*s}" height="${W*s}" fill="#fff" stroke="none"/>`;
-  zs.forEach((z,i)=>{g+=`<line x1="${X(z)}" y1="${Y(W)-16}" x2="${X(z)}" y2="${Y(0)+16}" stroke="#9aa0a0" stroke-dasharray="4 3" stroke-width=".8"/><circle cx="${X(z)}" cy="${Y(W)-24}" r="8" fill="#fff" stroke="#d0575b" stroke-width="1.4"/><text x="${X(z)}" y="${Y(W)-20.5}" font-size="10" text-anchor="middle" fill="#333">${i+1}</text>`});
-  for(const [x,n] of [[W,'A'],[0,'B']])g+=`<line x1="${X(0)-16}" y1="${Y(x)}" x2="${X(L)+16}" y2="${Y(x)}" stroke="#9aa0a0" stroke-dasharray="4 3" stroke-width=".8"/><circle cx="${X(0)-24}" cy="${Y(x)}" r="8" fill="#fff" stroke="#d0575b" stroke-width="1.4"/><text x="${X(0)-24}" y="${Y(x)+3.5}" font-size="10" text-anchor="middle" fill="#333">${n}</text>`;
-  const seg=(wall,bay,x,y,w,h,lx,ly)=>{const ops=opsAt(R,wall,bay),t=tag(ops);
-    return`<g class="${o.static?'':'wp-seg'}${isSel(wall,bay)?' wp-sel':''}" data-wall="${wall}" data-bay="${bay}"><title>${esc(wallLabel(R,wall,bay))}${ops.length?': '+ops.map(q=>q.name).join(', '):''}${o.static?'':' — click to add or remove openings'}</title><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${fillOf(ops)}" stroke="#fff" stroke-width="1"/>${t?`<text x="${lx}" y="${ly}" font-size="9" font-weight="700" text-anchor="middle" fill="#333" pointer-events="none">${t}</text>`:''}</g>`};
-  const th=9;
-  R.bays.forEach((b,i)=>{const x0=X(zs[i])+2,w=b*s-4,cx=X(zs[i]+b/2);
-    g+=seg('right',i,x0,Y(W)-th/2,w,th,cx,Y(W)+th/2+11);g+=seg('left',i,x0,Y(0)-th/2,w,th,cx,Y(0)-th/2-4)});
-  g+=seg('front',0,X(0)-th/2,Y(W)+2,th,W*s-4,X(0)+th/2+12,Y(W/2)+3);g+=seg('rear',0,X(L)-th/2,Y(W)+2,th,W*s-4,X(L)-th/2-12,Y(W/2)+3);
-  if(o.dims){const y=Y(0)+30;g+=`<line x1="${X(0)}" y1="${y}" x2="${X(L)}" y2="${y}" stroke="#555" stroke-width=".8"/>`;zs.forEach((z,i)=>{g+=`<line x1="${X(z)}" y1="${y-4}" x2="${X(z)}" y2="${y+4}" stroke="#555" stroke-width=".8"/>`;if(i)g+=`<text x="${X((zs[i-1]+z)/2)}" y="${y-3}" font-size="8.5" text-anchor="middle" fill="#444">${Math.round(R.bays[i-1]*1000)}</text>`})}
-  return`<svg viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,sans-serif">${g}</svg>`;
-}
-function planSummary(R){const n=k=>(R[k]||[]).filter(o=>o.enabled!==false).length;
-  return`${n('rollers')} roller door${n('rollers')===1?'':'s'} · ${n('doors')} PA door${n('doors')===1?'':'s'} · ${n('windows')} window${n('windows')===1?'':'s'}. RD roller door · PA personnel door · W window.`}
-/* click a wall: pop-up menu to add an opening there or remove one */
-function wirePlan(host,getR,commit,onPick){if(!host)return;
-  host.querySelectorAll('.wp-seg').forEach(g=>g.addEventListener('click',e=>{e.stopPropagation();const wall=g.dataset.wall,bay=+g.dataset.bay;if(onPick)onPick(wall,bay);wallMenu(e,getR(),wall,bay,commit)}))}
-function wallMenu(e,R,wall,bay,commit){const box=$('wpMenu'),ops=opsAt(R,wall,bay);
-  box.innerHTML=`<div class="wpm-h">${esc(wallLabel(R,wall,bay))}</div>`+OP_KINDS.map(([key,,name])=>`<button type="button" data-add="${key}">+ ${name}</button>`).join('')
-    +(ops.length?`<div class="note" style="margin:8px 4px 2px">In this wall</div>`+ops.map(q=>`<div class="wpm-op"><span>${q.name} ${R[q.key].indexOf(q.o)+1} — ${q.o.width} × ${q.o.height}</span><button type="button" data-rm="${q.key}" data-i="${q.i}">Remove</button></div>`).join(''):'');
-  box.style.display='block';const r=box.getBoundingClientRect(),x=Math.min(e.clientX+6,innerWidth-r.width-8),y=Math.min(e.clientY+6,innerHeight-r.height-8);box.style.left=Math.max(8,x)+'px';box.style.top=Math.max(8,y)+'px';
-  box.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const R2=clone(R),k=b.dataset.add;R2[k].push(newOpening(R2,k,wall,bay));box.style.display='none';commit(R2)});
-  box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const R2=clone(R);R2[b.dataset.rm].splice(+b.dataset.i,1);box.style.display='none';commit(R2)});
-}
-document.addEventListener('click',e=>{const b=$('wpMenu');if(b&&b.style.display==='block'&&!b.contains(e.target))b.style.display='none'});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=$('wpMenu');if(b)b.style.display='none'}});
-
-/* ---- step tabs: show one group of settings at a time (3D Model page and Drawings page) ---- */
-function makeSteps(px,tab,T){const sp=$('sidePanel'),brand=sp.querySelector('.brand');
-  const tabs=document.createElement('div');tabs.className='steps';tabs.id=px+'Tabs';tabs.innerHTML=T.map((t,i)=>`<button type="button" data-k="${t[0]}" title="${esc(t[2])}"><b>${i+1}</b><span>${esc(t[1])}</span></button>`).join('');
-  const hd=document.createElement('div');hd.className='step-head';hd.id=px+'Head';const nav=document.createElement('div');nav.className='step-nav';nav.id=px+'Nav';
-  (px==='pt'?brand:$('ptHead')).after(tabs);tabs.after(hd);sp.appendChild(nav);
-  let cur=T[0];const on=()=>document.body.classList.contains(tab),cls=px+'-show',solo=px+'-solo';
-  const apply=()=>{const want=new Set();for(const q of cur[4])sp.querySelectorAll(q).forEach(e=>want.add(e));
-    sp.querySelectorAll('.'+cls).forEach(e=>{if(!want.has(e))e.classList.remove(cls,solo)});
-    const dets=[...want].filter(e=>e.tagName==='DETAILS');
-    want.forEach(e=>{e.classList.add(cls);if(e.tagName==='DETAILS'){e.classList.toggle(solo,dets.length===1);if(!e.open)e.open=true}})};
-  const go=k=>{const i=Math.max(0,T.findIndex(t=>t[0]===k));cur=T[i];try{sessionStorage.setItem('cr-'+px,cur[0])}catch(e){}
-    tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur[0]));hd.innerHTML=`<h2>${esc(cur[2])}</h2><p>${esc(cur[3])}</p>`;
-    nav.innerHTML=(i>0?`<button type="button" data-go="${T[i-1][0]}">← ${esc(T[i-1][2])}</button>`:'')+(i<T.length-1?`<button type="button" class="next" data-go="${T[i+1][0]}">${esc(T[i+1][2])} →</button>`:'');
-    nav.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));apply();sp.scrollTop=0};
-  tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.k));
-  sp.addEventListener('click',e=>{if(!on())return;const s=e.target.closest('summary');if(s&&s.parentElement.classList.contains(cls))e.preventDefault()},true);   // sections stay open inside a step
-  new MutationObserver(apply).observe($('modelForm'),{childList:true});   // the members form is rebuilt on every change
-  let k0=T[0][0];try{k0=sessionStorage.getItem('cr-'+px)||k0}catch(e){}go(k0);
-  document.body.classList.add('steps-on');return{go};
-}
-function initSteps(){const sec=k=>`#modelForm>details[data-sec="${k}"]`;
-  if(PORTAL){STEPS.model=makeSteps('pt','tab-model',[
-    ['job','Details','Your details','Your contact details and the site address. Save your design to come back to it later.',['#contactSec','#sidePanel>details.job']],
-    ['size','Size','Size & bays','Roof type, span, eave height and pitch, and the bays along the shed.',[sec('geo'),sec('bays')]],
-    ['walls','Walls','Walls & openings','Click a wall on the plan to add a roller door, PA door or window, then set its size and position.',[sec('plan'),sec('rollers'),sec('doors'),sec('windows')]],
-    ['clad','Cladding','Cladding','Roof and wall cladding.',[sec('clad')]],
-    ['send','Price & send','Price & send','Your indicative price — then send the design to us to engineer for your site and confirm.',['#sendSec']]]);return}
-  STEPS.model=makeSteps('pt','tab-model',[
-    ['job','Job & site','Job & site','Saved jobs, the project and title block, and the site and design loads.',['#sidePanel>details.job','#projSec','#siteSec']],
-    ['size','Size','Size & bays','Roof type, span, eave height and pitch, the bays along the shed and the overall slab footprint.',[sec('geo'),sec('bays'),sec('dims')]],
-    ['walls','Walls','Walls, openings & bracing','Click a wall bay or end wall on the plan to add a roller door, PA door or window and set its size and offset; then the cross bracing.',[sec('plan'),sec('rollers'),sec('doors'),sec('windows'),sec('brace')]],
-    ['clad','Cladding','Cladding, slab & footings','Roof and wall cladding, the concrete slab and the F1 pad footings under the portal columns.',[sec('clad'),sec('found')]],
-    ['members','Members','Steel members','Sized for the openings, cladding and loads: size them automatically, or pick the portal columns and rafters, girts, purlins, end-wall posts and frame type.',['#desMem',sec('members')]],
-    ['qc','QC','Design check','Every member checked to AS/NZS 1170 and AS/NZS 4600 on every change, with the design basis and the calc pack.',['#qcPanel']]]);
-  STEPS.draw=makeSteps('dt','tab-draw',[
-    ['sheets','Sheets','Sheets','Sheet size, the section and the preview zoom. The design-check result shows at the top.',['#dtSheets']],
-    ['parts','Parts','Parts list','The kitset bill of materials: part marks, cut lengths, holes, brackets and fixings — the order for the manufacturer.',['#dtParts']],
-    ['quote','Quote','Quote & pricing','The client quote and the priced materials, from the parts list and a cladding take-off, with your price list and margin.',['#dtQuote']]]);
-}
-const STEPS={};
-
-/* ---- company logo: built-in default or one loaded on this computer; panel and sheet title blocks ---- */
-const BRAND_LOGO='__BRAND_LOGO__',LOGO_KEY='crCompanyLogo';
-let LOGO_AR=6.3;
-function companyLogo(){let url='';try{url=localStorage.getItem(LOGO_KEY)||''}catch(e){}if(url==='none')return null;url=url||BRAND_LOGO;return/^data:image\//.test(url)?{url,ar:LOGO_AR}:null}
-function refreshLogo(){const L=companyLogo();document.querySelectorAll('img.rce-logo').forEach(im=>{if(L){im.src=L.url;im.hidden=false}else{im.removeAttribute('src');im.hidden=true}});
-  const mk=$('brandMark');if(mk)mk.hidden=!!L;
-  if(L){const t=new Image();t.onload=()=>{const ar=t.naturalWidth/t.naturalHeight||6.3;if(Math.abs(ar-LOGO_AR)>.01){LOGO_AR=ar;try{render()}catch(e){}}};t.src=L.url}}
-function initLogo(){const f=$('logoFile');$('logoPick').onclick=()=>f.click();
-  $('logoClear').onclick=()=>{try{localStorage.setItem(LOGO_KEY,'none')}catch(e){}refreshLogo();render()};
-  f.onchange=()=>{const file=f.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{localStorage.setItem(LOGO_KEY,r.result)}catch(e){alert('That logo is too large to keep in this browser — try a smaller PNG or JPEG.')}refreshLogo();render()};r.readAsDataURL(file);f.value=''};
-  refreshLogo()}
-
-/* ---- sheet viewer: tap a sheet to see it full screen ---- */
-let SV_Z=1;
-function svShow(title,svg){$('svTitle').textContent=title;$('svBox').innerHTML=svg;SV_Z=1;$('svBox').style.width='calc(100% - 24px)';$('sheetViewer').hidden=false}
-function initViewer(){$('svClose').onclick=()=>{$('sheetViewer').hidden=true;$('svBox').innerHTML=''};
-  const z=k=>{SV_Z=Math.max(.5,Math.min(6,SV_Z*k));$('svBox').style.width=`calc(${SV_Z*100}% - 24px)`};$('svIn').onclick=()=>z(1.4);$('svOut').onclick=()=>z(1/1.4);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheetViewer').hidden)$('svClose').click()});
-  $('sheets').addEventListener('click',e=>{const w=e.target.closest('.svgwrap');if(!w||e.target.closest('button,select'))return;const i=+w.dataset.i;const sh=STATE.out.sheets[i];
-    svShow(`${sh.dwg} — ${sh.name}`,STATE.out.svgs[i].replace(/ width="[\d.]+mm" height="[\d.]+mm"/,''))})}
-
-/* ---- app tabs, the slide-in settings panel (tablets / phones) and the Downloads page ---- */
-function showTab(id){document.querySelectorAll('.app-tabs [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
-  document.querySelectorAll('.workspace').forEach(w=>w.hidden=w.id!==id);
-  const b=document.body.classList;b.toggle('tab-model',id==='modelWorkspace');b.toggle('tab-draw',id==='drawWorkspace');b.toggle('tab-dl',id==='dlWorkspace');b.toggle('tab-inbox',id==='inboxWorkspace');if(id==='inboxWorkspace')ibRender();
-  if(id==='modelWorkspace')requestAnimationFrame(()=>{try{$('modelFrame').contentWindow.postMessage({type:'cr-shed-resize'},'*')}catch(e){}});
-  if(id==='drawWorkspace')requestModelSnapshot();     // picks up any change of view made on the 3D tab
-  if(id==='dlWorkspace')dlSummary()}
-function initShell(){const av=$('appVersion');if(av)av.textContent=APP_VERSION;   // the client version replaces the subtitle that holds it
-  document.querySelectorAll('.app-tabs [data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
-  const open=v=>{document.body.classList.toggle('panel-open',v);$('menuBtn').setAttribute('aria-expanded',String(v))};
-  $('menuBtn').onclick=()=>open(!document.body.classList.contains('panel-open'));$('backdrop').onclick=()=>open(false);$('panelClose').onclick=()=>open(false);
-  $('newJobTop').onclick=()=>{showTab('modelWorkspace');openWizard()};
-  $('dlCalc').onclick=()=>printCalcPack();$('dlPartsCsv').onclick=()=>downloadPartsCsv();$('dlPartsPdf').onclick=()=>printParts();$('dlSave').onclick=()=>saveJob(false);$('dlSaveAs').onclick=()=>saveJob(true);$('dlOpen').onclick=openJob}
-function dlSummary(){const o=STATE.out;$('dlSummary').innerHTML=o&&o.sheets?`<b>${esc(JOB.name||jobName())}</b> · ${o.sheets.length} sheets · ${esc([...new Set(o.sheets.map(s=>s.sizeKey))].join(', '))} landscape`:''}
-
-/* ---- the 3D model generator is built into this file (see build.py); src/app.html on its own loads generator.html beside it ---- */
-function loadGenerator(){const f=$('modelFrame'),src=document.getElementById('genSrc');let html=null;
-  try{const t=src&&src.textContent.trim();if(t&&t[0]==='"')html=JSON.parse(t)}catch(e){}   // a JSON string once build.py has filled it in
-  if(html)f.srcdoc=html;else f.src='generator.html'}
-
-/* =====================================================================
-   NEW JOB POP-UPS — 1 job & site · 2 geometry & bays · 3 walls & openings · 4 cladding & slab
-   ===================================================================== */
-const WIZ={R:null,doc:null,sel:null};
-const WIZ_IDS=['loadsScreen','geomScreen','wallsScreen','cladScreen'],wizUp=()=>WIZ_IDS.some(id=>!$(id).hidden);
-const wizShow=id=>{for(const k of WIZ_IDS)$(k).hidden=k!==id;document.body.classList.toggle('wiz-up',!!id)};
-const WZ_PORTAL=[['project','Name for this shed','txt','wide','e.g. Implement shed'],['site','Site address','txt','wide','e.g. 123 Main Road, Darfield'],['client','Your name','txt'],['clientPhone','Phone','txt'],['clientEmail','Email','txt','wide']];
-const WZ_PROJ=[['project','Project name (title block)','txt','wide','e.g. Implement shed — Smith'],['site','Site address (title block)','txt','wide','e.g. 123 Main Road, Darfield'],['client','Client','txt'],['job','Job number','txt'],
-  ['designedBy','Designed by','txt'],['drawnBy','Drawn by','txt'],['checkedBy','Checked / approved by','txt'],['issue','Issue (revision A)','list','wide',['PRELIMINARY ISSUE','FOR CLIENT REVIEW','BUILDING CONSENT','FOR CONSTRUCTION']]];
-function fieldsHTML(list,vals,px){return list.map(([k,l,t,x,y])=>{const id=px+k,w=x==='wide'?' class="wide"':'',v=vals[k]??'';
-  if(t==='chk')return`<label class="wide" style="font-weight:500"><input type="checkbox" id="${id}"${v?' checked':''}> ${esc(l)}</label>`;
-  if(t==='sel')return`<div><label for="${id}">${esc(l)}</label><select id="${id}">${x.map(([a,b])=>`<option value="${esc(a)}"${String(a)===String(v)?' selected':''}>${esc(b)}</option>`).join('')}</select></div>`;
-  if(t==='list')return`<div${w}><label for="${id}">${esc(l)}</label><input type="text" id="${id}" list="${id}L" value="${esc(v)}"><datalist id="${id}L">${y.map(o=>`<option value="${esc(o)}">`).join('')}</datalist></div>`;
-  return`<div${w}><label for="${id}">${esc(l)}</label><input type="${t==='num'?'number':'text'}" id="${id}" value="${esc(v)}"${y?` placeholder="${esc(y)}"`:''}></div>`}).join('')}
-function readFields(list,px){const o={};for(const [k,,t] of list){const el=$(px+k);if(!el)continue;o[k]=t==='chk'?el.checked:t==='num'?+el.value:el.value}return o}
-function openWizard(){
-  const keep=[...QUOTE_ORG,'prefix','designedBy','drawnBy','checkedBy','north','textSize','stock','kerf','maxPiece','windRegion','desMt','desMlee','desSg','desDominant','desIL','desTC','desGroof','desQ','desBearing','desBase','desLapped','desFlyCol','desFlyRaf','desSwayLim','desVertLim'],doc=DOC_DEFAULTS();
-  for(const k of keep)if(STATE.doc&&STATE.doc[k]!==undefined)doc[k]=STATE.doc[k];doc.project='';
-  WIZ.doc=doc;WIZ.R=stripPriv(normalise(clone(FACTORY)));WIZ.sel=null;
-  $('loadsWarn').hidden=!JOB.dirty;
-  $('wzProj').innerHTML=fieldsHTML(PORTAL?WZ_PORTAL:WZ_PROJ,{...doc,issue:'PRELIMINARY ISSUE'},'wp_');$('wzSite').innerHTML=PORTAL?'':fieldsHTML(SITEF,doc,'ws_');$('wzSite').previousElementSibling.hidden=PORTAL;
-  wizShow('loadsScreen');setTimeout(()=>$('wp_project').focus(),30)}
-function wizGeo(){const R=WIZ.R,od=overallDims(R),L=R.bays.reduce((a,b)=>a+b,0);
-  $('wzGeo').innerHTML=`<div><label for="wg_type">Roof</label><select id="wg_type">${opt(SHARED_OPTIONS.type,R.type)}</select></div>
-   <div><label for="wg_W">Span, portal centrelines (mm)</label><input type="number" id="wg_W" min="4000" max="30000" step="100" value="${Math.round(R.W*1000)}"></div>
-   <div><label for="wg_H">Eave height (mm)</label><input type="number" id="wg_H" min="2400" max="8000" step="50" value="${Math.round(R.H*1000)}"></div>
-   <div><label for="wg_pitch">Roof pitch (°)</label>${PORTAL?`<select id="wg_pitch">${opt(STD_PITCH[R.type==='skillion'?'skillion':'gable'].map(v=>[v,v+'°']),R.pitch)}</select>`:`<input type="number" id="wg_pitch" min="3" max="30" step="1" value="${R.pitch}">`}</div>
-   <div><label for="wg_frames">Portal frames</label><select id="wg_frames">${opt([['ends','Ends single, internal pairs'],['single','All single C'],['double','All back-to-back pairs']],R.frames.every(f=>f==='single')?'single':R.frames.every(f=>f==='double')?'double':'ends')}</select></div>
-   <div class="wide"><label>Bays <span class="note" style="font-weight:400">— grid to grid (mm)</span></label>${R.bays.map((b,i)=>`<div class="opening-row"><b>B${i+1}</b><input type="number" min="2000" max="9000" step="100" data-wbay="${i}" value="${Math.round(b*1000)}"><button type="button" data-wdel="${i}" title="Remove bay"${R.bays.length<2?' disabled':''}>×</button></div>`).join('')}
-    <div class="row" style="gap:6px;margin-top:6px"><button type="button" id="wg_add">+ Bay</button><button type="button" id="wg_even">Even out</button></div></div>
-   <p class="note wide">${R.type==='gable'?'Gable: the ridge is on the centreline.':'Single slope: the high side is GL-A.'} Standard bracket pitches: 11°, 15° and 22° (gable), 5° (single slope). Members start at the factory sizes; set them for the design under Members.</p>`;
-  $('gDiagram').innerHTML=wallPlanSVG(R,{static:true,dims:true});
-  $('gSize').textContent=`${(od.width/1000).toFixed(2)} × ${(od.length/1000).toFixed(2)} m`;$('gSizeSub').textContent=`external footprint · ${R.bays.length} bays · ${(od.width*od.length/1e6).toFixed(1)} m² · ${Math.round(L*1000)} mm grid length`;
-  const upd=f=>{const R2=clone(WIZ.R);f(R2);WIZ.R=stripPriv(normalise(R2));wizGeo()};
-  const n=(id,k)=>$(id).onchange=e=>{const v=+e.target.value/1000;if(Number.isFinite(v)&&v>0)upd(R2=>R2[k]=v);else wizGeo()};n('wg_W','W');n('wg_H','H');
-  $('wg_pitch').onchange=e=>{const v=+e.target.value;if(v>0)upd(R2=>R2.pitch=v)};
-  $('wg_type').onchange=e=>upd(R2=>{R2.type=e.target.value;const std=STD_PITCH[R2.type==='skillion'?'skillion':'gable'];if(!std.some(p=>Math.abs(p-R2.pitch)<.51))R2.pitch=std.reduce((a,b)=>Math.abs(b-R2.pitch)<Math.abs(a-R2.pitch)?b:a)});
-  $('wg_frames').onchange=e=>upd(R2=>{const m=e.target.value,k=R2.bays.length+1;R2.frames=Array.from({length:k},(_,i)=>m==='single'?'single':m==='double'?'double':(i>0&&i<k-1?'double':'single'))});
-  $('wzGeo').querySelectorAll('[data-wbay]').forEach(el=>el.onchange=()=>{const v=+el.value/1000;if(v>=2&&v<=9)upd(R2=>R2.bays[+el.dataset.wbay]=v);else wizGeo()});
-  $('wzGeo').querySelectorAll('[data-wdel]').forEach(el=>el.onclick=()=>upd(R2=>{const i=+el.dataset.wdel;if(R2.bays.length<2)return;R2.frames.splice(i<R2.bays.length-1?i+1:i,1);R2.bays.splice(i,1)}));
-  $('wg_add').onclick=()=>upd(R2=>{if(R2.bays.length>=14)return;R2.frames.splice(R2.frames.length-1,0,R2.frames.length>2?R2.frames[1]:'double');R2.bays.push(R2.bays.at(-1))});
-  $('wg_even').onclick=()=>upd(R2=>{const a=R2.bays.reduce((x,y)=>x+y,0)/R2.bays.length;R2.bays=R2.bays.map(()=>Math.round(a*10)/10)})}
-function wizWalls(){const R=WIZ.R,sel=WIZ.sel;
-  $('wzPlan').innerHTML=wallPlanSVG(R,{sel});$('wzSum').textContent=planSummary(R);
-  const commit=R2=>{WIZ.R=stripPriv(normalise(R2));wizWalls()};
-  wirePlan($('wzPlan'),()=>WIZ.R,commit,(wall,bay)=>{WIZ.sel={wall,bay};$('wzPlan').querySelectorAll('.wp-seg').forEach(g=>g.classList.toggle('wp-sel',g.dataset.wall===wall&&(wall==='front'||wall==='rear'||+g.dataset.bay===bay)));wizEd()});
-  wizEd()}
-function wizEd(){const R=WIZ.R,sel=WIZ.sel,host=$('wzEd');
-  if(!sel){host.innerHTML=`<p class="note" style="font-size:13px">Click a wall on the plan.</p><p class="note">Walls without openings are clad. Every wall and opening can be changed afterwards under Walls.</p>`;return}
-  const ops=opsAt(R,sel.wall,sel.bay),end=sel.wall==='front'||sel.wall==='rear';
-  host.innerHTML=`<div class="oped-h" style="font-weight:700;margin:2px 0 6px">${esc(wallLabel(R,sel.wall,sel.bay))}</div>`
-   +(ops.length?ops.map(q=>`<div class="op-card"><div class="op-head"><b>${q.name} ${R[q.key].indexOf(q.o)+1}</b><button type="button" data-zrm="${q.key}" data-i="${q.i}">Remove</button></div><div class="form">
-     <div><label>Clear width (mm)</label><input type="number" min="300" step="10" data-z="${q.key}" data-i="${q.i}" data-key="width" value="${q.o.width}"></div>
-     <div><label>Clear height (mm)</label><input type="number" min="300" step="10" data-z="${q.key}" data-i="${q.i}" data-key="height" value="${q.o.height}"></div>
-     ${q.key==='windows'?`<div><label>Sill above floor (mm)</label><input type="number" min="0" step="10" data-z="${q.key}" data-i="${q.i}" data-key="sill" value="${q.o.sill}"></div>`:''}
-     <div${q.key==='windows'?'':' class="wide"'}><label>Offset from ${end?'wall':'bay'} centre (mm)</label><input type="number" step="50" data-z="${q.key}" data-i="${q.i}" data-key="offset" value="${q.o.offset}"></div></div></div>`).join(''):'<p class="note">No openings — this wall is clad.</p>')
-   +`<div class="row">${OP_KINDS.map(([key,,name])=>`<button type="button" data-zadd="${key}">+ ${name}</button>`).join('')}</div>`;
-  const commit=R2=>{WIZ.R=stripPriv(normalise(R2));wizWalls()};
-  host.querySelectorAll('[data-z]').forEach(el=>el.onchange=()=>{const v=+el.value;if(!Number.isFinite(v))return wizEd();const R2=clone(WIZ.R);R2[el.dataset.z][+el.dataset.i][el.dataset.key]=v;commit(R2)});
-  host.querySelectorAll('[data-zrm]').forEach(el=>el.onclick=()=>{const R2=clone(WIZ.R);R2[el.dataset.zrm].splice(+el.dataset.i,1);commit(R2)});
-  host.querySelectorAll('[data-zadd]').forEach(el=>el.onclick=()=>{const R2=clone(WIZ.R);R2[el.dataset.zadd].push(newOpening(R2,el.dataset.zadd,sel.wall,sel.bay));commit(R2)})}
-function wizClad(){const R=WIZ.R,F=R.foundation;
-  $('wzClad').innerHTML=`<div><label for="wc_roof">Roof cladding</label><select id="wc_roof">${opt(SHARED_OPTIONS.roofCladding,R.roofCladding==='none'?'corrugate':R.roofCladding)}</select></div>
-   <div><label for="wc_wall">Wall cladding</label><select id="wc_wall">${opt(SHARED_OPTIONS.wallCladding,R.wallCladding==='none'?'corrugate':R.wallCladding)}</select></div>
-   <label class="wide" style="font-weight:500"><input type="checkbox" id="wc_barge"${R.bargeFlashing?' checked':''}> Barge and edge flashings on all four roof edges</label>
-   <label class="wide" style="font-weight:500"><input type="checkbox" id="wc_slab"${F.showSlab?' checked':''}> Concrete floor slab (to the outside girt faces)</label>
-   <div><label for="wc_slabT">Slab thickness (mm)</label><input type="number" id="wc_slabT" min="75" max="500" step="10" value="${F.slab}"></div><div></div>
-   <label class="wide" style="font-weight:500"><input type="checkbox" id="wc_pads"${F.show?' checked':''}> F1 pad footings under each portal column</label>
-   <div><label for="wc_pad">F1 footing width (mm)</label><input type="number" id="wc_pad" min="300" max="3000" step="50" value="${F.pad}"></div>
-   <div><label for="wc_depth">F1 depth below datum (mm)</label><input type="number" id="wc_depth" min="200" max="3000" step="50" value="${F.depth}"></div>
-   <div><label for="wc_shape">F1 shape</label><select id="wc_shape">${opt(SHARED_OPTIONS.shape,F.shape)}</select></div>
-   <p class="note wide">Corrugated is Metalcraft Corrugate (76 mm pitch, 8° minimum roof pitch); trapezoidal is schematic. Footing sizes are placeholders until the foundation design.</p>`}
-function wizReadClad(){const R2=clone(WIZ.R),F=R2.foundation;
-  R2.roofCladding=$('wc_roof').value;R2.wallCladding=$('wc_wall').value;R2.bargeFlashing=$('wc_barge').checked;
-  F.showSlab=$('wc_slab').checked;F.show=$('wc_pads').checked;F.shape=$('wc_shape').value;
-  for(const [id,k] of [['wc_slabT','slab'],['wc_pad','pad'],['wc_depth','depth']]){const v=+$(id).value;if(Number.isFinite(v)&&v>0)F[k]=v}
-  WIZ.R=stripPriv(normalise(R2))}
-function wizFinish(){wizReadClad();const d=WIZ.doc,issue=(d.issue||'PRELIMINARY ISSUE').trim().toUpperCase();delete d.issue;
-  d.revisions=`A | ${new Date().toISOString().slice(0,10)} | ${issue}`;if(!d.project)d.project='COLD ROLLED SHED - CONCEPT';
-  d.autoSize=true;const sized=autoApply(WIZ.R,d);
-  JOB.dirty=false;wizShow(null);loadJob({app:'cold-rolled-shed',version:1,name:'',settings:sized,doc:d,drawing:{size:'A3'}},null);JOB.name='';showJob();
-  if(STEPS.model)STEPS.model.go('size')}
-function initWizard(){
-  $('loadsClose').onclick=()=>wizShow(null);$('loadsSave').onclick=async()=>{await saveJob(false);$('loadsWarn').hidden=!JOB.dirty};
-  $('loadsOpen').onclick=()=>{wizShow(null);openJob()};
-  $('loadsGo').onclick=()=>{WIZ.doc={...WIZ.doc,...readFields(PORTAL?WZ_PORTAL:WZ_PROJ,'wp_'),...(PORTAL?{}:readFields(SITEF,'ws_'))};WIZ.doc.project=(WIZ.doc.project||'').toUpperCase();wizGeo();wizShow('geomScreen')};
-  $('geomBack').onclick=()=>wizShow('loadsScreen');$('geomGo').onclick=()=>{wizWalls();wizShow('wallsScreen')};
-  $('wallsBack').onclick=()=>{wizGeo();wizShow('geomScreen')};$('wallsGo').onclick=()=>{wizClad();wizShow('cladScreen')};
-  $('cladBack').onclick=()=>{wizReadClad();wizWalls();wizShow('wallsScreen')};$('cladGo').onclick=wizFinish;
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('loadsScreen').hidden&&$('wpMenu').style.display!=='block')wizShow(null)})}
-
-/* =====================================================================
-   DESIGN CHECK UI — results in the QC step, a summary in the Members step,
-   "Size members automatically", and the printable calc pack.
-   ===================================================================== */
-const pct=u=>u>=9?'—':`${Math.round(u*100)}%`;
-const barOf=u=>`<div class="dc-bar"><i class="${u>1?'over':u>.9?'hi':''}" style="width:${Math.min(100,Math.round(u*100))}%"></i></div>`;
-function designCalc(){return STATE.out&&STATE.out.M&&STATE.out.M.design?STATE.out.M.design.calc:null}
-function connWarnings(S){const w=[],ss=memberSections(S),std=STD_PITCH[S.type==='skillion'?'skillion':'gable'];
-  if(!std.some(p=>Math.abs(p-S.pitch)<.51))w.push(`Roof pitch ${S.pitch}° has no standard knee / apex brackets — standard pitches are ${std.join('°, ')}° for a ${S.type==='skillion'?'single slope':'gable'} roof. Use a standard pitch, or the connections are specific design.`);
-  else for(const k of ['col','raf'])if(!stdConnOK(ss[k][S[k]][0],S))w.push(`${ss[k][S[k]][0]} ${k==='col'?'columns':'rafters'} have no standard connection at ${S.pitch}° — the standard details cover MC250, MC300 and MC400 (MC200 to be confirmed).`);
-  return w}
-function renderDesign(out){
-  const C=out.M&&out.M.design&&out.M.design.calc,box=$('design'),mini=$('desMini');
-  if(!C||C.error||C.unsupported){const msg=C&&C.unsupported?C.unsupported:C&&C.error?'The design check could not run: '+C.error:'The design check is not available.';box.innerHTML=`<div class="warnitem">${esc(msg)}</div>`;mini.innerHTML='';return}
-  const wd=C.wd,gd=C.gd,fails=C.checks.filter(c=>c.u>1);
-  const pill=C.ok?'<span class="dc-pill pass">ALL CHECKS PASS</span>':`<span class="dc-pill fail">${fails.length} CHECK${fails.length>1?'S':''} NOT PASSED</span>`;
-  const rows=C.checks.map(c=>`<tr><td>${esc(c.name)}<div class="dc-sub">${esc(c.sec)}</div></td><td>${barOf(c.u)}<div class="dc-sub">${esc(c.where)}</div></td><td class="dc-u${c.u>1?' over':''}">${pct(c.u)}</td></tr>`).join('');
-  box.innerHTML=`<div class="dc-head">${pill}<span class="note">utilisation = design action ÷ capacity</span></div><table class="dc-tab">${rows}</table>
-    <div class="dc-basis"><b>Wind</b> region ${wd.region}, IL${wd.il} (1/${wd.Rwu}), ${wd.tc}, h ${wd.h.toFixed(2)} m: V<sub>des</sub> ${wd.vdu.toFixed(1)} m/s → q<sub>u</sub> ${wd.qu.toFixed(2)} kPa (SLS ${wd.qs.toFixed(2)}).
-      C<sub>pi</sub> ${wd.cpi.max>=0?'+':''}${wd.cpi.max} / ${wd.cpi.min}${wd.dom?' (dominant opening)':''}.<br><b>Snow</b> s<sub>g</sub> ${gd.sg.toFixed(2)} kPa → roof ${gd.s.toFixed(2)} kPa. <b>Dead</b> ${gd.gRoof.toFixed(2)} kPa + self weight. <b>Live</b> ${gd.q.toFixed(2)} kPa.</div>
-    ${[...connWarnings(normalise(STATE.raw)),...C.warn].map(w=>`<div class="warnitem">${esc(w)}</div>`).join('')}`;
-  const badge=$('dtBadge');if(badge)badge.innerHTML=`<div class="dc-head" style="margin:0 0 6px">${pill}<button type="button" id="dtQc" style="padding:3px 9px;font-size:12px">Design check →</button></div>`;
-  const q=$('dtQc');if(q)q.onclick=()=>{showTab('modelWorkspace');if(STEPS.model)STEPS.model.go('qc')};
-  mini.innerHTML=`<div class="dc-head" style="margin-top:10px">${pill}</div><table class="dc-tab">${C.checks.filter(c=>['col','raf','pur','gir','post','foot','sway'].includes(c.k)).map(c=>`<tr><td>${esc(c.name)}</td><td>${barOf(c.u)}</td><td class="dc-u${c.u>1?' over':''}">${pct(c.u)}</td></tr>`).join('')}</table><p class="note">Full results and warnings are under QC.</p>`;
-}
-/* ---- automatic member sizing, like the timber pole designer: every change to the size, openings, cladding or
-   loads re-sizes the members; picking a member by hand turns it off (the pick is kept) until it is switched back on ---- */
-const MEMBER_KEYS=['col','raf','gir','pur','postIndex','eaveIndex','eaves'];
-const AUTO={last:null};
-function autoApply(R,doc){doc={...DOC_DEFAULTS(),...(doc||STATE.doc)};if(doc.autoSize===false||typeof DESIGN==='undefined')return R;
-  try{const NR=normalise(R),a=DESIGN.autoSize(NR,doc,memberSections(R),0,{resetFrames:true,allow:n=>stdConnOK(n,NR)});AUTO.last=a;return a.S}catch(e){console.error(e);return R}}
-function setAuto(on){STATE.doc={...STATE.doc,autoSize:!!on};saveDoc();showAuto()}
-function showAuto(){const on=STATE.doc.autoSize!==false,cb=$('autoSize'),note=$('autoNote');if(!cb)return;cb.checked=on;cb.closest('label').classList.toggle('off',!on);
-  if(!on){note.innerHTML='Manual sizes — the members stay as picked and the design check below shows whether they work. Tick the box to size them automatically again.';return}
-  const R=modelR(),ss=memberSections(R),nm=k=>ss[k][R[k]][0],a=AUTO.last;
-  note.innerHTML=`Sized for the current shed: columns ${esc(nm('col'))}, rafters ${esc(nm('raf'))}${R.frames.every(f=>f==='double')?' (all back-to-back pairs)':R.frames.some(f=>f==='double')?' (internal frames paired)':''}, purlins ${esc(nm('pur'))}, girts ${esc(nm('gir'))}${R.endposts&&R.W>6?', end posts '+esc(ss.col[R.postIndex][0]):''}, F1 ${R.foundation.pad} square. Re-sized after every change; pick a member below to override.${a&&a.log.length?'<br>'+a.log.map(esc).join('<br>'):''}`}
-function initDesign(){
-  $('autoSize').onchange=e=>{setAuto(e.target.checked);if(e.target.checked){STATE.raw=stripPriv(autoApply(modelR()));markDirty();sendSettingsToModel();render()}};
-  showAuto();
-  $('calcPack').onclick=$('calcPack2').onclick=printCalcPack;
-}
-
-/* ---- calc pack: inputs, loads, frame actions, member capacities, checks — for the CPEng to review ---- */
-/* print documents open in a new window — or, while a package is being built, are collected as HTML files */
-let DOC_CAPTURE=null;
-function openDoc(title,css,body){const html=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>${css}</style></head><body>${body}</body></html>`;
-  if(DOC_CAPTURE){DOC_CAPTURE.push({title,html});return}
-  const w=window.open('','_blank');if(!w){alert('Pop-up blocked — allow pop-ups for this page to print.');return}
-  w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{w.focus();w.print()},450)}
-function printCalcPack(){
-  const C=designCalc();if(!C||!C.wd){alert('The design check has not run for this shed.');return}
-  const S=normalise(STATE.raw),doc={...DOC_DEFAULTS(),...STATE.doc},wd=C.wd,gd=C.gd,f2=v=>(+v).toFixed(2),f1=v=>(+v).toFixed(1),f0=v=>(+v).toFixed(0);
-  const T=(head,rows)=>`<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  const ss=memberSections(S),L=S.bays.reduce((a,b)=>a+b,0),rev=parseRevisions(doc.revisions).at(-1)||{rev:'A'};
-  const capRow=(lbl,c)=>[lbl,f1(c.phiNc/1e3),f1(c.phiNt/1e3),f2(c.phiMb/1e6),f2(c.phiMs/1e6),f1(c.phiVv/1e3),f0(c.Ne/1e3)];
-  const fr=C.frames.map(f=>[`GL-${f.line.i+1}`,f.line.pair?'pair':'single',f2(f.trib),`${pct(f.col.u)} <small>${esc(f.col.combo||'')}</small>`,`${pct(f.raf.u)} <small>${esc(f.raf.combo||'')}</small>`,f0(f.sway*1000),f0(f.vert*1000),f1(f.R.up),f1(f.R.down),f1(f.R.H)]);
-  const P=C.pg,pr=(lbl,x)=>x&&x.cap&&!x.why?[lbl,`${esc(x.name)} @ ${f0(x.sp*1000)}`,f2(x.inw),f2(x.cap.inward),f2(x.outw),f2(x.cap.outward),f2(x.ws),f2(x.cap.ws),pct(x.u)]:[lbl,esc(x?.name||''),'—','—','—','—','—','—',esc(x?.why||'')];
-  const f=C.fc,cp=f.colCap,rp=C.fr.rafCap;
-  const body=`<header><div><h1>Structural calculations</h1><div class="sub">${[doc.project,doc.site,doc.job?'Job '+doc.job:'','Revision '+rev.rev,new Date().toISOString().slice(0,10)].filter(Boolean).map(esc).join(' · ')}</div></div>${companyLogo()?`<img src="${companyLogo().url}" alt="">`:''}</header>
-  <p class="status ${C.ok?'pass':'fail'}">${C.ok?'All checks pass.':'Not all checks pass: '+C.checks.filter(c=>c.u>1).map(c=>esc(c.name)).join(', ')+'.'} Design aid output for review and certification by a Chartered Professional Engineer (PS1). Connections, bolts, base plates, knee and apex brackets are specific design.</p>
-  <h2>1. Building</h2>${T(['Item','Value'],[['Type',`${S.type==='gable'?'Gable':'Single slope'} portal frame shed, cold rolled steel`],['Span (portal centrelines)',`${f0(S.W*1000)} mm`],['Eave height',`${f0(S.H*1000)} mm`],['Roof pitch',`${S.pitch}°`],['Bays',`${S.bays.map(b=>f0(b*1000)).join(' + ')} = ${f0(L*1000)} mm`],
-    ['Portal frames',S.frames.map((x,i)=>`GL-${i+1} ${x==='double'?'pair':'single'}`).join(', ')],['Columns / rafters',`${ss.col[S.col][0]} / ${ss.raf[S.raf][0]}`],['Purlins / girts',`${ss.pur[S.pur][0]} @ ${f0(S.psp*1000)} / ${ss.gir[S.gir][0]} @ ${f0(S.gsp*1000)} max`],
-    ['Bases',doc.desBase==='fixed'?'Fixed':'Pinned (base cleats)'],['Fly braces',`columns every ${C.restraint.fc>9?'— (none)':C.restraint.fc+' girt(s)'}, rafters every ${C.restraint.fr>9?'— (none)':C.restraint.fr+' purlin(s)'}`]])}
-  <h2>2. Wind — AS/NZS 1170.2</h2>${T(['Item','Value','Reference'],[['Importance level / design life',`IL${wd.il}, 50 years → ULS 1/${wd.Rwu}, SLS 1/25`,'AS/NZS 1170.0 Table 3.3'],['Wind region',wd.region,'Fig 3.1(B)'],['V<sub>R</sub> ULS / SLS',`${f1(wd.Vu)} / ${f1(wd.Vs)} m/s`,'Table 3.1'],['M<sub>d</sub>',`${wd.md} (all directions, conservative)`,'3.3'],
-    ['Average roof height h',`${f2(wd.h)} m`,'2.5'],['Terrain category, M<sub>z,cat</sub>',`${wd.tc}, ${f2(wd.mz)}`,'Table 4.1(A)'],['M<sub>s</sub>',`${wd.ms} (no shielding)`,'4.3'],['M<sub>t</sub>',`${f2(wd.mt)} — ${esc(wd.mtSrc)}`,'4.4'],['M<sub>lee</sub>',f2(wd.mlee),'4.4.3'],
-    ['V<sub>des</sub> ULS / SLS',`${f1(wd.vdu)} / ${f1(wd.vds)} m/s`,'2.3'],['q = 0.6 V<sub>des</sub><sup>2</sup>',`${f2(wd.qu)} kPa ULS / ${f2(wd.qs)} kPa SLS`,'2.4'],['Internal pressure',esc(wd.cpi.why),'5.3'],['Local pressure zone a',`${f2(wd.a)} m (K<sub>l</sub> = 1.5 for cladding, purlins and girts)`,'5.4.4'],
-    ['External pressure','Walls: windward +0.70, leeward Table 5.2(B), side walls Table 5.2(C). Roof: Table 5.3(A) (and (B), (C) for pitch ≥ 10°), Cpe min and max cases. K<sub>a</sub> on roofs and side walls for frames (Table 5.4).','5.4']])}
-  <h2>3. Gravity loads — AS/NZS 1170.1, 1170.3</h2>${T(['Item','Value','Reference'],[['Roof dead load',`${f2(gd.gRoof)} kPa + purlins, rafters and columns self weight`,'1170.1'],['Roof live load',`${f2(gd.q)} kPa (R2, non-trafficable)`,'1170.1 Table 3.2'],['Ground snow s<sub>g</sub>',`${f2(gd.sg)} kPa (${esc(gd.sgSrc)})`,'1170.3'],['Roof snow s = μ C<sub>e</sub> s<sub>g</sub>',`${f2(gd.mu)} × ${f2(gd.ce)} × ${f2(gd.sg)} = ${f2(gd.s)} kPa`,'1170.3 Table 5.2'],
-    ['Combinations (ULS)','1.35G · 1.2G + 1.5Q · 1.2G + S<sub>u</sub> · 1.2G + W<sub>u</sub> · 0.9G + W<sub>u</sub> (ψ<sub>c</sub> = 0 for roof live load)','1170.0 4.2.2'],['Combinations (SLS)',`G + W<sub>s</sub> (sway ≤ H/${doc.desSwayLim||150}); G + 0.7Q and G + W<sub>s</sub> (rafter ≤ span/${doc.desVertLim||180})`,'1170.0 App C']])}
-  <h2>4. Portal frames — 2D frame analysis</h2><p>Every frame line is analysed with its loaded width; wind across the building from GL-A and GL-B (Cpe min and max, Cpi max and min) and along it from GL-1 and GL-${S.bays.length+1} (roof and side-wall coefficients at the frame's distance from the windward end). Columns in-plane effective length ${C.fc.kx} × H (${doc.desBase==='fixed'?'fixed':'pinned'} base, sway frame).</p>
-  ${T(['Frame','Type','Loaded width (m)','Columns','Rafters','Sway (mm)','Rafter defl. (mm)','Uplift (kN)','Down (kN)','Base shear (kN)'],fr)}
-  <h3>Member capacities (AS/NZS 4600:2018, Direct Strength Method)</h3><p>f<sub>y</sub> = 500 MPa below 1.5 mm BMT, 450 MPa above (Metalcraft). Local and distortional buckling from the Metalcraft elastic buckling stresses (f<sub>ol</sub>, f<sub>od</sub>); lateral-torsional buckling C<sub>b</sub> = 1. Section capacity φM<sub>s</sub> and shear φV<sub>v</sub> from the Metalcraft tables (×2 for pairs). Pairs: back-to-back, connected along their length.</p>
-  ${T(['Member','φN<sub>c</sub> (kN)','φN<sub>t</sub> (kN)','φM<sub>b</sub> (kNm)','φM<sub>s</sub> (kNm)','φV<sub>v</sub> (kN)','N<sub>e</sub> (kN)'],[capRow(`Column ${esc(f.colP.name)}${f.line.pair?' pair':''} — outer flange in compression (girts at ${f0(C.restraint.colOuter*1000)})`,cp.outer),capRow(`Column — inner flange in compression (fly braces at ${f0(C.restraint.colInner*1000)})`,cp.inner),
-    capRow(`Rafter ${esc(C.fr.rafP.name)}${C.fr.line.pair?' pair':''} — outer flange (purlins at ${f0(C.restraint.rafOuter*1000)})`,rp.outer),capRow(`Rafter — inner flange (fly braces at ${f0(C.restraint.rafInner*1000)})`,rp.inner)])}
-  <h3>Governing actions</h3>${T(['Member','Combination','Mode','N* (kN)','M* (kNm)','V* (kN)','Utilisation'],[['Columns',esc(f.col.combo),esc(f.col.mode),f1(f.col.N),f2(f.col.M),f1(f.col.V),pct(f.col.u)],['Rafters',esc(C.fr.raf.combo),esc(C.fr.raf.mode),f1(C.fr.raf.N),f2(C.fr.raf.M),f1(C.fr.raf.V),pct(C.fr.raf.u)]])}
-  <p class="note">Combined actions: N*/φN<sub>c</sub> + M*/(φM<sub>b</sub> α<sub>n</sub>) ≤ 1 and N*/φN<sub>s</sub> + M*/φM<sub>s</sub> ≤ 1 (cl 3.5.1, C<sub>m</sub> = 1); bending and shear (M*/φM<sub>s</sub>)<sup>2</sup> + (V*/φV<sub>v</sub>)<sup>2</sup> ≤ 1 (cl 3.3.5). N tension positive.</p>
-  <h2>5. Purlins and girts — Metalcraft MS Top Hat tables</h2><p>${P.lapped?'Lapped':'Single'} span ${f2(P.span)} m (the longest bay). Roof C<sub>pe</sub> ${f2(P.cpeMin)} (worst general zone) / ${f2(P.cpeMax)}; walls +0.70 / −0.65. Edge zones use K<sub>l</sub> = 1.5. Table loads are kN/m, normal to the member; φw<sub>u</sub> outward assumes screw-fixed sheeting to the top flange.</p>
-  ${T(['Member','Section','Inward w* ','φw<sub>u</sub> in','Outward w*','φw<sub>u</sub> out','w<sub>s</sub>','w<sub>s</sub> table','Utilisation'],[pr('Purlins (general)',P.purlin),pr('Purlins (edge zone)',P.purlinEdge),pr('Girts (general)',P.girt),pr('Girts (edge zone)',P.girtEdge)])}
-  <h2>6. End-wall posts, bracing, footings</h2>${T(['Item','Detail','Result'],[
-    ...(C.posts?[['End-wall posts',`${esc(C.posts.name)}, ${C.posts.n} per end at ${f0(C.posts.sp*1000)}, ${f2(C.posts.Hp)} m tall, simply supported. w* ${f2(C.posts.w)} kN/m, M* ${f2(C.posts.M)} kNm, φM<sub>b</sub> ${f2(C.posts.phiMb)} kNm (inner flange restrained at the column fly brace spacing)`,pct(C.posts.u)]]:[]),
-    ['Wall strap bracing',`Strap 50 × 0.95 G550${C.br.layers===2?', doubled':''}, 6-14g tek screws each end, tensioned (standard detail). Longitudinal wind on the end walls ${f1(C.br.F)} kN, half to the roof plane and shared by the braced bays in each side wall (${C.br.nl} left, ${C.br.nr} right): N* ${f1(C.br.N)} kN. Capacity per strap φN<sub>t</sub> ${f1(C.br.strap)} kN (0.9 A<sub>g</sub> f<sub>y</sub>, 0.65 A<sub>n</sub> f<sub>u</sub> across two screw holes); screws ${f1(C.br.screws1)} kN single / ${f1(C.br.screws2)} kN doubled (6 × 14g, cl 5.4.2.3, φ 0.5); used ${f1(C.br.phiNt)} kN. Roof bracing and the end-wall load path: specific design.`,C.br.missing?'—':pct(C.br.u)],
-    ['F1 pad footings',`${C.ft.pad} square × ${C.ft.dep} deep (${f1(C.ft.Wt)} kN concrete). Uplift ${f1(C.R.up)} kN ≤ 0.9 × weight; bearing (${f1(C.R.down)} kN + 1.2 × weight) ≤ ${C.ft.phi} × ${C.ft.qu} kPa × area.${C.ft.need?` Smallest square pad that works at this depth: ${C.ft.need} mm.`:''} Base shear ${f1(C.R.H)} kN to the slab: specific design.`,pct(C.ft.u)]])}
-  <h2>7. Summary</h2>${T(['Check','Member','Utilisation','Governing'],C.checks.map(c=>[esc(c.name),esc(c.sec),pct(c.u),esc(c.where)]))}
-  ${C.warn.length?`<h2>8. Notes</h2><ul>${C.warn.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
-  <h2>${C.warn.length?9:8}. Limitations</h2><ul><li>Connections (knee, apex and base brackets, bolts, purlin cleats), the roof bracing and end-wall load path, and the slab are not designed here.</li><li>Wind: AS/NZS 1170.2:2011 regional speeds and multipliers; M<sub>d</sub> = 1; site multipliers are entered or screened, and must be confirmed for the site.</li><li>Snow: the ground snow load is entered or taken from the snow zone and altitude, and must be confirmed (AS/NZS 1170.3).</li><li>Earthquake actions are not checked: for light steel sheds wind normally governs, but the engineer confirms this.</li><li>Section data and span tables: Metalcraft Roofing Structural Guide, April 2020 (two evident typographical errors corrected conservatively).</li></ul>`;
-  const css=`body{font:10.5pt/1.4 Arial,Helvetica,sans-serif;color:#111;margin:14mm}header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #c8102e;padding-bottom:6px;margin-bottom:10px}header img{height:12mm}h1{font-size:17pt;margin:0}.sub{color:#555;font-size:9.5pt}h2{font-size:12.5pt;margin:16px 0 6px;border-bottom:1px solid #ccc;padding-bottom:2px;break-after:avoid}h3{font-size:10.5pt;margin:10px 0 4px}table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-size:9pt;break-inside:auto}th{background:#f0f0ee;text-align:left}th,td{border:1px solid #d6d6d4;padding:3px 5px;vertical-align:top}tr{break-inside:avoid}small{color:#666}.status{padding:6px 9px;border-radius:5px;font-weight:600}.status.pass{background:#e8f3e8}.status.fail{background:#fbe9ea;color:#8a0f1e}.note{font-size:8.5pt;color:#444}@page{size:A4;margin:0}`;
-  openDoc(`Calcs — ${doc.project||'shed'}`,css,body);
-}
-
-/* ---- parts list: summary on the Drawings tab, CSV for the manufacturer, printable PDF ---- */
-function currentParts(){const o=STATE.out;if(!o||!o.M)return null;try{return partsList(o.M,{...DOC_DEFAULTS(),...STATE.doc})}catch(e){console.error(e);return null}}
-function renderParts(out){const P=out.M?partsList(out.M,{...DOC_DEFAULTS(),...out.M.doc}):null,host=$('partsSum');STATE.parts=P;if(!P){host.innerHTML='';return}
-  const f0=v=>Math.round(v).toLocaleString();
-  host.innerHTML=`<div class="dc-basis"><b>${P.parts.length} part marks · ${P.pieces} pieces · ${f0(P.steelKg+P.bracketKg)} kg steel</b> (${f0(P.steelKg)} kg sections, ${f0(P.bracketKg)} kg brackets). Longest piece ${f0(Math.max(...P.bySec.map(s=>s.longest)))} mm; limit ${f0(P.maxL)} mm.</div>
-   <table class="dc-tab">${P.bySec.map(s=>`<tr><td>${esc(s.sec)}<div class="dc-sub">${esc(s.grade)}, ${esc(s.coat)}</div></td><td>${s.pieces} pcs · ${s.m.toFixed(1)} m</td><td class="dc-u">${f0(s.kg)} kg</td></tr>`).join('')}</table>
-   ${P.notes.map(n=>`<div class="warnitem">${esc(n)}</div>`).join('')}`;
-  const dn=$('dlPartsNote');if(dn)dn.textContent=`${P.parts.length} part marks, ${P.pieces} pieces, ${f0(P.steelKg+P.bracketKg)} kg steel.${P.notes.length?' '+P.notes.join(' '):''}`}
-const csvCell=v=>{const s=String(v??'');return/[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
-function partsCsvText(){const P=currentParts();if(!P)return'';const d={...DOC_DEFAULTS(),...STATE.doc},rows=[];
-  rows.push(['Kitset parts list',d.project],['Job',d.job],['Client',d.client],['Site',d.site],['Date',new Date().toISOString().slice(0,10)],['Revision',(parseRevisions(d.revisions).at(-1)||{}).rev||''],[]);
-  rows.push(['Mark','Description','Section','Grade','Coating','Length (mm)','Qty','Holes','kg/m','kg each','kg total','Location']);
-  for(const g of P.parts)rows.push([g.mark,g.desc,g.sec.name,g.grade,g.coat,g.len,g.qty,g.holeText,(g.sec.kg||0).toFixed(2),g.kgEach.toFixed(2),g.kgTotal.toFixed(1),g.where]);
-  rows.push([],['Brackets, bolts, anchors and screws'],['Group','Item','Qty','Unit']);
-  for(const h of P.hardware)rows.push([h.group,h.spec,h.qty,h.unit]);
-  rows.push([],['Totals by section'],['Section','Grade','Coating','Pieces','Metres','kg']);
-  for(const s of P.bySec)rows.push([s.sec,s.grade,s.coat,s.pieces,s.m.toFixed(1),s.kg.toFixed(1)]);
-  rows.push(['Brackets','','','','',P.bracketKg.toFixed(1)],['Total steel','','','',P.pieces,(P.steelKg+P.bracketKg).toFixed(1)]);
-  if(P.notes.length){rows.push([],['Notes']);for(const n of P.notes)rows.push([n])}
-  return'\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')}
-function downloadPartsCsv(){const s=partsCsvText();if(s)dl(`${jobName()} - parts list.csv`,s,'text/csv')}
-function printParts(){const P=currentParts();if(!P)return;const d={...DOC_DEFAULTS(),...STATE.doc},rev=(parseRevisions(d.revisions).at(-1)||{}).rev||'',f1=v=>(+v).toFixed(1),f0=v=>Math.round(v).toLocaleString();
-  const T=(h,rs)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rs.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  const body=`<header><div><h1>Kitset parts list</h1><div class="sub">${[d.project,d.site,d.job?'Job '+d.job:'',rev?'Revision '+rev:'',new Date().toISOString().slice(0,10)].filter(Boolean).map(esc).join(' · ')}</div></div>${companyLogo()?`<img src="${companyLogo().url}" alt="">`:''}</header>
-   <p class="sum">${P.parts.length} part marks · ${P.pieces} pieces · ${f0(P.steelKg+P.bracketKg)} kg steel · longest piece ${f0(Math.max(...P.bySec.map(s=>s.longest)))} mm · purlins and girts ${P.lapped?'lapped':'single span'}</p>
-   ${P.notes.map(n=>`<p class="warn">${esc(n)}</p>`).join('')}
-   <h2>Parts</h2>${T(['Mark','Description','Section','Grade / coating','Length','Qty','Holes','kg each','kg total','Location'],P.parts.map(g=>[`<b>${esc(g.mark)}</b>`,esc(g.desc),esc(g.sec.name),`${esc(g.grade)}<br><small>${esc(g.coat)}</small>`,g.len,g.qty,esc(g.holeText)||'—',f1(g.kgEach),f1(g.kgTotal),`<small>${esc(g.where)}</small>`]))}
-   <h2>Brackets, bolts, anchors and screws</h2>${T(['Group','Item','Qty'],P.hardware.map(h=>[esc(h.group),esc(h.spec),h.qty]))}
-   <h2>Totals by section</h2>${T(['Section','Grade','Coating','Pieces','Metres','kg'],[...P.bySec.map(s=>[esc(s.sec),esc(s.grade),esc(s.coat),s.pieces,f1(s.m),f1(s.kg)]),['Brackets','','','','',f1(P.bracketKg)],['<b>Total</b>','','','<b>'+P.pieces+'</b>','','<b>'+f1(P.steelKg+P.bracketKg)+'</b>']])}
-   <h2>Site works (not in the kitset)</h2>${T(['Item','Quantity'],[[`F1 pad footings (${P.site.pads})`,`${P.site.padM3.toFixed(2)} m³ concrete`],['Floor slab',P.site.slabM3?`${P.site.slabM3.toFixed(2)} m³ concrete`:'none']])}`;
-  const css=`body{font:9.5pt/1.35 Arial,Helvetica,sans-serif;color:#111;margin:10mm}header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #c8102e;padding-bottom:6px;margin-bottom:8px}header img{height:11mm}h1{font-size:16pt;margin:0}.sub{color:#555;font-size:9pt}h2{font-size:11.5pt;margin:14px 0 5px}table{border-collapse:collapse;width:100%;font-size:8.5pt}th{background:#f0f0ee;text-align:left}th,td{border:1px solid #d6d6d4;padding:3px 4px;vertical-align:top}tr{break-inside:avoid}small{color:#666}.sum{font-weight:600}.warn{background:#fff6e5;border:1px solid #e9cf96;padding:5px 8px;border-radius:4px}@page{size:A4 landscape;margin:0}`;
-  openDoc(`Parts list — ${d.project||'shed'}`,css,body)}
-function initParts(){$('partsCsv').onclick=downloadPartsCsv;$('partsPdf').onclick=printParts}
-
-/* =====================================================================
-   QUOTE & MATERIALS PRICING — the kitset priced from the parts list and a cladding take-off:
-   factory steel (USD per kg x exchange rate), hardware, freight and import, local cladding,
-   flashings, doors and windows, fees, margin and GST. Client quote and priced materials (PDF).
-   ===================================================================== */
-const PRICE_KEY='cold-rolled-price-list-v1';
-const PRICE_ITEMS=[
- ['Factory steel (imported)',[['fx','Exchange rate, NZD per USD','rate'],['steel:MC','MC C sections (portals, posts, jambs)','USD/kg'],['steel:MS','MS Top Hat purlins and girts','USD/kg'],['steel:strap','Strap bracing (50 × 0.95)','USD/kg'],['brk:kg','Brackets and cleats','USD/kg']]],
- ['Hardware',[['hw:M16 bolt','M16 bolt, nut and washers','NZD each'],['hw:M12 bolt','M12 bolt, nut and washers','NZD each'],['hw:anchor M16','M16 epoxy anchor','NZD each'],['hw:anchor M12','M12 epoxy anchor','NZD each'],['hw:screw','Self-drilling screw (purlins, girts, straps)','NZD each'],['hw:tensioner','Strap brace tensioner','NZD each']]],
- ['Freight and import',[['frt:container','Container freight, port to port','NZD each'],['frt:payload','Kitset weight per container','kg'],['frt:clear','Customs clearance, biosecurity, port fees','NZD per shipment'],['frt:local','Port to site delivery','NZD each'],['frt:duty','Duty on the factory price','%']]],
- ['Cladding and flashings (local)',[['clad:corrugate','Corrugate cladding','NZD/m²'],['clad:trapezoidal','Trapezoidal cladding','NZD/m²'],['clad:boardbatten','Board and batten cladding','NZD/m²'],['clad:weatherboard','Weatherboard cladding','NZD/m²'],['clad:fix','Cladding screws and fixings','NZD/m²'],
-   ['flash:barge','Barge flashing','NZD/m'],['flash:ridge','Ridge flashing','NZD/m'],['flash:corner','Corner flashing','NZD/m'],['flash:opening','Door and window flashings','NZD/m']]],
- ['Doors and windows',[['door:roller','Roller door, supplied','NZD/m²'],['door:rollerMin','Roller door, minimum price','NZD each'],['door:pa','PA door and frame','NZD each'],['win:m2','Window','NZD/m²']]],
- ['Fees',[['fee:design','Engineering design, drawings and PS1','NZD each'],['fee:consent','Building consent documentation','NZD each']]]];
-/* example rates so the quote can be tried — replace them with your own supplier prices */
-const EXAMPLE_PRICES={'fx':1.68,'steel:MC':1.45,'steel:MS':1.5,'steel:strap':1.6,'brk:kg':2.5,'hw:M16 bolt':2.8,'hw:M12 bolt':1.6,'hw:anchor M16':9.5,'hw:anchor M12':6.5,'hw:screw':.18,'hw:tensioner':14,
-  'frt:container':6500,'frt:payload':22000,'frt:clear':650,'frt:local':900,'frt:duty':0,'clad:corrugate':32,'clad:trapezoidal':34,'clad:boardbatten':85,'clad:weatherboard':95,'clad:fix':3,
-  'flash:barge':28,'flash:ridge':30,'flash:corner':22,'flash:opening':18,'door:roller':280,'door:rollerMin':2200,'door:pa':950,'win:m2':450,'fee:design':2800,'fee:consent':900};
-let PRICES=window.CR_PORTAL&&typeof PORTAL_CONFIG!=='undefined'?{...PORTAL_CONFIG.prices}:(()=>{try{return JSON.parse(localStorage.getItem(PRICE_KEY)||'{}')||{}}catch(e){return{}}})();   // the client version prices from the published config
-const savePrices=()=>{if(window.CR_PORTAL)return;PRICES._updated=new Date().toISOString();try{localStorage.setItem(PRICE_KEY,JSON.stringify(PRICES))}catch(e){}};
-const money=v=>'$'+(Math.round((+v||0)*100)/100).toLocaleString('en-NZ',{minimumFractionDigits:2,maximumFractionDigits:2});
-const QUOTE_ORG=['companyName','companyAddress','companyPhone','companyEmail','gstNo','quoteValidDays','depositPct','marginPct','gstPct','quoteTerms'];
-const QUOTEF=[['companyName','Company name','txt','wide'],['companyAddress','Address','area','wide'],['companyPhone','Phone','txt'],['companyEmail','Email','txt'],['gstNo','GST number','txt'],['quoteValidDays','Quote valid (days)','num'],
-  ['marginPct','Margin on materials and freight (%)','num'],['gstPct','GST (%)','num'],['depositPct','Deposit (%)','num'],['quoteTerms','Terms and exclusions (one per line)','area','wide']];
-const DEFAULT_TERMS=['Foundations, the concrete slab, site works and drainage are by others.','Building consent fees, council inspections and the erection of the kitset are not included.','Prices are based on today\'s exchange rate and freight; the final price is confirmed when the order is placed.','Lead time from deposit: approximately 10–12 weeks to site, subject to factory and shipping schedules.'].join('\n');
-
-/* take-off from the model: steel by family, hardware, containers, cladding, flashings, openings */
-function takeoff(M,P){
-  const S=M.S,ext=M.ext,Wx=(ext.xhi-ext.xlo)/1000,Lx=(ext.zhi-ext.zlo)/1000,H=S.H,cos=Math.cos(S.pitch*Math.PI/180),tan=Math.tan(S.pitch*Math.PI/180),gable=M.gable;
-  const fam=f=>P.bySec.filter(s=>s.sec.startsWith(f)).reduce((t,s)=>t+s.kg,0);
-  const steel={MC:fam('MC'),MS:fam('MS'),strap:fam('Strap'),brk:P.bracketKg};
-  const hw={};for(const h of P.hardware){const s=h.spec,k=/tensioner/i.test(s)?'hw:tensioner':/^Brackets$/.test(h.group)?null:/Pending/.test(h.group)?'pending':/M16[^,]*bolt/i.test(s)?'hw:M16 bolt':/M12[^,]*bolt/i.test(s)?'hw:M12 bolt':/M16[^,]*anchor/i.test(s)?'hw:anchor M16':/M12[^,]*anchor/i.test(s)?'hw:anchor M12':/screw/i.test(s)?'hw:screw':'other';
-    if(k)(hw[k]??={qty:0,items:[]}).qty+=h.qty,hw[k].items.push(s)}
-  const hwKg=(hw['hw:M16 bolt']?.qty||0)*.25+(hw['hw:M12 bolt']?.qty||0)*.12+(hw['hw:screw']?.qty||0)*.01;
-  const kitKg=steel.MC+steel.MS+steel.strap+steel.brk+hwKg;
-  const ops=[...(S.rollers||[]).map(o=>({...o,k:'roller'})),...(S.doors||[]).map(o=>({...o,k:'door'})),...(S.windows||[]).map(o=>({...o,k:'window'}))].filter(o=>o.enabled!==false);
-  const opArea=ops.reduce((t,o)=>t+o.width*o.height/1e6,0);
-  const roof=S.roofCladding&&S.roofCladding!=='none'?(gable?2*(Wx/2/cos):Wx/cos)*Lx:0;
-  const wallGross=2*Lx*H+(gable?2*(Wx*H+Wx*Wx/4*tan):2*Wx*H+Wx*Wx*tan+(Wx*tan)*Lx);   // single slope: the high side wall is taller
-  const wall=S.wallCladding&&S.wallCladding!=='none'?Math.max(0,wallGross-opArea):0;
-  const barge=roof?(gable?4*(Wx/2/cos):2*(Wx/cos)+Lx):0,ridge=roof&&gable?Lx:0,corner=wall?(gable?4*H:2*H+2*(H+Wx*tan)):0;
-  const opFl=wall?ops.reduce((t,o)=>t+(2*o.height+o.width*(o.k==='window'?2:1))/1000,0):0;
-  return{steel,hw,hwKg,kitKg,ops,opArea,roof,wall,barge,ridge,corner,opFl,Wx,Lx};
-}
-function quoteLines(M,doc,P){
-  const T=takeoff(M,P),pr=k=>+PRICES[k]||0,fx=pr('fx'),L=[],add=(cat,key,item,qty,unit,rate,note)=>{if(qty>0)L.push({cat,key,item,qty,unit,rate,cost:Math.round(qty*rate*100)/100,note})};
-  const usd=k=>pr(k)*fx;
-  add('Steel frame kitset','steel:MC','MC C sections — portals, posts, jambs (G450 / G500, Z275)',Math.round(T.steel.MC),'kg',usd('steel:MC'));
-  add('Steel frame kitset','steel:MS','MS Top Hat purlins and girts (Z275)',Math.round(T.steel.MS),'kg',usd('steel:MS'));
-  add('Steel frame kitset','steel:strap','Strap bracing, 50 × 0.95 (G550, Z275)',Math.round(T.steel.strap),'kg',usd('steel:strap'));
-  add('Steel frame kitset','brk:kg','Brackets and base cleats',Math.round(T.steel.brk*10)/10,'kg',usd('brk:kg'));
-  for(const [k,label] of [['hw:M16 bolt','M16 bolts, nuts and washers'],['hw:M12 bolt','M12 bolts, nuts and washers'],['hw:anchor M16','M16 epoxy anchors'],['hw:anchor M12','M12 epoxy anchors'],['hw:screw','Self-drilling screws — purlins, girts, eaves purlins, straps'],['hw:tensioner','Strap brace tensioners']])if(T.hw[k])add('Hardware',k,label,T.hw[k].qty,'no.',pr(k));
-  const fob=L.filter(l=>l.cat==='Steel frame kitset').reduce((t,l)=>t+l.cost,0),containers=Math.max(1,Math.ceil(T.kitKg/(pr('frt:payload')||22000)));
-  add('Freight and import','frt:container',`Container freight, port to port (${containers} × 40 ft, kitset ${Math.round(T.kitKg).toLocaleString()} kg)`,containers,'container',pr('frt:container'));
-  add('Freight and import','frt:clear','Customs clearance, biosecurity and port fees',1,'shipment',pr('frt:clear'));
-  if(pr('frt:duty'))add('Freight and import','frt:duty',`Duty ${pr('frt:duty')}% on the factory steel`,1,'item',fob*pr('frt:duty')/100);
-  add('Freight and import','frt:local','Delivery, port to site',1,'load',pr('frt:local'));
-  const S=M.S;
-  if(T.roof)add('Cladding and flashings',`clad:${S.roofCladding}`,`Roof cladding — ${S.roofCladding}`,Math.round(T.roof*10)/10,'m²',pr(`clad:${S.roofCladding}`));
-  if(T.wall)add('Cladding and flashings',`clad:${S.wallCladding}`,`Wall cladding — ${S.wallCladding} (openings deducted)`,Math.round(T.wall*10)/10,'m²',pr(`clad:${S.wallCladding}`));
-  if(T.roof+T.wall)add('Cladding and flashings','clad:fix','Cladding screws and fixings',Math.round((T.roof+T.wall)*10)/10,'m²',pr('clad:fix'));
-  add('Cladding and flashings','flash:barge','Barge flashings',Math.round(T.barge*10)/10,'m',pr('flash:barge'));
-  add('Cladding and flashings','flash:ridge','Ridge flashing',Math.round(T.ridge*10)/10,'m',pr('flash:ridge'));
-  add('Cladding and flashings','flash:corner','Corner flashings',Math.round(T.corner*10)/10,'m',pr('flash:corner'));
-  add('Cladding and flashings','flash:opening','Door and window flashings',Math.round(T.opFl*10)/10,'m',pr('flash:opening'));
-  for(const o of T.ops){const a=o.width*o.height/1e6;
-    if(o.k==='roller')add('Doors and windows','door:roller',`Roller door ${o.width} × ${o.height}`,1,'no.',Math.max(a*pr('door:roller'),pr('door:rollerMin')));
-    else if(o.k==='door')add('Doors and windows','door:pa',`PA door ${o.width} × ${o.height}, with frame`,1,'no.',pr('door:pa'));
-    else add('Doors and windows','win:m2',`Window ${o.width} × ${o.height}`,1,'no.',a*pr('win:m2'))}
-  add('Engineering','fee:design','Engineering design, drawing set, calculations and PS1',1,'item',pr('fee:design'));
-  add('Engineering','fee:consent','Building consent documentation',1,'item',pr('fee:consent'));
-  if(T.hw.pending)L.push({cat:'Hardware',key:'pending',item:'Knee and apex connections — brackets and bolts to be added from the connection library',qty:T.hw.pending.qty,unit:'joints',rate:0,cost:0,pending:true});
-  const margin=(+doc.marginPct||0)/100,gst=(+doc.gstPct||0)/100;
-  const cats=[...new Set(L.map(l=>l.cat))].map(c=>{const cost=L.filter(l=>l.cat===c).reduce((t,l)=>t+l.cost,0),sell=Math.round(cost*(c==='Engineering'?1:1+margin)*100)/100;return{cat:c,cost,sell}});
-  const cost=cats.reduce((t,c)=>t+c.cost,0),ex=Math.round(cats.reduce((t,c)=>t+c.sell,0)*100)/100,g=Math.round(ex*gst*100)/100;
-  const unpriced=L.filter(l=>!(l.rate>0)&&!l.pending),pending=L.filter(l=>l.pending);
-  return{lines:L,cats,cost,ex,gst:g,inc:ex+g,containers,T,unpriced,pending,fx,deposit:Math.round((ex+g)*(+doc.depositPct||0))/100};
-}
-function currentQuote(){const o=STATE.out;if(!o||!o.M)return null;const d={...DOC_DEFAULTS(),...STATE.doc};try{return quoteLines(o.M,d,partsList(o.M,d))}catch(e){console.error(e);return null}}
-function renderQuote(){const host=$('quoteSum');if(!host)return;const Q=currentQuote();if(!Q){host.innerHTML='';return}
-  const d={...DOC_DEFAULTS(),...STATE.doc};
-  host.innerHTML=`<div class="dc-basis"><b>Quote ${money(Q.ex)} + GST ${money(Q.gst)} = ${money(Q.inc)}</b><br>Cost ${money(Q.cost)} · margin ${d.marginPct||0}% · ${Q.containers} container${Q.containers>1?'s':''} · kitset ${Math.round(Q.T.kitKg).toLocaleString()} kg${PRICES._updated?` · prices as at ${new Date(PRICES._updated).toLocaleDateString('en-NZ')}`:''}</div>
-   <table class="dc-tab">${Q.cats.map(c=>`<tr><td>${esc(c.cat)}</td><td class="dc-u">${money(c.sell)}</td></tr>`).join('')}</table>
-   ${Q.unpriced.length?`<div class="warnitem">${Q.unpriced.length} item(s) have no price yet: ${esc([...new Set(Q.unpriced.map(l=>l.item.split(' —')[0]))].slice(0,6).join(', '))}${Q.unpriced.length>6?'…':''}. Fill in the price list below, or load the example prices to try it out.</div>`:''}
-   ${Q.pending.length?`<div class="warnitem">Knee and apex connections are not priced yet — they come with the connection library.</div>`:''}`;
-  const dn=$('dlQuoteNote');if(dn)dn.textContent=`${money(Q.inc)} incl. GST${Q.unpriced.length?` · ${Q.unpriced.length} item(s) unpriced`:''}.`}
-function buildPriceForm(){const host=$('priceForm');if(!host)return;
-  host.innerHTML=PRICE_ITEMS.map(([g,items])=>`<h4 style="margin:10px 0 2px;font-size:12.5px">${esc(g)}</h4><div class="form">${items.map(([k,l,u])=>`<div><label for="pr_${k.replace(/\W/g,'_')}">${esc(l)} <span class="note">${esc(u)}</span></label><input type="number" step="any" min="0" id="pr_${k.replace(/\W/g,'_')}" data-pk="${esc(k)}" value="${PRICES[k]??''}"></div>`).join('')}</div>`).join('');
-  host.querySelectorAll('[data-pk]').forEach(el=>el.onchange=()=>{const v=el.value.trim();if(v==='')delete PRICES[el.dataset.pk];else if(Number.isFinite(+v))PRICES[el.dataset.pk]=+v;savePrices();renderQuote()})}
-const shedLines=M=>{const S=M.S,n=k=>(S[k]||[]).filter(o=>o.enabled!==false).length,od=overallDims(S);
-  return[`${M.gable?'Gable':'Single slope'} roof, ${S.pitch}° pitch — ${(od.width/1000).toFixed(2)} × ${(od.length/1000).toFixed(2)} m external (${(od.width*od.length/1e6).toFixed(0)} m²), ${(S.H*1000).toFixed(0)} mm eave height`,
-    `${S.bays.length} bays, ${S.bays.length+1} portal frames of Metalcraft MC cold rolled steel (${M.col.name} columns, ${M.raf.name} rafters)`,
-    `MS Top Hat purlins and girts, strap bracing, standard haunch, apex and base brackets, bolts and fixings`,
-    `Roof ${S.roofCladding&&S.roofCladding!=='none'?S.roofCladding:'— no cladding'}, walls ${S.wallCladding&&S.wallCladding!=='none'?S.wallCladding:'— no cladding'}`,
-    ...(n('rollers')+n('doors')+n('windows')?[`${n('rollers')} roller door(s), ${n('doors')} PA door(s), ${n('windows')} window(s)`]:[]),
-    'Engineered to AS/NZS 1170 and AS/NZS 4600 for the site, with the drawing set, calculations and producer statement (PS1)']};
-function companyHead(d){const logo=companyLogo();return`<div class="co">${logo?`<img src="${logo.url}" alt="">`:''}<div><b>${esc(d.companyName||'')}</b><br>${esc(d.companyAddress||'').replace(/\n/g,'<br>')}${d.companyPhone?'<br>'+esc(d.companyPhone):''}${d.companyEmail?'<br>'+esc(d.companyEmail):''}${d.gstNo?'<br>GST '+esc(d.gstNo):''}</div></div>`}
-const QUOTE_CSS=`body{font:10.5pt/1.45 Arial,Helvetica,sans-serif;color:#111;margin:14mm}.head{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #c8102e;padding-bottom:8px}.co{display:flex;gap:12px;align-items:flex-start}.co img{height:13mm}.box{border:1px solid #ccc;border-radius:6px;padding:8px 12px;min-width:55mm;text-align:right}h2{font-size:12pt;margin:16px 0 6px}table{border-collapse:collapse;width:100%;font-size:9.5pt}th{background:#f0f0ee;text-align:left}th,td{border-bottom:1px solid #ddd;padding:5px 6px;vertical-align:top}.n{text-align:right;white-space:nowrap}.tot td{font-weight:700;border-top:2px solid #111}.muted{color:#666}.draft{border:3px solid #b00;color:#b00;font-weight:700;text-align:center;padding:8px;margin-bottom:10px;font-size:13pt}ul{margin:4px 0;padding-left:18px}@page{size:A4;margin:0}`;
-function printWin(title,body){openDoc(title,QUOTE_CSS,body)}
-function quoteNo(d){return`Q-${(d.job||d.prefix||'CR').replace(/\s+/g,'')}-${new Date().toISOString().slice(2,10).replace(/-/g,'')}`}
-function printClientQuote(opts={}){const Q=currentQuote();if(!Q)return;const M=STATE.out.M,d={...DOC_DEFAULTS(),...STATE.doc},today=new Date(),valid=new Date(today.getTime()+(+d.quoteValidDays||30)*864e5);
-  const C=M.design&&M.design.calc,fails=C&&C.checks?C.checks.filter(c=>c.u>1).map(c=>c.name):[],draft=opts.indicative?false:(Q.unpriced.length>0||fails.length>0);
-  const pic=(d.snapshot2||d.snapshot)?.url,qno=quoteNo(d);
-  const body=`${opts.indicative?'<div class="draft" style="border-color:#c98a00;color:#8a5a00">INDICATIVE PRICE — SUBJECT TO SITE ENGINEERING AND CONFIRMATION</div>':''}${draft?`<div class="draft">DRAFT — NOT A VALID QUOTE${Q.unpriced.length?` · ${Q.unpriced.length} ITEM(S) UNPRICED`:''}${fails.length?' · DESIGN CHECK NOT PASSED':''}</div>`:''}
-   <div class="head">${companyHead(d)}<div class="box"><b>${opts.indicative?'INDICATIVE PRICE':'QUOTATION'}</b><br>No. ${esc(qno)}<br>Date ${today.toLocaleDateString('en-NZ')}<br>Valid until ${valid.toLocaleDateString('en-NZ')}</div></div>
-   ${pic?`<div style="margin:12px 0 4px;border:1px solid #ddd;border-radius:6px;overflow:hidden"><img src="${pic}" style="display:block;width:100%;max-height:85mm;object-fit:contain;background:#fff" alt=""></div><p class="muted" style="margin:0;font-size:8.5pt">Illustration only.</p>`:''}
-   <h2>Prepared for</h2><div>${esc(d.client||'Client')}${d.site?'<br>Site: '+esc(d.site):''}${d.job?'<br>Job: '+esc(d.job):''}</div>
-   <h2>${esc(d.project||'Cold rolled steel shed')} — kitset</h2><ul>${shedLines(M).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
-   <h2>Price</h2><table><tr><th>Item</th><th class="n">Amount (excl. GST)</th></tr>${Q.cats.map(c=>`<tr><td>${esc(c.cat)}</td><td class="n">${money(c.sell)}</td></tr>`).join('')}
-   ${Q.pending.length?`<tr><td>Knee and apex connection brackets and bolts</td><td class="n">to be confirmed</td></tr>`:''}
-   <tr class="tot"><td>Total excl. GST</td><td class="n">${money(Q.ex)}</td></tr><tr><td>GST ${d.gstPct||0}%</td><td class="n">${money(Q.gst)}</td></tr><tr class="tot"><td>Total incl. GST</td><td class="n">${money(Q.inc)}</td></tr>
-   ${+d.depositPct?`<tr><td>Deposit to confirm the order (${d.depositPct}%)</td><td class="n">${money(Q.deposit)}</td></tr>`:''}</table>
-   <h2>Terms and exclusions</h2><ul>${String(d.quoteTerms||DEFAULT_TERMS).split(/\n+/).filter(Boolean).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
-  printWin(`${opts.indicative?'Indicative price':'Quote'} ${qno}`,body)}
-function printPricedMaterials(){const Q=currentQuote();if(!Q)return;const d={...DOC_DEFAULTS(),...STATE.doc};
-  const rows=Q.cats.map(c=>`<tr><th colspan="5">${esc(c.cat)}</th></tr>`+Q.lines.filter(l=>l.cat===c.cat).map(l=>`<tr><td>${esc(l.item)}${l.rate>0||l.pending?'':' <b style="color:#b00">— no price</b>'}</td><td class="n">${l.qty.toLocaleString()}</td><td>${esc(l.unit)}</td><td class="n">${money(l.rate)}</td><td class="n">${money(l.cost)}</td></tr>`).join('')+`<tr><td colspan="4" class="n muted">${esc(c.cat)} cost / sell</td><td class="n">${money(c.cost)} / ${money(c.sell)}</td></tr>`).join('');
-  const body=`<div class="head">${companyHead(d)}<div class="box"><b>PRICED MATERIALS</b><br>${esc(quoteNo(d))}<br>Internal — not for the client</div></div>
-   <p>${esc(d.project||'')} · exchange rate ${Q.fx||'—'} NZD/USD · margin ${d.marginPct||0}% · kitset ${Math.round(Q.T.kitKg).toLocaleString()} kg · ${Q.containers} container(s) · roof ${Q.T.roof.toFixed(1)} m², walls ${Q.T.wall.toFixed(1)} m²</p>
-   <table><tr><th>Item</th><th class="n">Qty</th><th>Unit</th><th class="n">Rate (NZD)</th><th class="n">Cost (NZD)</th></tr>${rows}
-   <tr class="tot"><td colspan="4">Total cost</td><td class="n">${money(Q.cost)}</td></tr><tr class="tot"><td colspan="4">Sell excl. GST (margin ${d.marginPct||0}% on materials and freight)</td><td class="n">${money(Q.ex)}</td></tr><tr><td colspan="4">GST</td><td class="n">${money(Q.gst)}</td></tr><tr class="tot"><td colspan="4">Total incl. GST</td><td class="n">${money(Q.inc)}</td></tr></table>`;
-  printWin(`Priced materials ${quoteNo(d)}`,body)}
-function initQuote(){buildPriceForm();
-  $('qClient').onclick=$('dlQuote').onclick=()=>printClientQuote();$('qMat').onclick=$('dlMat').onclick=printPricedMaterials;
-  $('prExample').onclick=()=>{if(Object.keys(PRICES).some(k=>k[0]!=='_')&&!confirm('Replace your price list with the example prices?'))return;PRICES={...EXAMPLE_PRICES};savePrices();buildPriceForm();renderQuote()};
-  $('prExport').onclick=()=>dl(`price list ${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(PRICES,null,1),'application/json');
-  $('prImport').onclick=()=>$('prFile').click();
-  $('prFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o||typeof o!=='object')throw Error('not a price list');PRICES=o;savePrices();buildPriceForm();renderQuote()}catch(err){alert('Could not read that price list: '+err.message)}});e.target.value=''}}
-
-/* =====================================================================
-   CLIENT PORTAL, INBOX AND PACKAGES
-   Client version (window.CR_PORTAL, ColdRolledShedPortal.html): the client designs the shed, sees an
-   indicative price and sends it in. A send is stored in this browser's inbox (when both apps are open in
-   the same browser, as on the timber pole set) and saved as a request file (.crreq) for the client to email.
-   Full app: the Inbox lists requests (received here or imported from a .crreq), with status, notes,
-   "open in designer", and the drawing package and kitset build package (zip) to send back.
-   ===================================================================== */
-const PORTAL=!!window.CR_PORTAL;
-const IB_STATUS=[['new','New','#cd2027'],['review','In review','#c98a00'],['quoted','Quoted','#2f6fb0'],['accepted','Accepted','#2e6b34'],['issued','Package issued','#5a3fa0'],['closed','Closed','#777']];
-const ibStatus=k=>IB_STATUS.find(s=>s[0]===k)||IB_STATUS[0];
-/* ---- inbox storage: IndexedDB in this browser, shared live between open tabs ---- */
-let IB_DB=null;const IB_CH=(()=>{try{return new BroadcastChannel('cr-shed-inbox')}catch(e){return null}})();
-function ibDB(){return IB_DB||(IB_DB=new Promise((res,rej)=>{const r=indexedDB.open('cr-shed-inbox',1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('jobs'))d.createObjectStore('jobs',{keyPath:'ref'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
-const idb=q=>new Promise((res,rej)=>{q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
-async function ibStore(mode){return(await ibDB()).transaction('jobs',mode).objectStore('jobs')}
-async function ibAll(){try{return(await idb((await ibStore('readonly')).getAll())).sort((a,b)=>String(b.created).localeCompare(String(a.created)))}catch(e){console.warn(e);return[]}}
-async function ibGet(ref){try{return await idb((await ibStore('readonly')).get(ref))}catch(e){return null}}
-async function ibPut(j){j.updated=new Date().toISOString();await idb((await ibStore('readwrite')).put(j));try{IB_CH&&IB_CH.postMessage({ref:j.ref})}catch(e){}ibRender()}
-async function ibDel(ref){await idb((await ibStore('readwrite')).delete(ref));try{IB_CH&&IB_CH.postMessage({ref})}catch(e){}ibRender()}
-async function ibSetStatus(ref,status,note){const j=await ibGet(ref);if(!j)return;j.status=status;(j.history??=[]).push({at:new Date().toISOString(),status,note:note||''});await ibPut(j)}
-const newRef=()=>`CR-${new Date().toISOString().slice(2,10).replace(/-/g,'')}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
-const fmtDate=s=>{try{return new Date(s).toLocaleString('en-NZ',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return s||''}};
-
-/* ---- a request: the job (settings, details, 3D pictures), the contact and the indicative price ---- */
-function makeRequest(){const d={...DOC_DEFAULTS(),...STATE.doc},R=normalise(STATE.raw),od=overallDims(R),Q=currentQuote(),n=k=>(R[k]||[]).filter(o=>o.enabled!==false).length;
-  return{app:'cold-rolled-shed-request',version:1,ref:newRef(),created:new Date().toISOString(),status:'new',
-    client:{name:d.client||'',email:d.clientEmail||'',phone:d.clientPhone||''},project:d.project||'',site:d.site||'',notes:d.clientNotes||'',
-    summary:`${R.type==='gable'?'Gable':'Single slope'} ${(od.width/1000).toFixed(1)} × ${(od.length/1000).toFixed(1)} m, ${(R.H*1000).toFixed(0)} eave, ${R.pitch}° · ${n('rollers')} roller, ${n('doors')} PA, ${n('windows')} window`,
-    price:Q?{ex:Q.ex,inc:Q.inc}:null,job:jobData(true),history:[{at:new Date().toISOString(),status:'new',note:'Sent from the client designer'}],notes2:[]}}
-async function portalSend(){const d={...DOC_DEFAULTS(),...STATE.doc};
-  const miss=[!d.client&&'your name',!d.clientEmail&&!d.clientPhone&&'an email or phone number',!d.site&&'the site address'].filter(Boolean);
-  if(miss.length){alert(`Please add ${miss.join(', ')} under Your details first.`);STEPS.model&&STEPS.model.go('job');return}
-  const rq=makeRequest();try{await ibPut(rq)}catch(e){console.warn(e)}
-  dl(`${rq.ref} ${(rq.project||'shed').replace(/[\\/:*?"<>|]+/g,'-')}.crreq`,JSON.stringify(rq),'application/json');
-  const to=d.companyEmail||'',sub=`Shed design ${rq.ref}${rq.project?' — '+rq.project:''}`,body=`Hi,\n\nPlease find my shed design attached (${rq.ref}.crreq).\n\n${rq.summary}\nSite: ${rq.site}\nIndicative price: ${rq.price?money(rq.price.inc)+' incl. GST':'—'}\n\n${rq.notes?'Notes: '+rq.notes+'\n\n':''}${rq.client.name}\n${rq.client.phone}\n${rq.client.email}`;
-  STATE.lastSent=rq.ref;renderSend();
-  setTimeout(()=>{location.href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`},600)}
-function renderSend(){const host=$('sendBody');if(!host)return;const Q=currentQuote(),d={...DOC_DEFAULTS(),...STATE.doc};
-  host.innerHTML=`${Q?`<div class="dc-basis" style="font-size:13px"><b>Indicative price ${money(Q.inc)} incl. GST</b><br>${money(Q.ex)} + GST · kitset delivered to site, engineered for your site. Subject to confirmation of the site and the engineering.</div>`:''}
-   <div class="row"><button type="button" id="pIndic">Indicative price (PDF)</button></div>
-   <button type="button" id="pSend" class="primary" style="width:100%;margin-top:10px;font-size:15px;padding:11px">Send my design to ${esc(d.companyName||'us')}</button>
-   <p class="note">Sending saves a design file (.crreq) and opens an email to ${esc(d.companyEmail||'us')} — attach the file and send. We check the engineering for your site and come back with the confirmed quote, drawings and kitset details.</p>
-   ${STATE.lastSent?`<div class="dc-basis">Sent as <b>${esc(STATE.lastSent)}</b>. If the email did not open, email the downloaded .crreq file to ${esc(d.companyEmail||'us')}.</div>`:''}`;
-  $('pIndic').onclick=()=>printClientQuote({indicative:true});$('pSend').onclick=portalSend}
-
-/* ---- inbox page ---- */
-const IB={filter:'all',open:null};
-async function ibRender(){const host=$('ibPage');if(!host)return;const jobs=await ibAll(),badge=$('inboxBadge'),nNew=jobs.filter(j=>j.status==='new').length;
-  if(badge){badge.hidden=PORTAL||!nNew;badge.textContent=nNew}
-  if(document.getElementById('inboxWorkspace').hidden)return;
-  const list=IB.filter==='all'?jobs:jobs.filter(j=>j.status===IB.filter);
-  const pill=k=>{const s=ibStatus(k);return`<span class="ib-pill" style="background:${s[2]}">${esc(s[1])}</span>`};
-  host.innerHTML=`<div class="ib-head"><h2>${PORTAL?'My designs':'Inbox'}</h2><p class="note">${PORTAL?'Designs you have sent from this browser.':'Shed designs sent in by clients — received in this browser, or imported from the .crreq file a client emailed.'}</p></div>
-   ${PORTAL?'':`<div class="ib-bar"><button type="button" data-f="all" class="${IB.filter==='all'?'on':''}">All <span>${jobs.length}</span></button>${IB_STATUS.map(([k,n])=>`<button type="button" data-f="${k}" class="${IB.filter===k?'on':''}">${esc(n)} <span>${jobs.filter(j=>j.status===k).length}</span></button>`).join('')}
-     <button type="button" id="ibImport" class="primary" style="margin-left:auto">Import request file…</button><input type="file" id="ibFile" accept=".crreq,.json" multiple hidden></div>`}
-   ${list.length?`<table class="ib-tab"><thead><tr><th>Ref</th><th>Received</th><th>Client</th><th>Project / site</th><th>Shed</th><th class="n">Indicative</th><th>Status</th></tr></thead><tbody>${list.map(j=>`<tr class="ib-row${IB.open===j.ref?' open':''}" data-ref="${esc(j.ref)}"><td><b>${esc(j.ref)}</b></td><td>${esc(fmtDate(j.created))}</td><td>${esc(j.client?.name||'—')}</td><td>${esc(j.project||'—')}<div class="note">${esc(j.site||'')}</div></td><td class="note">${esc(j.summary||'')}</td><td class="n">${j.price?money(j.price.inc):'—'}</td><td>${pill(j.status)}</td></tr>${IB.open===j.ref?`<tr class="ib-det"><td colspan="7">${ibDetail(j)}</td></tr>`:''}`).join('')}</tbody></table>`
-     :`<div class="ib-empty">${PORTAL?'Nothing sent yet — design your shed, then use Price &amp; send.':IB.filter==='all'?'No requests yet. Client designs arrive here when sent from the client designer in this browser — or import the .crreq file a client emailed.':'Nothing with this status.'}</div>`}`;
-  host.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{IB.filter=b.dataset.f;ibRender()});
-  host.querySelectorAll('.ib-row').forEach(r=>r.onclick=()=>{IB.open=IB.open===r.dataset.ref?null:r.dataset.ref;ibRender()});
-  if($('ibImport')){$('ibImport').onclick=()=>$('ibFile').click();$('ibFile').onchange=e=>{ibImport([...e.target.files]);e.target.value=''}}
-  host.querySelectorAll('[data-act]').forEach(b=>b.onclick=e=>{e.stopPropagation();ibAction(b.dataset.act,b.dataset.ref)});
-  host.querySelectorAll('[data-st]').forEach(s=>s.onchange=()=>ibSetStatus(s.dataset.st,s.value,'Status changed'));
-}
-function ibDetail(j){const pic=j.job?.doc?.snapshot2?.url||j.job?.doc?.snapshot?.url,c=j.client||{};
-  return`<div class="ib-detail">${pic?`<img src="${pic}" alt="">`:''}<div style="flex:1;min-width:260px">
-    <div><b>${esc(c.name||'')}</b>${c.email?` · <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:''}${c.phone?` · ${esc(c.phone)}`:''}</div>
-    <div class="note" style="margin:2px 0 6px">${esc(j.site||'')}${j.notes?`<br><i>“${esc(j.notes)}”</i>`:''}</div>
-    <div class="ib-acts"><button type="button" class="primary" data-act="open" data-ref="${esc(j.ref)}">Open in designer</button>
-     ${PORTAL?`<button type="button" data-act="file" data-ref="${esc(j.ref)}">Download the design file again</button>`:`<button type="button" data-act="drawings" data-ref="${esc(j.ref)}">Drawing package (zip)</button><button type="button" data-act="kitset" data-ref="${esc(j.ref)}">Kitset build package (zip)</button><button type="button" data-act="quote" data-ref="${esc(j.ref)}">Client quote</button><button type="button" data-act="email" data-ref="${esc(j.ref)}">Email client</button>
-     <label class="note" style="display:flex;gap:6px;align-items:center;margin:0">Status <select data-st="${esc(j.ref)}" style="width:auto">${IB_STATUS.map(([k,n])=>`<option value="${k}"${k===j.status?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
-     <button type="button" data-act="del" data-ref="${esc(j.ref)}" style="color:#a33">Delete</button>`}</div>
-    ${PORTAL?'':`<div class="ib-tl">${(j.history||[]).map(h=>`<div class="ib-ev"><b>${esc(ibStatus(h.status)[1])}</b> · ${esc(fmtDate(h.at))}${h.note?` — ${esc(h.note)}`:''}</div>`).join('')}${(j.notes2||[]).map(n=>`<div class="ib-ev"><b>Note</b> · ${esc(fmtDate(n.at))}<div class="nt">${esc(n.text)}</div></div>`).join('')}</div>
-    <div class="row"><input type="text" placeholder="Add a note…" id="ibNote_${esc(j.ref)}" style="flex:1"><button type="button" data-act="note" data-ref="${esc(j.ref)}">Add note</button></div>`}</div></div>`}
-async function ibImport(files){let n=0;for(const f of files){try{const o=JSON.parse(await f.text());if(o.app!=='cold-rolled-shed-request'||!o.ref||!o.job)throw Error('not a shed request file');
-    const had=await ibGet(o.ref);if(had&&!confirm(`${o.ref} is already in the inbox. Replace it with this file?`))continue;
-    if(!had){o.status='new';(o.history??=[]).push({at:new Date().toISOString(),status:'new',note:'Imported from '+f.name})}await ibPut(o);n++}catch(e){alert(`${f.name}: ${e.message}`)}}
-  if(n){IB.filter='all';ibRender()}}
-async function ibOpen(ref){const j=await ibGet(ref);if(!j||!confirmLose())return false;
-  loadJob(j.job,null);STATE.request=j.ref;showJob();showTab('modelWorkspace');
-  if(!PORTAL&&j.status==='new')await ibSetStatus(ref,'review','Opened in the designer');return true}
-async function ibAction(act,ref){const j=await ibGet(ref);if(!j)return;
-  if(act==='open')return ibOpen(ref);
-  if(act==='file')return dl(`${j.ref}.crreq`,JSON.stringify(j),'application/json');
-  if(act==='del'){if(confirm(`Delete ${ref} from the inbox?`))ibDel(ref);return}
-  if(act==='note'){const el=$('ibNote_'+ref),txt=el&&el.value.trim();if(!txt)return;(j.notes2??=[]).push({at:new Date().toISOString(),text:txt});await ibPut(j);return}
-  if(act==='email'){const c=j.client||{},d={...DOC_DEFAULTS(),...STATE.doc};location.href=`mailto:${encodeURIComponent(c.email||'')}?subject=${encodeURIComponent(`Your shed design ${j.ref}${j.project?' — '+j.project:''}`)}&body=${encodeURIComponent(`Hi ${c.name||''},\n\nThank you for your shed design (${j.ref}). Please find attached the confirmed quote, the drawing package and the kitset build package.\n\nKind regards\n${d.companyName||''}`)}`;return}
-  /* quote and packages are made from the job as it is in the designer, so open it first if it is not the current one */
-  if(STATE.request!==ref){if(!(await ibOpen(ref)))return;await new Promise(r=>setTimeout(r,400))}
-  if(act==='quote'){printClientQuote();if(j.status==='review'||j.status==='new')ibSetStatus(ref,'quoted','Client quote printed');return}
-  if(act==='drawings'||act==='kitset'){await downloadPackage(act);ibSetStatus(ref,j.status==='accepted'||j.status==='issued'?'issued':j.status,`${act==='drawings'?'Drawing':'Kitset build'} package downloaded`)}}
-
-/* ---- packages (zip): drawing package and kitset build package for the job in the designer ---- */
-const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
-const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
-function zipBlob(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
-  for(const f of files){const name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data);
-    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);h.setUint16(28,0,true);
-    parts.push(h.buffer,name,data);
-    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
-    cen.push(c.buffer,name);off+=30+name.length+data.length}
-  const cs=cen.reduce((t,b)=>t+(b.byteLength??b.length),0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
-  return new Blob([...parts,...cen,e.buffer],{type:'application/zip'})}
-function captureDocs(fn){DOC_CAPTURE=[];try{fn()}finally{const out=DOC_CAPTURE;DOC_CAPTURE=null;return out}}
-const safeName=s=>String(s).replace(/[\\/:*?"<>|]+/g,'-').trim();
-async function downloadPackage(kind){if(HAS_DETAILS&&Object.keys(DETAIL_SVG).length<Object.keys(DETAIL_SHEETS).length){await detailReady;render()}const o=STATE.out;if(!o||!o.svgs){alert('The drawings are not ready yet.');return}
-  const files=[],nm=jobName(),all=o.sheets.map((_,i)=>i),sheetFile=(i,ext)=>`Drawings/${safeName(o.sheets[i].dwg+' '+o.sheets[i].name)}.${ext}`;
-  const set={name:`${nm} - drawing set (print to PDF).html`,data:printHTML(all)};
-  if(kind==='drawings'){files.push(set);o.svgs.forEach((s,i)=>files.push({name:sheetFile(i,'svg'),data:s}));o.dxfs.forEach((s,i)=>s&&files.push({name:sheetFile(i,'dxf'),data:s}));
-    for(const dcm of captureDocs(()=>{printCalcPack();printClientQuote()}))files.push({name:`${safeName(dcm.title)}.html`,data:dcm.html});
-    const {snapshot,snapshot2,...doc}=STATE.doc||{};files.push({name:`${nm}.crjob`,data:JSON.stringify(jobData(true),null,1)})}
-  else{const csv=partsCsvText();files.push({name:`${nm} - parts list.csv`,data:csv},set);
-    for(const dcm of captureDocs(()=>printParts()))files.push({name:`${safeName(dcm.title)}.html`,data:dcm.html});
-    files.push({name:'README.txt',data:`Kitset build package — ${nm}\r\n\r\n- Parts list (CSV opens in Excel, HTML prints): every piece by part mark, with its length, holes, grade and coating, and the brackets, bolts, anchors and screws.\r\n- Drawing set: open in a browser and print to PDF at 100 % / actual size. The plans and elevations show where each part goes.\r\n- Each piece is labelled with its part mark and the job number; check the delivery against the parts list.\r\n`})}
-  const blob=zipBlob(files),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=`${nm} - ${kind==='drawings'?'drawing package':'kitset build package'}.zip`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
-
-/* ---- the client version: what it shows and hides ---- */
-function initPortal(){
-  if(!PORTAL){$('dlPkgD').onclick=()=>downloadPackage('drawings');$('dlPkgK').onclick=()=>downloadPackage('kitset');
-    $('prPortal').onclick=()=>{const d={...DOC_DEFAULTS(),...STATE.doc},cfg={prices:PRICES,company:Object.fromEntries(['companyName','companyAddress','companyPhone','companyEmail','gstNo'].map(k=>[k,d[k]||''])),marginPct:+d.marginPct||0,gstPct:+d.gstPct||0,depositPct:+d.depositPct||0,quoteValidDays:+d.quoteValidDays||30,quoteTerms:d.quoteTerms||''};
-      dl('portal-config.json',JSON.stringify(cfg,null,1),'application/json')};
-    if(IB_CH)IB_CH.onmessage=()=>ibRender();ibRender();return}
-  document.title='Shed Designer';{const h=document.querySelector('.brand h1'),s=document.querySelector('.brand .sub');if(h)h.textContent='Shed Designer';if(s)s.textContent='Design your cold rolled steel shed and get an indicative price'}
-  const tabM=document.querySelector('.app-tabs [data-tab="modelWorkspace"]');if(tabM)tabM.textContent='Design';
-  const tabI=$('inboxTab');if(tabI)tabI.firstChild.textContent='My designs ';
-  STATE.doc={...STATE.doc,autoSize:true,...(typeof PORTAL_CONFIG!=='undefined'?{...PORTAL_CONFIG.company,marginPct:PORTAL_CONFIG.marginPct,gstPct:PORTAL_CONFIG.gstPct,depositPct:PORTAL_CONFIG.depositPct,quoteValidDays:PORTAL_CONFIG.quoteValidDays,...(PORTAL_CONFIG.quoteTerms?{quoteTerms:PORTAL_CONFIG.quoteTerms}:{})}:{})};
-  buildDocForm('contactform',CONTACTF,'c_');
-  if(IB_CH)IB_CH.onmessage=()=>ibRender();
-}
-const CONTACTF=[['client','Your name','txt'],['clientPhone','Phone','txt'],['clientEmail','Email','txt','wide'],['site','Site address','txt','wide'],['project','Name for this shed','txt','wide'],['clientNotes','Anything we should know (use, ground, access, timing)','area','wide']];
-
-function init(){
-  const st=loadFromStorage(),firstRun=!st.stored&&!localStorage.getItem(DOC_KEY);STATE.raw=fromModel(st.raw);STATE.source=st.source;STATE.doc=loadDoc();buildForm();buildDocForm();buildDocForm('cutform',CUTF);
-  buildDocForm('siteform',SITEF);buildDocForm('desform',DESF);buildDocForm('desmem',DESM);buildDocForm('quoteform',QUOTEF);initJobs();initQuote();initDesign();initParts();initPortal();
-  
-  $('project').value=STATE.doc.project||'';buildTypList();
-  detailReady.then(()=>{if(STATE.out)render()});
-  for(const id of ['size','secGrid','beyond'])$(id).addEventListener('change',()=>{markDirty();render()});
-  $('project').addEventListener('change',()=>{markDirty();STATE.doc={...STATE.doc,project:$('project').value};saveDoc();render()});
-  initShell();initLogo();initViewer();initWizard();
-  $('modelFrame').addEventListener('load',()=>{
-    $('modelStatus').hidden=true;
-    $('modelFrame').contentWindow.postMessage({type:'cr-shed-request-settings'},'*');
-  });
-  window.addEventListener('message',e=>{
-    if(e.source!==$('modelFrame').contentWindow||e.data?.type!=='cr-shed-settings'||!e.data.settings||!Array.isArray(e.data.settings.bays))return;
-    // first contact after loading: the drawings hold the job, so push our settings to the 3D model instead of taking its start-up state
-    if(!STATE.modelSeen){STATE.modelSeen=true;if(STATE.raw&&Array.isArray(STATE.raw.bays)){sendSettingsToModel();return}}
-    const before=JSON.stringify(STATE.raw||{});STATE.raw=fromModel(e.data.settings);if(before!==JSON.stringify(STATE.raw))markDirty();STATE.source='3D model (live)';
-    render();requestModelSnapshot();
-  });
-  window.addEventListener('message',e=>{
-    if(e.source!==$('modelFrame').contentWindow)return;
-    if(e.data?.type==='cr-shed-view-changed'){requestModelSnapshot();return}
-    if(e.data?.type!=='cr-shed-snapshot')return;
-      if(!e.data.dataUrl)return;
-    setSnapshot(e.data.dataUrl,'3D model',e.data.tag==='clad'?'snapshot2':'snapshot');
-  });
-  $('sheets').addEventListener('change',e=>{
-    const scale=e.target.dataset.scale;
-    if(!scale)return;
-    STATE.scales[scale]=e.target.value;
-    render();
-  });
-  $('zoom').addEventListener('change',applyZoom);
-  $('dlall').onclick=()=>{STATE.out.svgs.forEach((s,i)=>setTimeout(()=>dl(`${STATE.out.sheets[i].dwg}.svg`,s,'image/svg+xml'),i*350))};
-  $('dxfAll').onclick=()=>{STATE.out.dxfs.forEach((s,i)=>s&&setTimeout(()=>dl(`${STATE.out.sheets[i].dwg}.dxf`,s,'application/dxf'),i*350))};
-  $('prall').onclick=()=>doPrint(STATE.out.sheets.map((_,i)=>i));
-  $('sheets').addEventListener('click',e=>{const d=e.target.dataset;if(d.dl!==undefined)dl(`${STATE.out.sheets[+d.dl].dwg}.svg`,STATE.out.svgs[+d.dl],'image/svg+xml');if(d.dxf!==undefined)dl(`${STATE.out.sheets[+d.dxf].dwg}.dxf`,STATE.out.dxfs[+d.dxf],'application/dxf');if(d.pr!==undefined)doPrint([+d.pr])});
-  if(STATE.doc.autoSize!==false)STATE.raw=stripPriv(autoApply(STATE.raw));
-  render();initSteps();loadGenerator();
-  if(firstRun)openWizard();
-}
-function sendSettingsToModel(){
-  const frame=$('modelFrame');
-  if(frame?.contentWindow)frame.contentWindow.postMessage({type:'cr-shed-set-settings',settings:(()=>{const s_=toModel(STATE.raw);return{...s_,strapLayers:(designCalc()&&designCalc().br&&designCalc().br.layers)||1,fixings:fixingsFor(s_,STATE.doc)}})()},'*');   // single / doubled straps from the strap check
-  requestModelSnapshot();
-}
-window.addEventListener('DOMContentLoaded',init);
-</script>
+<script src="ui/base.js"></script>
+<script src="ui/shell.js"></script>
+<script src="ui/wizard.js"></script>
+<script src="ui/design-ui.js"></script>
+<script src="ui/quote.js"></script>
+<script src="ui/packages.js"></script>
+<script src="ui/cad.js"></script>
+<script src="ui/main.js"></script>
 <script id="genSrc" type="application/json">__GENERATOR__</script>
 </body></html>

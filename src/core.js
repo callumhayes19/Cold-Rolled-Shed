@@ -220,7 +220,7 @@ function buildModel(S){
   const eaveSet=k=>{let m=Infinity;for(const [u,v] of purPts)m=Math.min(m,-cosP*Math.abs(u)+k*(v+pur.d/2));return Math.max(200,Math.ceil((col.d/2+5-m)/cosP/5)*5)};
   const eaveSetL=eaveSet(-sinP),eaveSetR=eaveSet(gable?-sinP:sinP);
   const purEnds=(i,len)=>{const a=Math.min(i===0?eaveSetL:200,len/3),b=Math.min(i===tp.length-2?eaveSetR:200,len/3);return[a,len-b]};
-  const add=m=>{if(m.t==='ext'){const P=m.polys.flat();m.x0=Math.min(...P.map(p=>p[0]));m.x1=Math.max(...P.map(p=>p[0]));m.y0=Math.min(...P.map(p=>p[1]));m.y1=Math.max(...P.map(p=>p[1]))}mem.push(m);return m};
+  const add=m=>{if(m.t==='ext'){const P=m.polys.flat();m.x0=Math.min(...P.map(p=>p[0]));m.x1=Math.max(...P.map(p=>p[0]));m.y0=Math.min(...P.map(p=>p[1]));m.y1=Math.max(...P.map(p=>p[1]))}m.i=mem.length;mem.push(m);return m};
   /* girt runs shorter than 1 m are left out (same rule as the 3D generator) */
   const MIN_GIRT=1000-1e-6;
   /* every framing member is a square-ended prism: keep its true 3D section rings at mid-length, axis and half length
@@ -460,14 +460,14 @@ function satHit(A,B){
   return true;
 }
 class Blk{
-  constructor(name){this.name=name;this.o=[];this.commands=[];this.notes=[];this.obs=[];this.soft=[];this.pend=[];this.lay=null;this.x0=1e9;this.y0=1e9;this.x1=-1e9;this.y1=-1e9}
+  constructor(name){this.pid=null;this.name=name;this.o=[];this.commands=[];this.notes=[];this.obs=[];this.soft=[];this.pend=[];this.lay=null;this.x0=1e9;this.y0=1e9;this.x1=-1e9;this.y1=-1e9}
   bb(x,y){if(x<this.x0)this.x0=x;if(x>this.x1)this.x1=x;if(y<this.y0)this.y0=y;if(y>this.y1)this.y1=y}
   ob(P,kind,info){this.obs.push({P,kind,info,...bbOf(P)})}
   obPoly(P,c){if(NO_OBS.has(c))return;if(OUTLINE_OBS.has(c)){for(let i=0;i<P.length;i++)this.ob([P[i],P[(i+1)%P.length]],'l')}else this.ob(P,'s')}
   line(x1,y1,x2,y2,c='d'){this.bb(x1,y1);this.bb(x2,y2);this.commands.push({type:'line',points:[[x1,y1],[x2,y2]],cls:c,lay:this.lay});this.o.push(`<line class="${c}" x1="${f3(x1)}" y1="${f3(y1)}" x2="${f3(x2)}" y2="${f3(y2)}"/>`);if(!NO_OBS.has(c))this.ob([[x1,y1],[x2,y2]],'l')}
-  poly(pts,c='m',fill){pts.forEach(p=>this.bb(p[0],p[1]));this.commands.push({type:'poly',points:pts.map(p=>[...p]),cls:c,lay:this.lay,fill});this.o.push(`<polygon class="${c}"${fill?` style="fill:${fill}"`:''} points="${pts.map(p=>f3(p[0])+','+f3(p[1])).join(' ')}"/>`);if(c!=='m3'&&c!=='g3')this.obPoly(pts.map(p=>[...p]),c)}
+  poly(pts,c='m',fill){pts.forEach(p=>this.bb(p[0],p[1]));this.commands.push({type:'poly',points:pts.map(p=>[...p]),cls:c,lay:this.lay,fill});this.o.push(`<polygon${this.pid!=null?` data-m="${this.pid}"`:''} class="${c}"${fill?` style="fill:${fill}"`:''} points="${pts.map(p=>f3(p[0])+','+f3(p[1])).join(' ')}"/>`);if(c!=='m3'&&c!=='g3')this.obPoly(pts.map(p=>[...p]),c)}
   rect(x0,y0,x1,y1,c='m'){this.poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],c)}
-  circle(cx,cy,r,c='m'){this.bb(cx-r,cy-r);this.bb(cx+r,cy+r);this.commands.push({type:'circle',x:cx,y:cy,r,cls:c,lay:this.lay});this.o.push(`<circle class="${c}" cx="${f3(cx)}" cy="${f3(cy)}" r="${f3(r)}"/>`);
+  circle(cx,cy,r,c='m'){this.bb(cx-r,cy-r);this.bb(cx+r,cy+r);this.commands.push({type:'circle',x:cx,y:cy,r,cls:c,lay:this.lay});this.o.push(`<circle${this.pid!=null?` data-m="${this.pid}"`:''} class="${c}" cx="${f3(cx)}" cy="${f3(cy)}" r="${f3(r)}"/>`);
     this.obPoly(Array.from({length:16},(_,i)=>[cx+r*Math.cos(i*Math.PI/8),cy+r*Math.sin(i*Math.PI/8)]),c)}
   text(x,y,s,o={}){
     const raw=o.sz||2.2,fixed=!!o.fixed,g=fixed?raw/ANNO:raw,sz=E_(g),a=o.a||'middle',rot=o.rot||0,P=textPoly(x,y,s,g,a,rot);
@@ -677,14 +677,14 @@ function foundationPlan(M){
   const E={zlo:Math.min(-hp,...M.cols.map(m=>m.z0)),zhi:Math.max(M.L+hp,...M.cols.map(m=>m.z1)),xlo:-Math.max(hp,M.col.d/2),xhi:M.W+Math.max(hp,M.col.d/2)};
   if(M.slab){B.lay='SLAB';B.rect(PZ(M.ext.zlo),PX(M.ext.xhi),PZ(M.ext.zhi),PX(M.ext.xlo),'slabe');
     E.zlo=Math.min(E.zlo,M.ext.zlo);E.zhi=Math.max(E.zhi,M.ext.zhi);E.xlo=Math.min(E.xlo,M.ext.xlo);E.xhi=Math.max(E.xhi,M.ext.xhi)}
-  for(const p of M.pads){B.lay='F1-FOOTINGS';
-    if(p.shape==='round')B.circle(PZ(p.z),PX(p.x),p.pad/2/SCALE,'ftg');else B.rect(PZ(p.z-p.pad/2),PX(p.x+p.pad/2),PZ(p.z+p.pad/2),PX(p.x-p.pad/2),'ftg')}
+  M.pads.forEach((p,pi)=>{B.lay='F1-FOOTINGS';B.pid='p'+pi;
+    if(p.shape==='round')B.circle(PZ(p.z),PX(p.x),p.pad/2/SCALE,'ftg');else B.rect(PZ(p.z-p.pad/2),PX(p.x+p.pad/2),PZ(p.z+p.pad/2),PX(p.x-p.pad/2),'ftg')});B.pid=null;
   const DBC=cleatFor(M);
   B.lay='BASE-CLEATS';
   for(const m of M.cols)for(const c of columnCleats(M,m)){B.poly(planPoly(c.poly),'clt');B.line(...planPoly(c.leg).flat(),'d');
     const r=(c.C.bolt==='M16'?8:6)/SCALE;for(const a of c.anchors){const q=planPoly([a])[0];B.circle(q[0],q[1],Math.max(r,.18),'blt');B.line(q[0]-r*1.6,q[1],q[0]+r*1.6,q[1],'d');B.line(q[0],q[1]-r*1.6,q[0],q[1]+r*1.6,'d')}}
-  B.lay='C-COLUMNS';for(const m of M.cols)for(const P of m.plan)B.poly(planPoly(P),'cutp');
-  B.lay=null;planDims(B,M,E);flushDims(B);
+  B.lay='C-COLUMNS';for(const m of M.cols){B.pid=m.i;for(const P of m.plan)B.poly(planPoly(P),'cutp')}
+  B.pid=null;B.lay=null;planDims(B,M,E);flushDims(B);
   for(const p of M.pads)tag(B,ring(PZ(p.z),PX(p.x),(p.shape==='round'?p.pad/2:p.pad*.71)/SCALE+.6,'F1',2,ringOrder(M,p.x,p.z)),'F1',2);
   if(M.slab){const sc=[];for(const f of [.5,.3,.7])for(const s of [1,-1])sc.push(at(PZ(M.L*f),PX(M.W/2)+s*(th(2.2)),0,2.2));placeText(B,sc,`SLAB ${F.slab} THICK`,2.2,{c:'b',lay:'TEXT'})}
   planGrids(B,M);
@@ -752,11 +752,11 @@ function setoutPlan(M){
   for(const m of girts)lowest[key(m)]=Math.min(lowest[key(m)]??Infinity,m.y0);
   const shown=girts.filter(m=>Math.abs(m.y0-lowest[key(m)])<1);
   const cutPosts=M.mem.filter(q=>q.k==='post'&&q.plan&&q.y0<PLAN_CUT&&q.y1>PLAN_CUT);
-  B.lay='G1-GIRTS';for(const m of shown){B.rect(PZ(m.z0),PX(m.x1),PZ(m.z1),PX(m.x0),m.y0<PLAN_CUT?'m':'mh');if(m.y1<=PLAN_CUT)prismLines(B,m,p=>[PZ(p[2]),PX(p[0])],[0,-1,0])}
-  B.lay='M-POSTS-JAMBS';for(const m of cutPosts)for(const P of m.plan)B.poly(planPoly(P),'cutp');
+  B.lay='G1-GIRTS';for(const m of shown){B.pid=m.i;B.rect(PZ(m.z0),PX(m.x1),PZ(m.z1),PX(m.x0),m.y0<PLAN_CUT?'m':'mh');if(m.y1<=PLAN_CUT)prismLines(B,m,p=>[PZ(p[2]),PX(p[0])],[0,-1,0])}
+  B.lay='M-POSTS-JAMBS';for(const m of cutPosts){B.pid=m.i;for(const P of m.plan)B.poly(planPoly(P),'cutp')}
   B.lay='C-COLUMNS';
-  for(const m of M.cols){for(const P of m.plan)B.poly(planPoly(P),'cutp');const cx=PZ(m.z),cy=PX(m.x);B.line(cx-2.4,cy,cx+2.4,cy,'cl');B.line(cx,cy-2.4,cx,cy+2.4,'cl')}
-  B.lay=null;planDims(B,M,E);
+  for(const m of M.cols){B.pid=m.i;for(const P of m.plan)B.poly(planPoly(P),'cutp');B.pid=null;const cx=PZ(m.z),cy=PX(m.x);B.line(cx-2.4,cy,cx+2.4,cy,'cl');B.line(cx,cy-2.4,cx,cy+2.4,'cl')}
+  B.pid=null;B.lay=null;planDims(B,M,E);
   const diag=`DIAGONAL ${rnd(Math.hypot(M.W,M.L))}`;
   dimDiag(B,[PZ(0),PX(M.W)],[PZ(M.L),PX(0)],diag,{ts:[.3,.25,.35,.2,.4,.15,.7,.75,.65,.8]});
   dimDiag(B,[PZ(0),PX(0)],[PZ(M.L),PX(M.W)],diag,{ts:[.7,.75,.65,.8,.6,.85,.3,.25,.35,.2]});
@@ -799,12 +799,12 @@ function roofPlanSchedule(M){
 function roofFramingPlan(M){
   const B=new Blk('ROOF FRAMING PLAN'),S=M.S,E=M.E;
   const planProj=p=>[PZ(p[2]),PX(p[0])];
-  const draw=m=>{B.rect(PZ(m.z0),PX(m.x1),PZ(m.z1),PX(m.x0),'m');prismLines(B,m,planProj,[0,-1,0])};
+  const draw=m=>{B.pid=m.i;B.rect(PZ(m.z0),PX(m.x1),PZ(m.z1),PX(m.x0),'m');B.pid=null;prismLines(B,m,planProj,[0,-1,0])};
   B.lay='R-RAFTERS';M.mem.filter(m=>m.k==='raf').forEach(draw);
   B.lay='EP1-EAVES';M.mem.filter(m=>m.k==='eave').forEach(draw);
   B.lay='P1-PURLINS';M.mem.filter(m=>m.k==='pur').forEach(draw);
   B.lay='RB1-BRACING';
-  for(const s of M.straps.filter(q=>q.roof))band(B,[PZ(s.a[1]),PX(s.a[0])],[PZ(s.b[1]),PX(s.b[0])],.5,'strap');
+  for(const s of M.straps.filter(q=>q.roof)){B.pid='s'+M.straps.indexOf(s);band(B,[PZ(s.a[1]),PX(s.a[0])],[PZ(s.b[1]),PX(s.b[0])],.5,'strap')}B.pid=null;
   B.lay='HIDDEN';for(const m of M.cols)for(const P of m.plan)B.poly(planPoly(P),'hid');
   B.lay='SYMBOL';
   if(M.gable)B.line(PZ(E.zlo)-3,PX(M.W/2),PZ(E.zhi)+3,PX(M.W/2),'ridge');
@@ -1266,13 +1266,13 @@ function elevation(M,V,o={}){
   /* --- members (wall X-bracing sits between the columns and the girts) --- */
   const braces=V.axis==='x'&&!isSec?M.straps.filter(s=>s.wall===V.wall):[];
   const braceNear=V.dir>0?M.W+M.col.d/2+2.5:M.col.d/2+2.5;let bracesDone=!braces.length;
-  const drawBraces=()=>{bracesDone=true;B.lay='XB1-BRACING';for(const s of braces)band(B,[X_(V.uf(0,s.a3[2])),Y_(s.a3[1])],[X_(V.uf(0,s.b3[2])),Y_(s.b3[1])],25/SCALE,'strap');B.lay=null};
+  const drawBraces=()=>{bracesDone=true;B.lay='XB1-BRACING';for(const s of braces){B.pid='s'+M.straps.indexOf(s);band(B,[X_(V.uf(0,s.a3[2])),Y_(s.a3[1])],[X_(V.uf(0,s.b3[2])),Y_(s.b3[1])],25/SCALE,'strap')}B.pid=null;B.lay=null};
   for(const m of list){
     if(!bracesDone&&!isCut(m)&&near(m)>braceNear+1)drawBraces();
     B.lay=LAYER_OF[m.k]||'OUTLINE';
     if(m.k==='slab'){const P=projPolys(m,V)[0];B.rect(X_(Math.min(...P.map(q=>q[0]))),Y_(0),X_(Math.max(...P.map(q=>q[0]))),Y_(-F.slab),'slabc');continue}
     const cls=m.prof&&V.axis==='z'?(isCut(m)?'cutp':'mp'):(isCut(m)?'cut':'m');
-    for(const P of paperPolys(m))B.poly(P,cls);
+    B.pid=m.i;for(const P of paperPolys(m))B.poly(P,cls);B.pid=null;
     if(isSec&&!isCut(m)&&m.k!=='post')prismLines(B,m,secProj,[0,0,1]);
     if(isSec&&m.k==='col'&&m.frame===k-1)secCleats(m);
   }
@@ -1790,3 +1790,19 @@ function generate(S,opt){
   return{M,warnings,sheets,svgs,dxfs};
 }
 
+/* =====================================================================
+   LIVE VIEWS — the working CAD views in the Design tab. The same blocks as the drawing
+   sheets, at 1:50 paper mm, with every member tagged (data-m = index in M.mem, 'p#' pad,
+   's#' strap) so the views can be clicked. Paper→model: plans z = px·SCALE, x = −py·SCALE;
+   elevations u = px·SCALE, y = −py·SCALE (u per VIEWS[id].uf).
+   ===================================================================== */
+const LIVE_VIEWS=[['3d','3D'],['setout','Set-out'],['found','Foundations'],['roof','Roof framing'],['A','Elev. A'],['B','Elev. B'],['GL1','Elev. GL-1'],['GLN','Elev. GL-n'],['section','Section']];
+function liveView(S,view,opt={}){
+  const doc={...DOC_DEFAULTS(),...(opt.doc||{})};ANNO={'2.0':1,'2.5':1.25,'3.0':1.5}[String(doc.textSize)]||1;
+  const M=buildModel(S);M.doc=doc;
+  const grid=Math.min(Math.max(2,opt.grid||2),M.n);M.secZ=(M.zs[grid-2]+M.zs[grid-1])/2;
+  SCALE=50;
+  const B=view==='found'?foundationPlan(M):view==='setout'?setoutPlan(M):view==='roof'?roofFramingPlan(M):view==='section'?frameSection(M,grid,{showBeyond:opt.beyond}):elevationBlock(M,view);
+  const pad=10,x0=B.x0-pad,y0=B.y0-pad,w=B.x1-B.x0+2*pad,h=B.y1-B.y0+2*pad;
+  return{M,B,grid,box:{x0,y0,w,h},svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f3(x0)} ${f3(y0)} ${f3(w)} ${f3(h)}"><style>${SVG_CSS}</style><g class="lv-body">${B.o.join('')}</g><g class="lv-over"></g></svg>`};
+}

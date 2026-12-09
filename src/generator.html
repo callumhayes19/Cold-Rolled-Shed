@@ -708,6 +708,7 @@ function build(){enforceOverall();syncFrames();
       }
     }
     G[k].add(assembly);
+    assembly.userData.pick={k,tag:typeof tag!=="undefined"?tag:"",section:s[0],a:[a.x+W/2,a.y,a.z+L/2],b:[b.x+W/2,b.y,b.z+L/2],double:!!double,frame:o.frame||null};
     // Preserve the actual mesh geometry for orthographic drawings.
     // 2D must not recreate a nominal rectangle from a member centreline.
     if(["col","raf","eave","girt","pur","post","brace"].includes(k)){
@@ -1508,6 +1509,26 @@ const ptrs=new Map();let pinch=0;const cv=renderer.domElement;
 let panning=false;
 cv.addEventListener("contextmenu",e=>e.preventDefault());
 cv.addEventListener("dblclick",()=>{pan.set(0,0,0)});
+let downAt=null;
+cv.addEventListener("pointerdown",e=>{downAt=[e.clientX,e.clientY,e.button];});
+cv.addEventListener("pointerup",e=>{if(!downAt||downAt[2]!==0||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>4)return;downAt=null;pickAt(e.clientX,e.clientY)});
+/* ---- pick a member (click, no drag): highlight it and tell the designer ---- */
+const PICK_MAT=new THREE.MeshStandardMaterial({color:0xe0742b,emissive:0x5a2000,roughness:.5,metalness:.2});
+let picked=null;
+function highlight(asm){if(picked){picked.traverse(c=>{if(c.isMesh&&c.userData.mat0){c.material=c.userData.mat0;delete c.userData.mat0}});picked=null}
+  if(asm){asm.traverse(c=>{if(c.isMesh){c.userData.mat0=c.material;c.material=PICK_MAT}});picked=asm}}
+function pickAt(cx,cy){const r=cv.getBoundingClientRect(),ray=new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1),camera);
+  const hits=ray.intersectObjects(scene.children,true);let asm=null;
+  for(const h of hits){if(!h.object.isMesh||!h.object.visible)continue;let o=h.object,vis=true;while(o){if(!o.visible)vis=false;if(o.userData&&o.userData.pick){break}o=o.parent}
+    if(!vis)continue;if(o&&o.userData.pick){asm=o;break}
+    if(h.object.material&&h.object.material.transparent&&h.object.material.opacity<.6)continue;   // see through glazing
+    break}
+  highlight(asm);
+  try{parent.postMessage({type:"cr-shed-pick",pick:asm?asm.userData.pick:null},"*")}catch(e){}}
+function selectByPick(p){let best=null,bd=Infinity;if(p)scene.traverse(o=>{const q=o.userData&&o.userData.pick;if(!q||q.k!==p.k)return;
+  const m=[(q.a[0]+q.b[0])/2*1000,(q.a[1]+q.b[1])/2*1000,(q.a[2]+q.b[2])/2*1000],d=Math.hypot(m[0]-p.mid[0],m[1]-p.mid[1],m[2]-p.mid[2]);if(d<bd){bd=d;best=o}});
+  highlight(bd<1500?best:null)}
 cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);panning=e.button===2||e.shiftKey});
 cv.addEventListener("pointerup",e=>{ptrs.delete(e.pointerId);pinch=0});
 cv.addEventListener("pointermove",e=>{
@@ -1587,7 +1608,7 @@ bayRows();initOpeningControls();initOverallUI();initCladding();build();cam.dist=
     Object.assign(cam,keep);if(keepPan)pan.copy(keepPan);for(const [k,v] of Object.entries(vis))G[k].visible=v;if(cladVis!==null)G.clad.visible=cladVis;scene.background=bg;scene.fog=fog;renderer.setPixelRatio(pr);resize();place();renderer.render(scene,camera);
     reply({type:'cr-shed-snapshot',dataUrl:url,view:d.view||'corner-1A',tag:d.tag||'structure'});
   }
-  window.addEventListener('message',e=>{
+  window.addEventListener('message',e=>{if(e.data&&e.data.type==='cr-shed-select'){selectByPick(e.data.pick);return}
     if(e.source!==window.parent)return;
     const d=e.data||{};
     if(d.type==='cr-shed-request-settings')reply({type:'cr-shed-settings',settings:current()});
