@@ -2599,7 +2599,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const rnd=n=>Math.round(n);
 const TXT_W=.62,TXT_H=.74,TXT_D=.12;            // glyph advance, cap height, descent (x text size)
 const NO_OBS=new Set(['gl','wh','rib','fl','fle']);
-const OUTLINE_OBS=new Set(['op','opw','hid','th','tbl','frame','clad','cladr','cladc','trim','opf','opw2','glz','plth','mthin','blth','pltf','pltl']);
+const OUTLINE_OBS=new Set(['op','opw','hid','th','tbl','frame','clad','cladr','cladc','trim','opf','opw2','glz','plth','mthin','blth','pltf','pltl','gut']);
 let ANNO=1;                                      // annotation text multiplier (2.0 / 2.5 / 3.0 mm tags)
 const E_=sz=>sz*ANNO;
 const tw=(s,sz)=>String(s).length*E_(sz)*TXT_W, th=sz=>E_(sz)*(TXT_H+TXT_D);
@@ -3364,6 +3364,9 @@ const shadeHex=(h,k)=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].
 const WALL_CLAD={corrugate:{name:'CORRUGATED',dir:'v',pitch:76},trapezoidal:{name:'TRAPEZOIDAL',dir:'v',pitch:190},boardbatten:{name:'BOARD AND BATTEN',dir:'v',pitch:200},weatherboard:{name:'WEATHERBOARD',dir:'h',pitch:150}};
 const ROOF_CLAD={corrugate:{name:'CORRUGATED',pitch:76},trapezoidal:{name:'TRAPEZOIDAL',pitch:190}};
 const ROOF_SHEET=40,ROOF_PROJ=50,WALL_SHEET=40;   // cladding drawn 40 mm thick (profile depth allowance)
+const EAVE_LEAD=50,EAVE_PROJ=WALL_SHEET+EAVE_LEAD;   // roof sheet leads 50 mm past the wall cladding into the gutter
+/* quad gutter profile on the outside of the wall cladding: u out from the wall face, v down from the gutter back top (mm) */
+const GUTTER=[[0,0],[0,-100],[80,-100],[100,-95],[114,-83],[121,-67],[125,-47],[125,-12],[117,-12]],GUTTER_DROP=15;
 /* clip an axis-aligned line to a convex polygon, then remove the opening intervals */
 function hatchConvex(B,P,dir,step,holes=[]){
   const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),lo=dir==='v'?Math.min(...xs):Math.min(...ys),hi=dir==='v'?Math.max(...xs):Math.max(...ys);
@@ -3380,7 +3383,7 @@ function hatchConvex(B,P,dir,step,holes=[]){
 }
 function drawCladding(B,M,V,ops,isSec){
   const S=M.S,wc=WALL_CLAD[S.wallCladding],rc=ROOF_CLAD[S.roofCladding],X=M.ext,prev=B.lay;B.lay='CLADDING';
-  const P=(x,z,y)=>[X_(V.uf(x,z)),Y_(y)],xl=X.xlo-ROOF_PROJ,xh=X.xhi+ROOF_PROJ;
+  const P=(x,z,y)=>[X_(V.uf(x,z)),Y_(y)],xl=X.xlo-EAVE_PROJ,xh=X.xhi+EAVE_PROJ;
   const wHex=cladHex(S,'wall'),rHex=cladHex(S,'roof'),tHex=cladHex(S,'trim'),rib=h=>lum(h)<.45?'ribl':'rib';
   const holes=ops.map(op=>({x0:X_(op.u0),x1:X_(op.u1),y0:Y_(op.y1),y1:Y_(op.y0)}));
   const TRIM=120;     // fascia / barge flashing face (mm)
@@ -3410,7 +3413,14 @@ function drawCladding(B,M,V,ops,isSec){
     const rh=rc?rHex:'#fff',wh=wc?wHex:'#fff',xs=M.gable?[xl,M.W/2,xh]:[xl,xh];
     B.poly([...xs.map(x=>P(x,0,M.roofY(x)+ROOF_SHEET)),...xs.slice().reverse().map(x=>P(x,0,M.roofY(x)))],'cladc',rh);
     for(const [x,out] of [[X.xhi,1],[X.xlo,-1]]){const x1=x+out*WALL_SHEET;B.poly([P(x,0,0),P(x1,0,0),P(x1,0,M.roofY(x)),P(x,0,M.roofY(x))],'cladc',wh)}
+    /* gutters: both eaves of a gable, the low eave of a single slope; the roof sheet leads into them */
+    const lowR=M.roofY(X.xhi)<=M.roofY(X.xlo)+1e-6,lowL=M.roofY(X.xlo)<=M.roofY(X.xhi)+1e-6,gut=[];
+    for(const [x,out] of [[X.xhi,1],[X.xlo,-1]]){if(!(M.gable||(out>0?lowR:lowL)))continue;
+      const xw=x+out*WALL_SHEET,yt=M.roofY(x)-GUTTER_DROP,pts=GUTTER.map(([u,v])=>P(xw+out*u,0,yt+v));
+      for(let i=0;i<pts.length-1;i++)B.line(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],'gut');gut.push({out,pts})}
     B.lay=prev;
+    for(const g of gut){const [gx,gy]=g.pts[3],cxp=X_(V.uf(M.W/2,0)),d=Math.sign(gx-cxp)||1;
+      const q=placeText(B,[[6,8],[6,12],[10,6],[4,14]].map(([u,v])=>({x:gx+d*u,y:gy+v,a:d>0?'start':'end'})),'GUTTER',1.8,{c:'b',lay:'TAGS'});B.line(gx,gy,q.x-d*.6,q.y-.6,'ar')}
     const xr=M.gable?M.W*.2:M.W*.3,[rx,ry]=P(xr,0,M.roofY(xr)+ROOF_SHEET/2),[wx,wy]=P(X.xlo-WALL_SHEET/2,0,M.roofY(X.xlo)*.55);
     const tag=(t,px,py,cands)=>{const q=placeText(B,cands,t,1.8,{c:'b',lay:'TAGS'});B.line(px,py,q.x+(q.a==='end'?.6:q.a==='start'?-.6:0),q.y-.6,'ar')};
     const cx=X_(V.uf(M.W/2,0)),dr=Math.sign(cx-rx)||1,dw=Math.sign(cx-wx)||1,an=d=>d>0?'start':'end';
@@ -3448,7 +3458,7 @@ function elevation(M,V,o={}){
   /* --- extents --- */
   let umin=1e9,umax=-1e9,ytop=0;
   for(const m of list)for(const P of projPolys(m,V))for(const q of P){umin=Math.min(umin,q[0]);umax=Math.max(umax,q[0]);if(q[1]>ytop)ytop=q[1]}
-  if((ROOF_CLAD[S.roofCladding]&&o.arch)||isSec)ytop=Math.max(ytop,(M.gable?M.roofY(M.W/2):M.roofY(M.ext.xhi+ROOF_PROJ))+ROOF_SHEET);
+  if((ROOF_CLAD[S.roofCladding]&&o.arch)||isSec)ytop=Math.max(ytop,(M.gable?M.roofY(M.W/2):M.roofY(M.ext.xhi+EAVE_PROJ))+ROOF_SHEET);
   /* --- footings (below ground, hidden) under the columns in this view --- */
   const inView=M.cols.filter(m=>isSec?m.frame===k-1:V.axis==='z'?m.frame===(V.dir>0?M.n-1:0):m.gx===V.wall);
   const feet=[],hasPad=M.pads.length>0;
@@ -3637,7 +3647,7 @@ function elevation(M,V,o={}){
     }
     for(const m of list.filter(q=>(q.k==='girt'||q.k==='eave'||q.k==='post')&&isCut(q))){
       const b=bbOf(paperPolys(m).flat()),w=tw(m.tag,sz),cy=(b.y0+b.y1)/2,inR=uMid>b.x1,cands=[];
-      for(const ex of [0,M.col.d/SCALE+.3])for(const dy of [0,.8,-.8,1.6,-1.6])for(const s of [1,-1]){const toR=s>0?inR:!inR;if(ex&&!(s>0))continue;const cl=toR!==inR?WALL_SHEET/SCALE:0;cands.push(at(toR?b.x1+gap+ex+cl+w/2:b.x0-gap-ex-cl-w/2,cy+dy,0,sz))}   // outside: clear of the 40 mm wall cladding
+      for(const ex of [0,M.col.d/SCALE+.3])for(const dy of [0,.8,-.8,1.6,-1.6])for(const s of [1,-1]){const toR=s>0?inR:!inR;if(ex&&!(s>0))continue;const cl=toR!==inR?(WALL_SHEET+(m.k==='eave'?GUTTER[6][0]+10:0))/SCALE:0;cands.push(at(toR?b.x1+gap+ex+cl+w/2:b.x0-gap-ex-cl-w/2,cy+dy,0,sz))}   // outside: clear of the 40 mm wall cladding
       tag(B,cands,m.tag,sz);
     }
     for(const f of feet){
@@ -3719,7 +3729,7 @@ const hasCladding=S=>!!(WALL_CLAD[S.wallCladding]||ROOF_CLAD[S.roofCladding]);
 const PAPER={A3:[420,297],A2:[594,420],A1:[841,594],A0:[1189,841]};
 const TB_H=36, MARGIN=10, GAP=10;
 const STEEL='#E1E6EA', FOOTING='#DFDFDF';     // galvanised steel and concrete fills
-const SVG_CSS=`.m{fill:${STEEL};stroke:#111;stroke-width:.22;stroke-linejoin:miter}.pl{fill:${STEEL};stroke:#111;stroke-width:.3}.cut{fill:${STEEL};stroke:#111;stroke-width:.4}.mh{fill:${STEEL};stroke:#444;stroke-width:.18;stroke-dasharray:1.4 .9}.plh{fill:${STEEL};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.hid{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.ftg{fill:${FOOTING};stroke:#111;stroke-width:.3}.ftgh{fill:${FOOTING};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.slabc{fill:${FOOTING};stroke:#111;stroke-width:.25}.op{fill:none;stroke:#111;stroke-width:.15}.gl{stroke:#b3261e;stroke-width:.13;stroke-dasharray:8 1.2 1.2 1.2;fill:none}.ln{stroke:#111;stroke-width:.5}.d{stroke:#111;stroke-width:.12;fill:none}.tk{stroke:#111;stroke-width:.35}.bub{fill:#fff;stroke:#b3261e;stroke-width:.25}.t{font-family:Arial,Helvetica,sans-serif;fill:#111}.b{font-weight:700}.it{font-style:italic}.th{fill:#e4e4e4;stroke:#111;stroke-width:.15}.strap{fill:none;stroke:#d70015;stroke-width:.3;stroke-dasharray:2.4 1.2;stroke-linecap:butt}.m.fr,.cut.fr,.mh.fr{fill:#f28b8b}.m.sc,.cut.sc,.mh.sc{fill:#fff}.cl{stroke:#111;stroke-width:.15}.ridge{stroke:#111;stroke-width:.18;stroke-dasharray:6 1.5 1.5 1.5}.ar{stroke:#111;stroke-width:.2;fill:none}.arh{fill:#111}.dot{fill:#111}.frame{fill:none;stroke:#111;stroke-width:.5}.m3{stroke:#2a2a2a;stroke-width:.1;stroke-linejoin:round}.g3{fill:#f3f3f1;stroke:none}.clad{fill:#fff;stroke:#111;stroke-width:.28}.cladr{fill:#E8EBED;stroke:#111;stroke-width:.25}.rib{stroke:rgba(0,0,0,.28);stroke-width:.1}.ribl{stroke:rgba(255,255,255,.28);stroke-width:.1}.cladc{fill:#d8dcdf;stroke:#111;stroke-width:.3}.trim{fill:#9aa1a6;stroke:#111;stroke-width:.12}.opf{fill:#d9dcde;stroke:#111;stroke-width:.2}.opw2{fill:none;stroke:#111;stroke-width:.22}.glz{fill:#bcd6e6;stroke:#111;stroke-width:.2}.opw{fill:#fff;stroke:#111;stroke-width:.2}.dg{stroke:#444;stroke-width:.15;stroke-dasharray:3 1;fill:none}.na{fill:none;stroke:#111;stroke-width:.25}.tbl{fill:none;stroke:#111;stroke-width:.25}.slabe{fill:none;stroke:#555;stroke-width:.25;stroke-dasharray:4 1.2}.cutp{fill:#1b1b1b;stroke:#1b1b1b;stroke-width:.07;stroke-linejoin:round}.mp{fill:#5f676c;stroke:#2a2a2a;stroke-width:.05;stroke-linejoin:round}.br3{stroke:#8a1c14;stroke-width:.25}.fl{stroke:#111;stroke-width:.1;fill:none}.fle{fill:none;stroke:#111;stroke-width:.12}.clt{fill:#9aa3a9;stroke:#111;stroke-width:.2}.clth{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.blt{fill:#fff;stroke:#111;stroke-width:.15}.mthin{fill:none;stroke:#111;stroke-width:.12}.plt{fill:#d9d9d9;stroke:#111;stroke-width:.2}.pltf{fill:#d9d9d9;stroke:none}.pltl{stroke:#111;stroke-width:.2}.blth{fill:none;stroke:#666;stroke-width:.08}.plth{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}`;
+const SVG_CSS=`.m{fill:${STEEL};stroke:#111;stroke-width:.22;stroke-linejoin:miter}.pl{fill:${STEEL};stroke:#111;stroke-width:.3}.cut{fill:${STEEL};stroke:#111;stroke-width:.4}.mh{fill:${STEEL};stroke:#444;stroke-width:.18;stroke-dasharray:1.4 .9}.plh{fill:${STEEL};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.hid{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.ftg{fill:${FOOTING};stroke:#111;stroke-width:.3}.ftgh{fill:${FOOTING};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.slabc{fill:${FOOTING};stroke:#111;stroke-width:.25}.op{fill:none;stroke:#111;stroke-width:.15}.gl{stroke:#b3261e;stroke-width:.13;stroke-dasharray:8 1.2 1.2 1.2;fill:none}.ln{stroke:#111;stroke-width:.5}.d{stroke:#111;stroke-width:.12;fill:none}.tk{stroke:#111;stroke-width:.35}.bub{fill:#fff;stroke:#b3261e;stroke-width:.25}.t{font-family:Arial,Helvetica,sans-serif;fill:#111}.b{font-weight:700}.it{font-style:italic}.th{fill:#e4e4e4;stroke:#111;stroke-width:.15}.strap{fill:none;stroke:#d70015;stroke-width:.3;stroke-dasharray:2.4 1.2;stroke-linecap:butt}.m.fr,.cut.fr,.mh.fr{fill:#f28b8b}.m.sc,.cut.sc,.mh.sc{fill:#fff}.cl{stroke:#111;stroke-width:.15}.ridge{stroke:#111;stroke-width:.18;stroke-dasharray:6 1.5 1.5 1.5}.ar{stroke:#111;stroke-width:.2;fill:none}.arh{fill:#111}.dot{fill:#111}.frame{fill:none;stroke:#111;stroke-width:.5}.m3{stroke:#2a2a2a;stroke-width:.1;stroke-linejoin:round}.g3{fill:#f3f3f1;stroke:none}.clad{fill:#fff;stroke:#111;stroke-width:.28}.cladr{fill:#E8EBED;stroke:#111;stroke-width:.25}.rib{stroke:rgba(0,0,0,.28);stroke-width:.1}.ribl{stroke:rgba(255,255,255,.28);stroke-width:.1}.cladc{fill:#d8dcdf;stroke:#111;stroke-width:.3}.trim{fill:#9aa1a6;stroke:#111;stroke-width:.12}.opf{fill:#d9dcde;stroke:#111;stroke-width:.2}.opw2{fill:none;stroke:#111;stroke-width:.22}.glz{fill:#bcd6e6;stroke:#111;stroke-width:.2}.opw{fill:#fff;stroke:#111;stroke-width:.2}.dg{stroke:#444;stroke-width:.15;stroke-dasharray:3 1;fill:none}.na{fill:none;stroke:#111;stroke-width:.25}.tbl{fill:none;stroke:#111;stroke-width:.25}.slabe{fill:none;stroke:#555;stroke-width:.25;stroke-dasharray:4 1.2}.cutp{fill:#1b1b1b;stroke:#1b1b1b;stroke-width:.07;stroke-linejoin:round}.mp{fill:#5f676c;stroke:#2a2a2a;stroke-width:.05;stroke-linejoin:round}.br3{stroke:#8a1c14;stroke-width:.25}.fl{stroke:#111;stroke-width:.1;fill:none}.fle{fill:none;stroke:#111;stroke-width:.12}.clt{fill:#9aa3a9;stroke:#111;stroke-width:.2}.clth{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.blt{fill:#fff;stroke:#111;stroke-width:.15}.mthin{fill:none;stroke:#111;stroke-width:.12}.plt{fill:#d9d9d9;stroke:#111;stroke-width:.2}.pltf{fill:#d9d9d9;stroke:none}.gut{fill:none;stroke:#111;stroke-width:.3;stroke-linejoin:round;stroke-linecap:round}.pltl{stroke:#111;stroke-width:.2}.blth{fill:none;stroke:#666;stroke-width:.08}.plth{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}`;
 const PAPER_KEYS=['A3','A2','A1','A0'];
 function scaleBlock(source,factor){
   const B=new Blk(source.name);
