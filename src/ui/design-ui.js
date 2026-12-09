@@ -101,6 +101,9 @@ function partsCsvText(){const P=currentParts();if(!P)return'';const d={...DOC_DE
   rows.push(['Kitset parts list',d.project],['Job',d.job],['Client',d.client],['Site',d.site],['Date',new Date().toISOString().slice(0,10)],['Revision',(parseRevisions(d.revisions).at(-1)||{}).rev||''],[]);
   rows.push(['Mark','Description','Section','Grade','Coating','Length (mm)','Qty','Holes','kg/m','kg each','kg total','Location']);
   for(const g of P.parts)rows.push([g.mark,g.desc,g.sec.name,g.grade,g.coat,g.len,g.qty,g.holeText,(g.sec.kg||0).toFixed(2),g.kgEach.toFixed(2),g.kgTotal.toFixed(1),g.where]);
+  const pm=P.parts.filter(g=>g.punch&&g.punch.length);
+  if(pm.length){rows.push([],['Punch schedule — X along the member from End A, Y across the web from the web centreline (+ towards the rafter top flange / column inside face)'],['Mark','Section','Length (mm)','Qty','End A','Hole','X from End A (mm)','Y from web CL (mm)','Dia (mm)','Face']);
+    for(const g of pm)g.punch.forEach((h,i)=>rows.push([g.mark,g.sec.name,g.len,g.qty,g.endA,i+1,h.x,h.y,h.dia,h.face]))}
   rows.push([],['Brackets, bolts, anchors and screws'],['Group','Item','Qty','Unit']);
   for(const h of P.hardware)rows.push([h.group,h.spec,h.qty,h.unit]);
   rows.push([],['Totals by section'],['Section','Grade','Coating','Pieces','Metres','kg']);
@@ -115,10 +118,32 @@ function printParts(){const P=currentParts();if(!P)return;const d={...DOC_DEFAUL
    <p class="sum">${P.parts.length} part marks · ${P.pieces} pieces · ${f0(P.steelKg+P.bracketKg)} kg steel · longest piece ${f0(Math.max(...P.bySec.map(s=>s.longest)))} mm · purlins and girts ${P.lapped?'lapped':'single span'}</p>
    ${P.notes.map(n=>`<p class="warn">${esc(n)}</p>`).join('')}
    <h2>Parts</h2>${T(['Mark','Description','Section','Grade / coating','Length','Qty','Holes','kg each','kg total','Location'],P.parts.map(g=>[`<b>${esc(g.mark)}</b>`,esc(g.desc),esc(g.sec.name),`${esc(g.grade)}<br><small>${esc(g.coat)}</small>`,g.len,g.qty,esc(g.holeText)||'—',f1(g.kgEach),f1(g.kgTotal),`<small>${esc(g.where)}</small>`]))}
+   ${punchHtml(P)}
    <h2>Brackets, bolts, anchors and screws</h2>${T(['Group','Item','Qty'],P.hardware.map(h=>[esc(h.group),esc(h.spec),h.qty]))}
    <h2>Totals by section</h2>${T(['Section','Grade','Coating','Pieces','Metres','kg'],[...P.bySec.map(s=>[esc(s.sec),esc(s.grade),esc(s.coat),s.pieces,f1(s.m),f1(s.kg)]),['Brackets','','','','',f1(P.bracketKg)],['<b>Total</b>','','','<b>'+P.pieces+'</b>','','<b>'+f1(P.steelKg+P.bracketKg)+'</b>']])}
    <h2>Site works (not in the kitset)</h2>${T(['Item','Quantity'],[[`F1 pad footings (${P.site.pads})`,`${P.site.padM3.toFixed(2)} m³ concrete`],['Floor slab',P.site.slabM3?`${P.site.slabM3.toFixed(2)} m³ concrete`:'none']])}`;
-  const css=`body{font:9.5pt/1.35 Arial,Helvetica,sans-serif;color:#111;margin:10mm}header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #c8102e;padding-bottom:6px;margin-bottom:8px}header img{height:11mm}h1{font-size:16pt;margin:0}.sub{color:#555;font-size:9pt}h2{font-size:11.5pt;margin:14px 0 5px}table{border-collapse:collapse;width:100%;font-size:8.5pt}th{background:#f0f0ee;text-align:left}th,td{border:1px solid #d6d6d4;padding:3px 4px;vertical-align:top}tr{break-inside:avoid}small{color:#666}.sum{font-weight:600}.warn{background:#fff6e5;border:1px solid #e9cf96;padding:5px 8px;border-radius:4px}@page{size:A4 landscape;margin:0}`;
+  const css=`body{font:9.5pt/1.35 Arial,Helvetica,sans-serif;color:#111;margin:10mm}header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #c8102e;padding-bottom:6px;margin-bottom:8px}header img{height:11mm}h1{font-size:16pt;margin:0}.sub{color:#555;font-size:9pt}h2{font-size:11.5pt;margin:14px 0 5px}table{border-collapse:collapse;width:100%;font-size:8.5pt}th{background:#f0f0ee;text-align:left}th,td{border:1px solid #d6d6d4;padding:3px 4px;vertical-align:top}tr{break-inside:avoid}small{color:#666}.sum{font-weight:600}.pm{break-inside:avoid;margin:0 0 10px}.pm h3{font-size:9.5pt;margin:8px 0 3px}.pt{width:auto;min-width:40%}.warn{background:#fff6e5;border:1px solid #e9cf96;padding:5px 8px;border-radius:4px}@page{size:A4 landscape;margin:0}`;
   openDoc(`Parts list — ${d.project||'shed'}`,css,body)}
+/* punch schedule for the manufacturer: a schematic of each holed part mark (both ends to scale, middle broken out)
+   with running X dimensions from End A, and the exact hole table */
+function punchSvg(g){const d=g.sec.d||250,ends=[],L=g.len,near=g.punch.filter(h=>h.x<L/2),far=g.punch.filter(h=>h.x>=L/2);
+  const zA=near.length?Math.max(...near.map(h=>h.x))+120:0,zB=far.length?L-Math.min(...far.map(h=>h.x))+120:0,gap=160,k=.42;
+  const W=(zA+zB+gap)*k+70,H=d*k+70,X=x=>35+(x<L/2?x:zA+gap+(x-(L-zB)))*k,Y=y=>28+(d/2-y)*k,y0=Y(d/2),y1=Y(-d/2);
+  let o=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="${W.toFixed(0)}" style="max-width:100%;font:8px Arial">`;
+  const seg=(a,b)=>o+=`<rect x="${X(a)}" y="${y0}" width="${X(b)-X(a)}" height="${y1-y0}" fill="#f4f4f2" stroke="#111" stroke-width=".8"/>`;
+  if(zA)seg(0,zA);if(zB)seg(L-zB,L);
+  const bx=35+zA*k+gap*k/2;o+=`<path d="M${bx-8} ${y0-4}l6 ${(y1-y0)/2}l-4 4l6 ${(y1-y0)/2}" fill="none" stroke="#111" stroke-width=".6"/><text x="${bx}" y="${y1+12}" text-anchor="middle">${L} OVERALL</text>`;
+  o+=`<line x1="${X(0)}" x2="${X(zA||L)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#c8102e" stroke-dasharray="6 2 1 2" stroke-width=".5"/>`;
+  if(zB)o+=`<line x1="${X(L-zB)}" x2="${X(L)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#c8102e" stroke-dasharray="6 2 1 2" stroke-width=".5"/>`;
+  o+=`<text x="${X(0)}" y="${y0-16}" font-weight="bold">END A (${esc(g.endA.toUpperCase())})</text>`;if(zB)o+=`<text x="${X(L)}" y="${y0-16}" text-anchor="end" font-weight="bold">END B (${esc(g.endB.toUpperCase())})</text>`;
+  const xs=[...new Set(g.punch.map(h=>h.x))].sort((a,b)=>a-b);
+  for(const h of g.punch)o+=`<circle cx="${X(h.x)}" cy="${Y(h.y)}" r="${Math.max(2,h.dia/2*k)}" fill="#fff" stroke="#111" stroke-width=".8"/>`;
+  xs.forEach((x,i)=>{const xx=X(x);o+=`<line x1="${xx}" x2="${xx}" y1="${y1+2}" y2="${y1+24}" stroke="#555" stroke-width=".4"/><text transform="translate(${xx+3} ${y1+24}) rotate(-90)" font-size="7.5">${x}</text>`});
+  const ys=[...new Set(g.punch.map(h=>h.y))].sort((a,b)=>b-a);ys.forEach(y=>{o+=`<text x="${X(0)-3}" y="${Y(y)+3}" text-anchor="end" font-size="7.5">${y>0?'+':''}${y}</text>`});
+  return o+'</svg>'}
+function punchHtml(P){const pm=P.parts.filter(g=>g.punch&&g.punch.length);if(!pm.length)return'';
+  return`<h2 style="break-before:page">Punch schedule (holes for the roll former)</h2><p class="sum">X = along the member from End A (column base / rafter eave or low end). Y = across the web from the web centreline, + towards the rafter top flange or the column's inside face. All holes punched in the web. Positions are the dimensioned values from the standard connection details — do not scale.</p>
+   ${pm.map(g=>`<div class="pm"><h3>${esc(g.mark)} — ${esc(g.desc)} · ${esc(g.sec.name)} · ${g.len} long · qty ${g.qty}</h3>${punchSvg(g)}
+    <table class="pt"><thead><tr><th>Hole</th><th>X from End A</th><th>Y from web CL</th><th>Ø</th></tr></thead><tbody>${g.punch.map((h,i)=>`<tr><td>${i+1}</td><td>${h.x}</td><td>${h.y>0?'+':''}${h.y}</td><td>${h.dia}</td></tr>`).join('')}</tbody></table></div>`).join('')}`}
 function initParts(){$('partsCsv').onclick=downloadPartsCsv;$('partsPdf').onclick=printParts}
 

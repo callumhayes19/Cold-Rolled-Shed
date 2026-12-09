@@ -897,7 +897,7 @@ function build(){enforceOverall();syncFrames();
       let poly=[[xo,top],[xf,top],tF,seg.top(sf),seg.bot(sf),bF,[xf,top-Hc],[xo,top-Hc]];
       let holes=[...hb.col.map(c=>[xc+mm(c.off),top-mm(c.at)]),...hb.raf.map(r=>seg.axis(se+k*mm(r.at),mm(r.off)))];
       // traced from the standard detail sheet: x from the column centreline towards the rafter, y down from the plate top (mm)
-      if(hb.geo){const toW=([lx,ly])=>[xc+k*mm(lx),top-mm(ly)];poly=hb.geo.outline.map(toW);holes=hb.geo.holes.map(toW)}
+      if(hb.geo){const toW=([lx,ly])=>[xc+k*mm(lx),top-mm(ly)];poly=hb.geo.outline.map(toW)}
       for(const [zf,dir] of st.plates)plateXY(poly,holes,zf,dir);
       for(const [x,y] of holes)boltZ(x,y,st.za,st.zb);
       sched_(hb.mark,st.count,hb.kg,left?"haunch B":"haunch A",i+1);
@@ -909,7 +909,7 @@ function build(){enforceOverall();syncFrames();
       let poly=[peak,b.top(sfb),b.bot(sfb),[W/2,bc[1]],a.bot(sfa),a.top(sfa)];
       let holes=[...ab.raf.map(r=>a.axis(a.s1-mm(r.at),mm(r.off))),...ab.raf.map(r=>b.axis(b.s0+mm(r.at),mm(r.off)))];
       // traced from the standard detail sheet: x from the apex centreline, y down from the peak of the roof datum (mm)
-      if(ab.geo){const toW=([lx,ly])=>[W/2+mm(lx),peak[1]-mm(ly)];poly=ab.geo.outline.map(toW);holes=ab.geo.holes.map(toW)}
+      if(ab.geo){const toW=([lx,ly])=>[W/2+mm(lx),peak[1]-mm(ly)];poly=ab.geo.outline.map(toW)}
       for(const [zf,dir] of st.plates)plateXY(poly,holes,zf,dir);
       for(const [x,y] of holes)boltZ(x,y,st.za,st.zb);
       sched_(ab.mark,st.count,ab.kg,"apex",i+1);

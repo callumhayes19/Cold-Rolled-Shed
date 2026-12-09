@@ -428,7 +428,7 @@ function buildModel(S){
 }
 /* ---------------------------------------------------------------- PORTAL PLATES — HB haunch and APB apex brackets
    from the standard details (S.brackets), in the frame plane (x across, y up, mm), the same geometry as the 3D model:
-   traced outline and holes where the detail sheet has a bracket view, otherwise built from the catalogue holes
+   traced outline where the detail sheet has a bracket view (else built), holes ALWAYS at the dimensioned catalogue positions
    (plate top above the rafter's top corner at the column face, holes at 'at' / 'off', plate 35 / 45 past the last hole).
    Single C: one plate on the flat web back. Back-to-back pair: two plates between the webs (hidden in elevation). */
 function portalPlates(M){
@@ -443,12 +443,12 @@ function portalPlates(M){
     const Hc=Math.max(...hb.col.map(c=>c.at))+(dC<=250?65:35),La=Math.max(...hb.raf.map(r=>r.at))+45,sf=se+k*La;
     let poly=[[xo,top],[xf,top],sg.top(sg.sAtX(xf,false)),sg.top(sf),sg.bot(sf),sg.bot(sg.sAtX(xf,true)),[xf,top-Hc],[xo,top-Hc]];
     let holes=[...hb.col.map(c=>[xc+c.off,top-c.at]),...hb.raf.map(r=>sg.axis(se+k*r.at,r.off))];
-    if(hb.geo){const toW=([lx,ly])=>[xc+k*lx,top-ly];poly=hb.geo.outline.map(toW);holes=hb.geo.holes.map(toW)}
+    if(hb.geo){const toW=([lx,ly])=>[xc+k*lx,top-ly];poly=hb.geo.outline.map(toW)}
     return{kind:'haunch',mark:hb.mark,side:left?'B':'A',poly,holes,dia:hb.col[0]?.dia||18}};
   const apex=ab=>{const a=segs[0],b=segs[1],La=Math.max(...ab.raf.map(r=>r.at))+45,peak=[W/2,M.hAt(W/2)],bc=a.bot(a.s1);
     let poly=[peak,b.top(b.s0+La),b.bot(b.s0+La),[W/2,bc[1]],a.bot(a.s1-La),a.top(a.s1-La)];
     let holes=[...ab.raf.map(r=>a.axis(a.s1-r.at,r.off)),...ab.raf.map(r=>b.axis(b.s0+r.at,r.off))];
-    if(ab.geo){const toW=([lx,ly])=>[W/2+lx,peak[1]-ly];poly=ab.geo.outline.map(toW);holes=ab.geo.holes.map(toW)}
+    if(ab.geo){const toW=([lx,ly])=>[W/2+lx,peak[1]-ly];poly=ab.geo.outline.map(toW)}
     return{kind:'apex',mark:ab.mark,poly,holes,dia:ab.raf[0]?.dia||18}};
   const shapes=[BR.L&&knee(BR.L,true),BR.R&&knee(BR.R,false),BR.apex&&M.gable&&segs.length>1&&apex(BR.apex)].filter(Boolean);
   M.zs.forEach((z,i)=>{const dbl=S.frames[i]==='double',sb=i===0?1:-1;
@@ -592,7 +592,7 @@ function gridLine(B,x1,y1,x2,y2){
 }
 function title(B,txt,sub){
   const prev=B.lay;B.lay='TEXT';
-  const cx=(B.x0+B.x1)/2,y=B.y1+8;
+  const cx=B.tcx??(B.x0+B.x1)/2,y=B.y1+8;
   B.text(cx,y,txt,{sz:4.6,c:'b',fixed:true});const w=Math.max(txt.length*4.6*.6,40);
   B.line(cx-w/2,y+1.6,cx+w/2,y+1.6,'ln');B.text(cx,y+5.5,sub||`SCALE 1:${SCALE}`,{sz:2.6,fixed:true});
   B.lay=prev;
@@ -696,7 +696,7 @@ function planDims(B,M,E,o={}){
   B.gridGeo=g;
 }
 function planGrids(B,M){
-  const g=B.gridGeo;
+  const g=B.gridGeo;B.tcx=PZ(M.L/2);B.ctr=[PZ(M.L/2),PX(M.W/2)];      // the building's centre: title and sheet layout centre on it
   M.grids.z.forEach(q=>gridLine(B,PZ(q.z),g.top+3.2,PZ(q.z),g.bot-3.2));
   M.grids.x.forEach(q=>gridLine(B,g.left+3.2,PX(q.x),g.right-3.2,PX(q.x)));
 }
@@ -966,6 +966,15 @@ function stdConnOK(name,S){const d=Math.round(parseFloat(String(name).replace(/^
 const holeTxt=hs=>{if(!hs.length)return'';const g={};for(const h of hs){const k=`${h.end}|${h.at}|${h.dia}|${h.face||'web'}`;(g[k]??=[]).push(h.off)}
   return Object.entries(g).map(([k,offs])=>{const [end,at,dia,face]=k.split('|');offs.sort((a,b)=>a-b);
     return`${offs.length}×Ø${dia} ${face} @ ${at} from ${end}${offs.length>1?` (${offs.map(o=>(o>0?'+':'')+o).join(' / ')} off centre)`:''}`}).join('; ')};
+/* PUNCH SCHEDULE — every hole of a part mark for the roll former / punch: X along the member from End A, Y across the
+   web from the web centreline (+ towards the rafter top flange / the column's inside face), diameter. End A is the base of a
+   column and the eave (low) end of a rafter, so X runs the way the member is read on the drawings. Values are the
+   dimensioned catalogue positions from the standard details (not scaled from the drawing). */
+const END_A={base:1,'eave end':1,'low end':1};
+function punchOf(g,M){if(!g.holes.length)return{endA:'',endB:'',punch:[]};
+  const col=g.role==='col',endA=col?'base':M.gable?'eave end':'low end',endB=col?'top':M.gable?'apex end':'high end';
+  const punch=g.holes.map(h=>({x:END_A[h.end]?h.at:g.len-h.at,y:h.off,dia:h.dia,face:h.face||'web'})).sort((a,b)=>a.x-b.x||a.y-b.y);
+  return{endA,endB,punch}}
 /* purlin / girt fixings — Metalcraft fixings table (screws per connection to a cold formed support):
    single span fixS, lapped fixL. Used by the parts list and sent to the 3D model so both count the same. */
 function fixingsFor(S,doc){
@@ -1046,7 +1055,7 @@ function partsList(M,doc){
   const groups={};for(const p of pieces)(groups[key(p)]??={...p,qty:0,where:new Set()}).qty++,groups[key(p)].where.add(p.where);
   const order=['col','raf','eave','pur','girt','mullion','post','jamb','head','brace'];
   const list=Object.values(groups).sort((a,b)=>(order.indexOf(a.role)+1||99)-(order.indexOf(b.role)+1||99)||a.tag.localeCompare(b.tag)||b.len-a.len);
-  const seq={};for(const g of list){seq[g.tag]=(seq[g.tag]||0)+1;g.mark=`${g.tag}-${seq[g.tag]}`;g.grade=gradeOf(g.sec);g.coat=coatOf(g.sec);g.kgEach=(g.sec.kg||0)*g.len/1000;g.kgTotal=g.kgEach*g.qty;g.holeText=holeTxt(g.holes);g.where=[...g.where].filter(Boolean).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).join(', ')}
+  const seq={};for(const g of list){seq[g.tag]=(seq[g.tag]||0)+1;g.mark=`${g.tag}-${seq[g.tag]}`;g.grade=gradeOf(g.sec);g.coat=coatOf(g.sec);g.kgEach=(g.sec.kg||0)*g.len/1000;g.kgTotal=g.kgEach*g.qty;g.holeText=holeTxt(g.holes);Object.assign(g,punchOf(g,M));g.where=[...g.where].filter(Boolean).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).join(', ')}
   const bySec={};for(const g of list){const s=(bySec[g.sec.name]??={sec:g.sec.name,grade:g.grade,coat:g.coat,pieces:0,m:0,kg:0,longest:0});s.pieces+=g.qty;s.m+=g.len*g.qty/1000;s.kg+=g.kgTotal;s.longest=Math.max(s.longest,g.len)}
   const hardware=Object.values(hw).sort((a,b)=>a.group.localeCompare(b.group)||a.spec.localeCompare(b.spec));
   const EXTRA_KG={'Girt L bracket':.52,'Girt cleat 3 mm':.28};   // 120x80x2x165 angle; 120x100x3 plate
@@ -1762,6 +1771,10 @@ function generate(S,opt){
   const grid=Math.min(Math.max(2,opt.grid||2),M.n);M.secZ=(M.zs[grid-2]+M.zs[grid-1])/2;
   const firstPaper=PAPER_KEYS.includes(opt.size)?opt.size:'A3',startPaper=PAPER_KEYS.indexOf(firstPaper);
   const paperCandidates=PAPER_KEYS.slice(startPaper);
+  /* place a plan block so the building (gridline centre, b.ctr) sits on the sheet's centre line, as far as the block still fits */
+  const centreOn=(b,W,xa,xb,ya,yb)=>{const w=b.x1-b.x0,h=b.y1-b.y0,cl=(v,a,c)=>Math.max(a,Math.min(c,v));
+    if(!b.ctr)return{x:(W-w)/2,y:ya+(yb-ya-h)/2};
+    return{x:cl(W/2-(b.ctr[0]-b.x0),xa,xb-w),y:cl((ya+yb)/2-(b.ctr[1]-b.y0),ya,yb-h)}};
   const makePlanLayout=(name,scaleId,build,scheduleBuild,scale,key,force=false)=>{
     SCALE=scale;
     const b=build(),note=b.notes[0],sb=scheduleBuild?scheduleBuild():null,schedule=sb?(sb.noScale?sb:scaleBlock(sb,.88)):null,na=northArrow(doc.north);
@@ -1774,7 +1787,7 @@ function generate(S,opt){
     const placed=[{b:note,x:MARGIN+3,y:topY}];
     if(schedule)placed.push({b:schedule,x:W-MARGIN-3-scheduleW,y:topY});
     placed.push({b:na,x:W-MARGIN-3-scheduleW-(schedule?gap:0)-naW-2,y:topY});
-    placed.push({b,x:(W-w)/2,y:lowerY+(availableH-h)/2});
+    placed.push({b,...centreOn(b,W,MARGIN+3,W-MARGIN-3,lowerY,lowerY+availableH)});
     return sheetRecord(name,key,scale,placed,W,H,scaleId);
   };
   /* when the notes strip above the plan costs the 1:50 scale, put the drawing in first and fit the
@@ -1782,8 +1795,8 @@ function generate(S,opt){
   const compactPlan=(name,scaleId,b,note,schedule,na,scale,key,W,H,topY,lowerBottom,usableW)=>{
     const w=b.x1-b.x0,h=b.y1-b.y0;if(w>usableW||h>lowerBottom-topY)return null;
     const L=MARGIN+3,R=W-MARGIN-3,C=Math.ceil(W)+2,Rw=Math.ceil(H)+2;
-    for(const by of [topY,lowerBottom-h,topY+(lowerBottom-topY-h)/2]){
-      const bx=(W-w)/2,grid=new Uint8Array(C*Rw);
+    for(const by of [topY+(lowerBottom-topY-h)/2,topY,lowerBottom-h]){
+      const bx=centreOn(b,W,L,R,by,by+h).x,grid=new Uint8Array(C*Rw);
       const mark=(x0,y0,x1,y1,pad=2)=>{for(let y=Math.max(0,Math.floor(y0-pad));y<=Math.min(Rw-1,Math.ceil(y1+pad));y++)for(let x=Math.max(0,Math.floor(x0-pad));x<=Math.min(C-1,Math.ceil(x1+pad));x++)grid[y*C+x]=1};
       const ox=bx-b.x0,oy=by-b.y0;
       const seg=(a,c)=>{const n=Math.ceil(Math.hypot(c[0]-a[0],c[1]-a[1]))+1;for(let i=0;i<=n;i++){const x=a[0]+(c[0]-a[0])*i/n+ox,y=a[1]+(c[1]-a[1])*i/n+oy;mark(x,y,x,y)}};
@@ -1834,7 +1847,7 @@ function generate(S,opt){
     return{...sheetRecord('3D VIEW',key,null,blocks,W,H,'3d'),images}};
   drawings.push(doc.snapshot&&doc.snapshot.url?sheetSnap(firstPaper,doc.snapshot,doc.snapshot2&&doc.snapshot2.url?doc.snapshot2:null):sheet3D(firstPaper));
   for(const [scaleId,name,build,scheduleBuild] of [
-    ['foundation-plan','FOUNDATION PLAN',()=>foundationPlan(M),cleatFor(M)?()=>cleatDetail(M):null],
+    ['foundation-plan','FOUNDATION PLAN',()=>foundationPlan(M),null],
     ['setout-plan','COLUMN SET-OUT PLAN',()=>setoutPlan(M),null],
     ['roof-framing-plan','ROOF FRAMING PLAN',()=>roofFramingPlan(M),()=>roofPlanSchedule(M)]
   ])drawings.push(scaleFor(scaleId,(scale,key,force)=>makePlanLayout(name,scaleId,build,scheduleBuild,scale,key,force),name));
