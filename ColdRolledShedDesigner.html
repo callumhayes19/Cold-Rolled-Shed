@@ -254,7 +254,7 @@ html[data-theme="dark"] .wplan svg,html[data-theme="dark"] .geo-diag svg{backgro
   <section class="dl-card"><h3>Quote</h3><div class="dl-btns"><button type="button" id="dlQuote">Client quote (PDF)</button><button type="button" id="dlMat">Priced materials (PDF)</button></div><p class="note" id="dlQuoteNote"></p></section>
   <section class="dl-card"><h3>Packages</h3><div class="dl-btns"><button type="button" id="dlPkgD">Drawing package (zip)</button><button type="button" id="dlPkgK">Kitset package for the manufacturer (zip)</button></div><p class="note">Drawing package: every sheet (SVG, DXF and a print-to-PDF set), the calc pack, the quote and the job file. Kitset package: the parts list and the drawing set.</p></section>
   <section class="dl-card"><h3>Kitset</h3><div class="dl-btns"><button type="button" id="dlPartsCsv">Parts list (CSV)</button><button type="button" id="dlPartsPdf">Parts list (PDF)</button></div><p class="note" id="dlPartsNote">Part marks, cut lengths, holes, grades and coatings, brackets, bolts, anchors and screws.</p></section>
-  <section class="dl-card"><h3>Design</h3><div class="dl-btns"><button type="button" id="dlCalc">Calc pack (PDF)</button></div><p class="note">Loads, frame analysis, member checks, purlins and girts, posts, bracing and footings — for the engineer's review and the PS1.</p></section>
+  <section class="dl-card"><h3>Design</h3><div class="dl-btns"><button type="button" id="dlCalc">Calc pack (PDF)</button><button type="button" id="dlSG">SPACE GASS model (.txt)</button></div><p class="note">Loads, frame analysis, member checks, purlins and girts, posts, bracing and footings — for the engineer's review and the PS1. SPACE GASS: every frame line as a 2D portal with its sections, loads and ULS / SLS combinations (File → Import → Text file).</p></section>
   <section class="dl-card"><h3>Job file</h3><div class="dl-btns"><button type="button" id="dlSave">Save job</button><button type="button" id="dlSaveAs">Save job as…</button><button type="button" id="dlOpen">Open a job…</button></div><p class="note">.crjob files hold every setting, the title block, the site check and the sheet 2 image.</p></section>
  </div></div></main>
 </div>
@@ -742,7 +742,73 @@ function autoSize(S0,doc,cat,snowKPa,o={}){
   return{S,log,tried};
 }
 
-const API={windData,gravityData,mcProps,mcCapacity,dsmSectionCheck,hatCapacity,analyseFrame,frameGeom,design,autoSize,cpRoofFlat,cpRoofUp,cpLee,cpSide,vR,mzcat,kaOf,combos,combine,frameLines};
+
+/* ---------------------------------------------------------------- SPACE GASS EXPORT
+   SPACE GASS text file (format of a SPACE GASS 14.25 export, "Version 1265"): every frame line as its own 2D
+   portal in the global X-Y plane (Y up), placed at -z along the building like a SPACE GASS 3D model. Each frame
+   is held out of its plane (Z, RX, RY restrained at every node) so the frames are independent, as in the design
+   check. Units m, mm, kN, kPa. Load cases: G, Q, S, the wind cases of the design check; ULS and SLS combinations. */
+function spaceGass(S,doc,cat,snowKPa,o={}){
+  if(S.system!=='cold')return null;
+  const wd=windData(S,doc),gd=gravityData(S,doc,snowKPa),lines=frameLines(S),g=frameGeom(S),fixedBase=doc.desBase==='fixed';
+  const num=v=>{const r=Math.round(v*1e7)/1e7;return Object.is(r,-0)?'0':String(r)},row=a=>a.map(x=>typeof x==='number'?num(x):x).join(',');
+  const secs=[],secOf=(name,pair)=>{const k=name+'|'+(pair?2:1);let s=secs.find(x=>x.k===k);if(!s){s={k,id:secs.length+1,p:mcProps(name,pair)};secs.push(s)}return s.id};
+  const nodes=[],mems=[],rest=[],loads=[],caseNames=[],checks=[];
+  for(const line of lines){
+    const colP=mcProps(cat.col[S.col][0],line.pair),rafP=mcProps(cat.raf[S.raf][0],line.pair);if(!colP||!rafP)return null;
+    const props={col:colP,raf:rafP,purKgM2:(cat.pur[S.pur][3]||0)/S.psp},trib=Math.max(line.trib,.5),cases=frameCases(S,wd,gd,props,trib,line.z);
+    if(!caseNames.length)caseNames.push(...Object.keys(cases));
+    const n0=nodes.length;g.P.forEach(p=>nodes.push([p[0],p[1],-line.z]));
+    g.base.forEach(b=>rest.push([n0+b+1,fixedBase?'FFFFFF':'FFFFFR']));
+    g.P.forEach((_,i)=>{if(!g.base.includes(i))rest.push([n0+i+1,'RRFFFR'])});
+    let Gv=0;
+    g.mem.forEach(m=>{const a=g.P[m.i],b=g.P[m.j],L=Math.hypot(b[0]-a[0],b[1]-a[1]),c=(b[0]-a[0])/L,s=(b[1]-a[1])/L;
+      const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2],toIn=[S.W/2-mid[0],S.H/2-mid[1]],yIn=(-s*toIn[0]+c*toIn[1])>0;
+      const id=mems.length+1,mi={...m,L,c,s,yIn};
+      mems.push({id,a:n0+m.i+1,b:n0+m.j+1,sec:secOf((m.kind==='col'?cat.col[S.col]:cat.raf[S.raf])[0],line.pair),gl:line.i+1,kind:m.kind,side:m.side});
+      caseNames.forEach((cn,ci)=>{const w=cases[cn](mi),fx=w.wx*c-w.wy*s,fy=w.wx*s+w.wy*c;   // member local -> global axes
+        if(Math.abs(fx)>1e-9||Math.abs(fy)>1e-9)loads.push([ci+1,id,fx,fy]);if(cn==='G')Gv+=-fy*L})});
+    checks.push(`GL-${line.i+1}: ${line.pair?'back-to-back pair':'single C'}, loaded width ${trib.toFixed(3)} m, total G down ${Gv.toFixed(2)} kN`);
+  }
+  const k=wd.qs/wd.qu,W=caseNames.filter(n=>/^W/.test(n)),cid=n=>caseNames.indexOf(n)+1;
+  const uls=combos(caseNames).map((c,i)=>({id:101+i,n:c.n,f:c.f}));
+  const sls=[{n:'G + 0.7Q (SLS)',f:{G:1,Q:.7}},...W.map(w=>({n:`G + Ws (${w})`,f:{G:1,[w]:k}}))].map((c,i)=>({id:201+i,...c}));
+  const caseTitle={G:'G (dead + self weight)',Q:'Q (roof live)',S:'Su (snow)'};
+  const wTitle=n=>{const m=/^W([AB1N])([+-])?i([+-])$/.exec(n);if(!m)return n;const from={A:'from GL-A',B:'from GL-B',1:'from GL-1',N:`from GL-${lines.length}`}[m[1]];
+    return`Wu ${from}${m[2]?(m[2]==='+'?', Cpe max':', Cpe min'):''}, Cpi ${m[3]==='+'?'max':'min'} (${n})`};
+  const L=[];
+  L.push('SPACE GASS Text File - Version 1265','',
+    '# Generated by the Cold Rolled Shed Designer'+(o.job?' - '+String(o.job).replace(/[\r\n]+/g,' '):''),
+    `# ${S.type==='gable'?'Gable':'Single slope'} portal shed: span ${S.W} m, eave ${S.H} m, pitch ${S.pitch} deg, ${lines.length} frame lines, ${fixedBase?'fixed':'pinned'} bases`,
+    '# Each frame line is a separate 2D frame in the X-Y plane at Z = -(distance from GL-1); Z, RX and RY are restrained',
+    '# at every node so the frames work independently, as in the design check.',
+    `# Wind: qu ${wd.qu.toFixed(3)} kPa, qs ${wd.qs.toFixed(3)} kPa (SLS cases = ULS wind x ${k.toFixed(4)}). Snow ${gd.s.toFixed(3)} kPa, roof dead ${gd.gRoof} kPa, live ${gd.q} kPa.`,
+    '# Member loads are uniform, in global axes, per metre of member length. Check after import:',
+    ...checks.map(c=>'#   '+c),'',
+    'UNITS LENGTH:m, SECTION:mm, STRENGTH:MPa, DENSITY:t/m^3, TEMP:Celsius, FORCE:kN, MOMENT:kNm, MASS:t, ACC:g\'s, TRANS:mm, STRESS:MPa','');
+  L.push('NODES',...nodes.map((p,i)=>row([i+1,p[0],p[1],p[2]])));
+  L.push('MEMBERS',...mems.map(m=>row([m.id,0,0,'','N',m.a,m.b,m.sec,1,'FFFFFF','FFFFFF',0,0,0,0,0])));
+  L.push('RESTRAINTS',...rest.sort((a,b)=>a[0]-b[0]).map(r=>row([r[0],r[1],'N',0,0,0,0,0,0,0,0])));
+  L.push('SECTIONS');
+  /* St Venant J with round corners (inside radius R), as the SPACE GASS NZCold library gives it */
+  const Jr=p=>{const g2=MCF.mc[p.name.replace(/\s+/g,' ').replace(/\s*\((\d+)\)/,' ($1)')],t=p.t;return p.J-(p.pair?2:1)*t**3/3*4*(2-Math.PI/2)*((g2.R||4)+t/2)};
+  for(const s of secs){const p=s.p,fu=p.t<1.5?520:480;
+    if(!p.pair){const g2=MCF.mc[p.name.replace(/\s+/g,' ').replace(/\s*\((\d+)\)/,' ($1)')],D=p.D,B=p.B,t=p.t,lip=g2.lip,R=g2.R||4,x1=D/2-lip,x2=D/2-t/2,y=B-t;
+      L.push(row([s.id,`"${p.name}"`,'"NZCold"',`"S${s.id}"`,p.A,Jr(p),p.Iy,p.Ix,0,0,0,1,1,1,1,1]),
+        row([24,6,D,B,B,0,0,lip,lip,t,0,R,...Array(10).fill(0)]),row([0,0,0,0,0,0,0,4]),row([p.fy,0,fu])+',',
+        ...[[x1,y],[x2,y],[x2,0],[-x2,0],[-x2,y],[-x1,y]].map(q=>row([q[0],q[1],-1])+','))}
+    else L.push(row([s.id,`"2-${p.name} back-to-back"`,'""',`"S${s.id}"`,p.A,Jr(p),p.Iy,p.Ix,0,0,0,1,1,1,1,1]),
+        row([0,0,...Array(20).fill(0)]),row([0,0,0,0,0,0,0,0]),row([p.fy,p.fy,fu,p.fy,p.fy,fu])+',')}
+  L.push('MATERIALS',row([1,'"STEEL"','"Aust"',200000,.25,7.85,'0.1170000E-04',0]));
+  L.push('MEMBFORCES',...loads.map(l=>row([l[0],l[1],1,'A','%',0,100,l[2],l[2],l[3],l[3],0,0,0])));
+  L.push('COMBINATIONS',...[...uls,...sls].flatMap(c=>Object.entries(c.f).map(([n,f])=>row([c.id,cid(n),f]))));
+  L.push('TITLES',...caseNames.map((n,i)=>row([i+1,`"${caseTitle[n]||wTitle(n)}"`])),...[...uls,...sls].map(c=>row([c.id,`"${c.n.replace(/"/g,"'")}"`])));
+  L.push('LOAD CASE GROUPS',row([1,'"ULS"',uls[0].id,-uls.at(-1).id]),row([2,'"SLS"',sls[0].id,-sls.at(-1).id]));
+  L.push('END','');
+  return{text:L.join('\r\n'),nodes:nodes.length,members:mems.length,cases:caseNames.length,combos:uls.length+sls.length,sections:secs.map(s=>s.p.name+(s.p.pair?' (pair)':''))};
+}
+
+const API={spaceGass,windData,gravityData,mcProps,mcCapacity,dsmSectionCheck,hatCapacity,analyseFrame,frameGeom,design,autoSize,cpRoofFlat,cpRoofUp,cpLee,cpSide,vR,mzcat,kaOf,combos,combine,frameLines};
 if(typeof module!=='undefined')module.exports=API;else root.DESIGN=API;
 })(typeof window!=='undefined'?window:globalThis);
 
@@ -4530,7 +4596,7 @@ function initShell(){const av=$('appVersion');if(av)av.textContent=APP_VERSION;
   const open=v=>{document.body.classList.toggle('panel-open',v);$('menuBtn').setAttribute('aria-expanded',String(v))};
   $('menuBtn').onclick=()=>open(!document.body.classList.contains('panel-open'));$('backdrop').onclick=()=>open(false);$('panelClose').onclick=()=>open(false);
   $('newJobTop').onclick=()=>{if(!confirmLose())return;showTab('designWs');openWizard()};
-  $('dlCalc').onclick=()=>printCalcPack();$('dlPartsCsv').onclick=()=>downloadPartsCsv();$('dlPartsPdf').onclick=()=>printParts();$('dlSave').onclick=()=>saveJob(false);$('dlSaveAs').onclick=()=>saveJob(true);$('dlOpen').onclick=openJob;
+  $('dlCalc').onclick=()=>printCalcPack();$('dlSG').onclick=()=>downloadSpaceGass();$('dlPartsCsv').onclick=()=>downloadPartsCsv();$('dlPartsPdf').onclick=()=>printParts();$('dlSave').onclick=()=>saveJob(false);$('dlSaveAs').onclick=()=>saveJob(true);$('dlOpen').onclick=openJob;
   $('dlPrall').onclick=()=>$('prall').click();$('dlDxf').onclick=()=>$('dxfAll').click();$('dlSvg').onclick=()=>$('dlall').click();
   $('dlPkgD').onclick=()=>downloadPackage('drawings');$('dlPkgK').onclick=$('kitPkg').onclick=()=>downloadPackage('kitset')}
 function dlSummary(){const o=STATE.out;$('dlSummary').innerHTML=o&&o.sheets?`<b>${esc(JOB.name||jobName())}</b> · ${o.sheets.length} sheets · ${esc([...new Set(o.sheets.map(s=>s.sizeKey))].join(', '))} landscape`:''}
@@ -4821,6 +4887,12 @@ function punchHtml(P){const pm=P.parts.filter(g=>g.punch&&g.punch.length);if(!pm
     <table class="pt"><thead><tr><th>Hole</th><th>X from End A</th><th>Y from web CL</th><th>Ø</th><th>For</th></tr></thead><tbody>${g.punch.map((h,i)=>`<tr><td>${i+1}</td><td>${h.x}</td><td>${h.y>0?'+':''}${h.y}</td><td>${h.dia}</td><td>${esc(h.br)}</td></tr>`).join('')}</tbody></table></div>`).join('')}`}
 function initParts(){$('partsCsv').onclick=downloadPartsCsv;$('partsPdf').onclick=printParts}
 
+/* ---- SPACE GASS text file: every frame line as a 2D portal with the design loads and combinations ---- */
+function downloadSpaceGass(){
+  const S=normalise(STATE.raw),doc={...DOC_DEFAULTS(),...(STATE.doc||{})};
+  let r=null;try{r=DESIGN.spaceGass(S,doc,memberSections(S),0,{job:jobName()})}catch(e){console.error(e);alert('The SPACE GASS file could not be made: '+e.message);return}
+  if(!r){alert('The SPACE GASS export covers cold rolled (Metalcraft MC) portal frames.');return}
+  dl(`${jobName()} - SPACE GASS.txt`,r.text,'text/plain')}
 
 </script>
 <script>

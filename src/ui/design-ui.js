@@ -182,3 +182,9 @@ function punchHtml(P){const pm=P.parts.filter(g=>g.punch&&g.punch.length);if(!pm
     <table class="pt"><thead><tr><th>Hole</th><th>X from End A</th><th>Y from web CL</th><th>Ø</th><th>For</th></tr></thead><tbody>${g.punch.map((h,i)=>`<tr><td>${i+1}</td><td>${h.x}</td><td>${h.y>0?'+':''}${h.y}</td><td>${h.dia}</td><td>${esc(h.br)}</td></tr>`).join('')}</tbody></table></div>`).join('')}`}
 function initParts(){$('partsCsv').onclick=downloadPartsCsv;$('partsPdf').onclick=printParts}
 
+/* ---- SPACE GASS text file: every frame line as a 2D portal with the design loads and combinations ---- */
+function downloadSpaceGass(){
+  const S=normalise(STATE.raw),doc={...DOC_DEFAULTS(),...(STATE.doc||{})};
+  let r=null;try{r=DESIGN.spaceGass(S,doc,memberSections(S),0,{job:jobName()})}catch(e){console.error(e);alert('The SPACE GASS file could not be made: '+e.message);return}
+  if(!r){alert('The SPACE GASS export covers cold rolled (Metalcraft MC) portal frames.');return}
+  dl(`${jobName()} - SPACE GASS.txt`,r.text,'text/plain')}

@@ -47,4 +47,16 @@ console.log('6. Whole building design runs and auto-sizes');
  const t1=Date.now(),a=D.autoSize(S,doc,cat,1.0);console.log(`     auto-size in ${Date.now()-t1} ms, ${a.tried} frame candidates; ${a.log.join(' ')}`);
  const d2=D.design(a.S,doc,cat,1.0);for(const c of d2.checks)console.log(`     ${c.name.padEnd(22)} ${c.sec.padEnd(28)} ${(c.u*100).toFixed(0).padStart(4)}%`);
  ok(d2.checks.filter(c=>['col','raf','pur','gir','post','foot','sway','vert'].includes(c.k)).every(c=>c.u<=1),'auto-sized design passes the member checks');}
+
+console.log('7. SPACE GASS export: section block matches a SPACE GASS 14.25 export (MC 200/24), loads balance');
+{const MC=Object.keys(MCF.mc).map(n=>[n,0,0,MCF.mc[n].kg]),HST=[['MS 100 x 0.95',0,0,2.45]],i=MC.findIndex(m=>m[0]==='MC 200/24');
+ const S={system:'cold',type:'gable',W:11.1,H:2.8,pitch:16,bays:[3,3],rollers:[],col:i,raf:i,pur:0,gir:0,psp:1,gsp:1,frames:['single','double','single']};
+ const r=D.spaceGass(S,{},{col:MC,raf:MC,pur:HST,gir:HST},0),t=r.text.split('\r\n');
+ ok(t[0]==='SPACE GASS Text File - Version 1265'&&t.at(-2)==='END','header and END');
+ const s1=t[t.indexOf('SECTIONS')+1].split(',');ok(s1[1]==='"MC 200/24"'&&+s1[4]===905.4&&Math.abs(+s1[5]-1739.333)<.1&&+s1[6]===687000&&+s1[7]===5540000,'MC 200/24: A, J, Iy, Iz as SPACE GASS NZCold');
+ ok(r.nodes===15&&r.members===12,`3 frames: ${r.nodes} nodes, ${r.members} members`);
+ const fy=t.filter(l=>/^1,\d+,1,A,/.test(l)).map(l=>l.split(',')),mem=t.slice(t.indexOf('MEMBERS')+1,t.indexOf('RESTRAINTS')).map(l=>l.split(',')),nd=t.slice(t.indexOf('NODES')+1,t.indexOf('MEMBERS')).map(l=>l.split(',').map(Number));
+ const Gtot=fy.reduce((a,f)=>{const m=mem[+f[1]-1],A=nd[+m[5]-1],B=nd[+m[6]-1];return a-(+f[9])*Math.hypot(B[1]-A[1],B[2]-A[2])},0);
+ const said=t.filter(l=>/total G down/.test(l)).reduce((a,l)=>a+parseFloat(l.split('total G down ')[1]),0);
+ ok(near(Gtot,said,.002),`G load in the file ${Gtot.toFixed(2)} kN = stated ${said.toFixed(2)} kN`);}
 console.log(fails?`\n${fails} FAILED`:'\nall passed');process.exit(fails?1:0);

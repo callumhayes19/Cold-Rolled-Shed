@@ -125,7 +125,7 @@ function initShell(){const av=$('appVersion');if(av)av.textContent=APP_VERSION;
   const open=v=>{document.body.classList.toggle('panel-open',v);$('menuBtn').setAttribute('aria-expanded',String(v))};
   $('menuBtn').onclick=()=>open(!document.body.classList.contains('panel-open'));$('backdrop').onclick=()=>open(false);$('panelClose').onclick=()=>open(false);
   $('newJobTop').onclick=()=>{if(!confirmLose())return;showTab('designWs');openWizard()};
-  $('dlCalc').onclick=()=>printCalcPack();$('dlPartsCsv').onclick=()=>downloadPartsCsv();$('dlPartsPdf').onclick=()=>printParts();$('dlSave').onclick=()=>saveJob(false);$('dlSaveAs').onclick=()=>saveJob(true);$('dlOpen').onclick=openJob;
+  $('dlCalc').onclick=()=>printCalcPack();$('dlSG').onclick=()=>downloadSpaceGass();$('dlPartsCsv').onclick=()=>downloadPartsCsv();$('dlPartsPdf').onclick=()=>printParts();$('dlSave').onclick=()=>saveJob(false);$('dlSaveAs').onclick=()=>saveJob(true);$('dlOpen').onclick=openJob;
   $('dlPrall').onclick=()=>$('prall').click();$('dlDxf').onclick=()=>$('dxfAll').click();$('dlSvg').onclick=()=>$('dlall').click();
   $('dlPkgD').onclick=()=>downloadPackage('drawings');$('dlPkgK').onclick=$('kitPkg').onclick=()=>downloadPackage('kitset')}
 function dlSummary(){const o=STATE.out;$('dlSummary').innerHTML=o&&o.sheets?`<b>${esc(JOB.name||jobName())}</b> · ${o.sheets.length} sheets · ${esc([...new Set(o.sheets.map(s=>s.sizeKey))].join(', '))} landscape`:''}
