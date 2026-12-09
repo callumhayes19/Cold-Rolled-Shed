@@ -9,7 +9,7 @@
   src/data/metalcraft.js  Metalcraft section data and MS Top Hat span tables
   src/data/connections.js base / knee / apex connection library (holes, brackets, bolts)
   src/core.js           shed model, drawing set, schedules, parts list, DXF (no UI)
-  src/data/detail-sheets.js  standard connection + typical detail sheets (from the standard details DXF)
+  src/data/detail-sheets.js  standard connection sheets + individual typical details (from the standard details DXF)
 
 Output: ColdRolledShedDesigner.html  (the full app: design, engineering, drawings, quotes, inbox)
         Both open straight from disk; nothing else needed.

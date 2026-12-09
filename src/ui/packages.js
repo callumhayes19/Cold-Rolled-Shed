@@ -12,7 +12,7 @@ function zipBlob(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;co
   return new Blob([...parts,...cen,e.buffer],{type:'application/zip'})}
 function captureDocs(fn){DOC_CAPTURE=[];try{fn()}finally{const out=DOC_CAPTURE;DOC_CAPTURE=null;return out}}
 const safeName=s=>String(s).replace(/[\\/:*?"<>|]+/g,'-').trim();
-async function downloadPackage(kind){if(HAS_DETAILS&&Object.keys(DETAIL_SVG).length<Object.keys(DETAIL_SHEETS).length){await detailReady;render()}const o=STATE.out;if(!o||!o.svgs){alert('The drawings are not ready yet.');return}
+async function downloadPackage(kind){if((HAS_DETAILS&&Object.keys(DETAIL_SVG).length<Object.keys(DETAIL_SHEETS).length)||Object.keys(TYP_SVG).length<TYP.length){await detailReady;render()}const o=STATE.out;if(!o||!o.svgs){alert('The drawings are not ready yet.');return}
   const files=[],nm=jobName(),all=o.sheets.map((_,i)=>i),sheetFile=(i,ext)=>`Drawings/${safeName(o.sheets[i].dwg+' '+o.sheets[i].name)}.${ext}`;
   const set={name:`${nm} - drawing set (print to PDF).html`,data:printHTML(all)};
   if(kind==='drawings'){files.push(set);o.svgs.forEach((s,i)=>files.push({name:sheetFile(i,'svg'),data:s}));o.dxfs.forEach((s,i)=>s&&files.push({name:sheetFile(i,'dxf'),data:s}));

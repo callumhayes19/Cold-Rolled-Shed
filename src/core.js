@@ -1622,9 +1622,38 @@ function sheetRecord(name,sizeKey,scale,blocks,W,H,scaleId){return{name,sizeKey,
    single / back-to-back frame, and the typical details, drawn at 1:10 to fill the A3 drawing area (408 x 264.4 mm)
    inside the RCE frame. Stored gzipped; inflated once at start-up. */
 const HAS_DETAILS=typeof DETAIL_SHEETS!=='undefined',DETAIL_SVG={};
-const detailReady=!HAS_DETAILS||typeof DecompressionStream==='undefined'?Promise.resolve():Promise.all(Object.entries(DETAIL_SHEETS).map(async([k,v])=>{try{
+const detailSheetsReady=!HAS_DETAILS||typeof DecompressionStream==='undefined'?Promise.resolve():Promise.all(Object.entries(DETAIL_SHEETS).map(async([k,v])=>{try{
   const bin=Uint8Array.from(atob(v.gz),c=>c.charCodeAt(0));DETAIL_SVG[k]=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}catch(e){console.warn('detail sheet',k,e)}}));
-const TYPICAL_KEYS=HAS_DETAILS?Object.keys(DETAIL_SHEETS).filter(k=>/^TYPICAL/.test(k)).sort((a,b)=>(+(/\((\d+)\)/.exec(a)||[0,1])[1])-(+(/\((\d+)\)/.exec(b)||[0,1])[1])):[];
+/* typical details, one by one: the job ticks the ones it needs and they are laid out onto A3 sheets at 1:10 */
+const TYP=typeof TYPICAL_DETAILS!=='undefined'?TYPICAL_DETAILS:[],TYP_BY_ID=Object.fromEntries(TYP.map(d=>[d.id,d])),TYP_SVG={};
+const TYP_GROUPS=[...new Set(TYP.map(d=>d.group))];
+const typReady=!TYP.length||typeof DecompressionStream==='undefined'?Promise.resolve():Promise.all(TYP.map(async d=>{try{
+  const bin=Uint8Array.from(atob(d.gz),c=>c.charCodeAt(0));TYP_SVG[d.id]=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}catch(e){console.warn('typical detail',d.id,e)}}));
+const detailReady=Promise.all([detailSheetsReady,typReady]);
+/* the job's chosen typical details (ids, in standard-details order); older jobs saved whole sheets (typSheets) */
+function typSelection(doc){const ids=Array.isArray(doc.typDetails)?new Set(doc.typDetails)
+    :new Set(TYP.filter(d=>(doc.typSheets||[]).some(k=>{const n=k==='TYPICAL'?1:+(/\((\d+)\)/.exec(k)||[0,0])[1];return TYP_GROUPS[n-1]===d.group})).map(d=>d.id));
+  return TYP.filter(d=>ids.has(d.id)).map(d=>d.id)}
+/* skyline packing in standard-details order: each detail goes at the highest free spot on the sheet (then leftmost),
+   a new sheet when it no longer fits; each sheet's details are then centred in the drawing area */
+function typicalSheets(doc){const ids=typSelection(doc);if(!ids.length)return[];
+  const [W,H]=PAPER.A3,x0=MARGIN+2,x1=W-MARGIN-2,y0=MARGIN+8,y1=H-MARGIN-TB_H-3,G=5,pages=[];let sky=null;
+  const fit=(w,h)=>{let best=null;for(const sg of sky){const x=sg.x;if(x+w>x1+1e-6)continue;
+      const y=Math.max(...sky.filter(q=>q.x<x+w-1e-6&&q.x+q.w>x+1e-6).map(q=>q.y));if(y+h>y1+1e-6)continue;
+      if(!best||y<best.y-1e-6||(Math.abs(y-best.y)<1e-6&&x<best.x))best={x,y}}return best};
+  const put=(x,y,w,h)=>{const top=y+h+G,R=x+w+G,nx=[];for(const q of sky){const qr=q.x+q.w;
+      if(qr<=x||q.x>=R){nx.push(q);continue}if(q.x<x)nx.push({x:q.x,w:x-q.x,y:q.y});if(qr>R)nx.push({x:R,w:qr-R,y:q.y})}
+    nx.push({x,w:Math.min(R,x1)-x,y:top});nx.sort((a,b)=>a.x-b.x);sky=nx.filter(q=>q.w>1e-6)};
+  const skies=[];  // first fit: a detail may drop into a gap on an earlier sheet (keeps the sheet count down)
+  for(const id of ids){const d=TYP_BY_ID[id];let at=null,k=0;
+    for(;k<pages.length;k++){sky=skies[k];at=fit(d.w,d.h);if(at)break}
+    if(!at){pages.push([]);skies.push([{x:x0,w:x1-x0,y:y0}]);k=pages.length-1;sky=skies[k];at={x:x0,y:y0}}
+    pages[k].push({id,x:at.x,y:at.y,w:d.w,h:d.h});put(at.x,at.y,d.w,d.h);skies[k]=sky}
+  for(const pg of pages){const dx=(x0+x1-Math.min(...pg.map(q=>q.x))-Math.max(...pg.map(q=>q.x+q.w)))/2,dy=(y0+y1-Math.min(...pg.map(q=>q.y))-Math.max(...pg.map(q=>q.y+q.h)))/2;
+    for(const q of pg){q.x+=dx;q.y+=Math.max(0,dy)}}
+  return pages.map((items,i)=>{const groups=[...new Set(items.map(q=>TYP_BY_ID[q.id].group))];
+    const name=groups.length<=2?'TYPICAL DETAILS — '+groups.join(' / '):'TYPICAL DETAILS';
+    return{...sheetRecord(name,'A3',10,[],W,H,'detail'),typ:items}})}
 /* connection sheet(s) for this shed: column depth + standard pitch, one for single frames and one for back-to-back pairs */
 function connSheetKeys(S){const ss=memberSections(S),cn=ss.col[S.col][0],rn=ss.raf[S.raf][0],d=Math.round(parseFloat(String(cn).replace(/^MC\s*/,''))),
     std=STD_PITCH[S.type==='skillion'?'skillion':'gable'],p=std.find(v=>Math.abs(v-S.pitch)<.51),keys=[],missing=[];
@@ -1709,6 +1738,8 @@ function sheetSVG(M,sheet,idx,total,W,H){
   for(const im of sheet.images||(sheet.image?[sheet.image]:[]))body+=`<image href="${im.url}" x="${f3(im.x)}" y="${f3(im.y)}" width="${f3(im.w)}" height="${f3(im.h)}" preserveAspectRatio="xMidYMid meet"/>`;
   if(sheet.detail){const D=DETAIL_SHEETS[sheet.detail];body+=`<svg x="${RCE_FRAME}" y="6" width="408" height="264.4" viewBox="${D.vb}">${DETAIL_SVG[sheet.detail]||''}</svg>`;
     if(!DETAIL_SVG[sheet.detail])body+=`<text class="t" x="${W/2}" y="${H/2-20}" font-size="5" text-anchor="middle">Loading the standard details…</text>`}
+  for(const q of sheet.typ||[]){const D=TYP_BY_ID[q.id];body+=`<svg x="${f3(q.x)}" y="${f3(q.y)}" width="${f3(q.w)}" height="${f3(q.h)}" viewBox="${D.vb}">${TYP_SVG[q.id]||''}</svg>`}
+  if((sheet.typ||[]).some(q=>!TYP_SVG[q.id]))body+=`<text class="t" x="${W/2}" y="${H/2-20}" font-size="5" text-anchor="middle">Loading the standard details…</text>`;
   for(const p of sheet.blocks)body+=`<g transform="translate(${f3(p.x-p.b.x0)},${f3(p.y-p.b.y0)})">${p.b.o.join('')}</g>`;
   const tb=titleBlockItems(M,sheet,idx,total,W,H).map(q=>q.t==='i'?`<image href="${q.url}" x="${f3(q.x)}" y="${f3(q.y)}" width="${f3(q.w)}" height="${f3(q.h)}" preserveAspectRatio="xMinYMid meet"/>`
     :q.t==='r'?`<rect x="${f3(q.x)}" y="${f3(q.y)}" width="${f3(q.w)}" height="${f3(q.h)}" style="fill:${q.fill};stroke:none"/>`
@@ -1777,7 +1808,7 @@ const DOC_DEFAULTS=()=>({project:'COLD ROLLED SHED - CONCEPT',client:'',site:'',
   revisions:`A | ${new Date().toISOString().slice(0,10)} | PRELIMINARY ISSUE`,maxPiece:11800,stock:'6000, 7200, 8000, 9000, 10000, 12000',kerf:3,
   windRegion:'A',
   companyName:'Richards Consulting Engineers',companyAddress:'',companyPhone:'',companyEmail:'',gstNo:'',quoteValidDays:30,marginPct:20,gstPct:15,depositPct:30,quoteTerms:DEFAULT_TERMS,
-  typSheets:['TYPICAL','TYPICAL (2)','TYPICAL (3)','TYPICAL (4)','TYPICAL (5)'],autoSize:true,desIL:'2',desTC:'TC2',desMt:1,desMlee:1,desDominant:'auto',desSg:0,desGroof:0.1,desQ:0.25,desBearing:300,desBase:'pinned',desFlyCol:2,desFlyRaf:2,desLapped:'single',desSwayLim:150,desVertLim:180});
+  typSheets:['TYPICAL','TYPICAL (2)','TYPICAL (3)','TYPICAL (4)','TYPICAL (5)'],typDetails:null,autoSize:true,desIL:'2',desTC:'TC2',desMt:1,desMlee:1,desDominant:'auto',desSg:0,desGroof:0.1,desQ:0.25,desBearing:300,desBase:'pinned',desFlyCol:2,desFlyRaf:2,desLapped:'single',desSwayLim:150,desVertLim:180});
 function northArrow(deg){
   const B=new Blk('NORTH');B.lay='SYMBOL';const r=5,t=(+deg||0)*Math.PI/180,R=(x,y)=>[x*Math.cos(t)-y*Math.sin(t),x*Math.sin(t)+y*Math.cos(t)];
   B.circle(0,0,r,'na');B.poly([R(0,-r+.5),R(2.1,r-1.3),R(0,r-2.6),R(-2.1,r-1.3)],'arh');
@@ -1922,7 +1953,7 @@ function generate(S,opt){
   const dwg=i=>`${(doc.prefix||'CR').trim()}-${String(i+1).padStart(2,'0')}`;
   /* connection details for this job (base, knee, apex / upper knee and the bracket plates) and the chosen typical details */
   const cs=connSheetKeys(S);warnings.push(...cs.missing);
-  const details=HAS_DETAILS?[...cs.keys,...(doc.typSheets||[]).filter(k=>DETAIL_SHEETS[k])].map(detailRecord):[];
+  const details=[...(HAS_DETAILS?cs.keys.map(detailRecord):[]),...typicalSheets(doc)];
   const order=[{name:'TITLE PAGE',scale:null},...drawings,...details,...sched];
   const register=order.map((d,i)=>({dwg:dwg(i),name:d.name,scale:d.scale?`1:${d.scale}`:d.scaleId==='3d'?'NTS':'N/A',rev:cur}));
   const titleRec=titlePageLayout(M,doc,register,firstPaper,basisOnTitle?basis:null).rec;

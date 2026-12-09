@@ -112,11 +112,22 @@ const DOCF=[['client','Client','txt'],['job','Job number','txt'],['clientEmail',
   ['textSize','Annotation text','sel',[['2.0','2.0 mm (standard)'],['2.5','2.5 mm (large)'],['3.0','3.0 mm (extra large)']]],['revisions','Revisions','area','wide']];
 const CUTF=[['maxPiece','Longest piece — container limit (mm)','num'],['kerf','Saw kerf (mm)','num'],['stock','Stock lengths for locally bought steel (mm)','txt','wide']];
 function loadDoc(){let d={};try{d=JSON.parse(localStorage.getItem(DOC_KEY)||'{}')||{}}catch(e){}return{...DOC_DEFAULTS(),...d}}
-function buildTypList(){const host=$('typList');if(!host)return;const on=new Set(STATE.doc.typSheets||[]);
-  host.innerHTML=(HAS_DETAILS?'<div style="margin-bottom:4px">Connection details for the columns, pitch and frame type are added automatically. Typical details:</div>':'Standard details not loaded.')
-    +TYPICAL_KEYS.map(k=>`<label style="display:block;font-weight:400;margin:1px 0"><input type="checkbox" data-typ="${esc(k)}"${on.has(k)?' checked':''}> ${esc(DETAIL_SHEETS[k].title.replace(/^TYPICAL DETAILS — /,''))}</label>`).join('');
-  host.querySelectorAll('[data-typ]').forEach(el=>el.onchange=()=>{const set=new Set(STATE.doc.typSheets||[]);el.checked?set.add(el.dataset.typ):set.delete(el.dataset.typ);
-    STATE.doc={...STATE.doc,typSheets:TYPICAL_KEYS.filter(k=>set.has(k))};saveDoc();markDirty();render()})}
+function buildTypList(){const host=$('typList');if(!host)return;
+  if(!TYP.length){host.textContent='Standard details not loaded.';return}
+  const on=new Set(typSelection(STATE.doc)),open=new Set([...host.querySelectorAll('details[open]')].map(d=>d.dataset.g));
+  const thumb=d=>TYP_SVG[d.id]?`<svg viewBox="${d.vb}" preserveAspectRatio="xMidYMid meet" style="width:100%;height:64px;display:block;background:#fff">${TYP_SVG[d.id]}</svg>`:'<div style="height:64px;display:grid;place-items:center;background:#fff;color:#888">…</div>';
+  host.innerHTML='<div style="margin-bottom:4px">The connection sheets for the columns, pitch and frame type are added automatically. Tick the typical details this job needs — they are laid out onto A3 sheets at 1:10.</div>'
+    +`<div class="row" style="margin:0 0 4px;gap:4px"><button type="button" data-typall="1">All</button><button type="button" data-typall="0">None</button><span style="align-self:center">${on.size} of ${TYP.length} details</span></div>`
+    +TYP_GROUPS.map(g=>{const ds=TYP.filter(d=>d.group===g),n=ds.filter(d=>on.has(d.id)).length;
+      return`<details data-g="${esc(g)}"${open.has(g)?' open':''} style="margin:2px 0"><summary style="cursor:pointer"><input type="checkbox" data-typg="${esc(g)}"${n===ds.length?' checked':''}${n&&n<ds.length?' data-mixed="1"':''} onclick="event.stopPropagation()"> ${esc(g)} <span style="opacity:.7">(${n}/${ds.length})</span></summary>`
+        +`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:4px;margin:4px 0 6px">`
+        +ds.map(d=>`<label title="${esc(d.title)}" style="display:block;font-weight:400;border:1px solid ${on.has(d.id)?'#b3261e':'#ccc'};border-radius:3px;padding:2px;cursor:pointer;font-size:10px;line-height:1.2">${thumb(d)}<span style="display:flex;gap:3px;align-items:flex-start;margin-top:2px"><input type="checkbox" data-typ="${esc(d.id)}"${on.has(d.id)?' checked':''} style="margin:0">${esc(d.title)}</span></label>`).join('')
+        +'</div></details>'}).join('');
+  host.querySelectorAll('[data-mixed]').forEach(el=>el.indeterminate=true);
+  const set=ids=>{STATE.doc={...STATE.doc,typDetails:TYP.filter(d=>ids.has(d.id)).map(d=>d.id)};saveDoc();markDirty();buildTypList();render()};
+  host.querySelectorAll('[data-typ]').forEach(el=>el.onchange=()=>{const ids=new Set(typSelection(STATE.doc));el.checked?ids.add(el.dataset.typ):ids.delete(el.dataset.typ);set(ids)});
+  host.querySelectorAll('[data-typg]').forEach(el=>el.onchange=()=>{const ids=new Set(typSelection(STATE.doc));for(const d of TYP)if(d.group===el.dataset.typg)el.checked?ids.add(d.id):ids.delete(d.id);set(ids)});
+  host.querySelectorAll('[data-typall]').forEach(el=>el.onclick=()=>set(new Set(el.dataset.typall==='1'?TYP.map(d=>d.id):[])))}
 function saveDoc(){try{localStorage.setItem(DOC_KEY,JSON.stringify(STATE.doc))}catch(e){}}
 const SITEF=[['windRegion','Wind region','sel',[['A','A1–A7 (most of NZ)'],['W','W (Wellington)']]],['desTC','Terrain category','sel',[['TC1','TC1 — open water, flat treeless plains'],['TC2','TC2 — open farmland, few obstructions'],['TC2.5','TC2.5 — farmland with scattered trees'],['TC3','TC3 — suburban, many obstructions'],['TC4','TC4 — city centre']]],
   ['desMt','Topographic multiplier Mt','num'],['desMlee','Lee multiplier Mlee','num'],

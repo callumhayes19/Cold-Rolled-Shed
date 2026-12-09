@@ -4,7 +4,7 @@ function init(){
   buildDocForm('siteform',SITEF);buildDocForm('desform',DESF);buildDocForm('desmem',DESM);buildDocForm('quoteform',QUOTEF);initJobs();initQuote();initDesign();initParts();initCad();
   
   $('project').value=STATE.doc.project||'';buildTypList();
-  detailReady.then(()=>{if(STATE.out)render()});
+  detailReady.then(()=>{buildTypList();if(STATE.out)render()});
   for(const id of ['size','secGrid','beyond'])$(id).addEventListener('change',()=>{markDirty();render()});
   $('project').addEventListener('change',()=>{markDirty();STATE.doc={...STATE.doc,project:$('project').value};saveDoc();render()});
   initShell();initLogo();initViewer();initWizard();
