@@ -2536,6 +2536,29 @@ function buildModel(S){
    traced outline where the detail sheet has a bracket view (else built), holes ALWAYS at the dimensioned catalogue positions
    (plate top above the rafter's top corner at the column face, holes at 'at' / 'off', plate 35 / 45 past the last hole).
    Single C: one plate on the flat web back. Back-to-back pair: two plates between the webs (hidden in elevation). */
+/* 2D polygon helpers for the plates seen between back-to-back members: convex hull, convex clip, subtraction and edge splitting */
+const area2=P=>{let a=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];a+=p[0]*q[1]-q[0]*p[1]}return a/2};
+function hull2(P){const pts=[...P].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+  for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(const p of pts.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+  return lo.slice(0,-1).concat(up.slice(0,-1))}  // counter-clockwise in maths axes
+const sideOf=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+function clipHalf(P,a,b,keepLeft){const out=[],f=p=>keepLeft?sideOf(a,b,p):-sideOf(a,b,p);
+  for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],fp=f(p),fq=f(q);
+    if(fp>=0)out.push(p);if((fp>=0)!==(fq>=0)){const t=fp/(fp-fq);out.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}}
+  return out}
+function subConvex(P,C){const out=[];let rest=P;  // P minus convex C (C counter-clockwise): pieces outside each edge in turn
+  for(let i=0;i<C.length&&rest.length>2;i++){const a=C[i],b=C[(i+1)%C.length];
+    const o=clipHalf(rest,a,b,false);if(o.length>2)out.push(o);rest=clipHalf(rest,a,b,true)}
+  return out}
+function segSplit(a,b,Cs){  // [t0,t1,insideAnyMember] runs along a→b
+  const ts=[0,1];for(const C of Cs)for(let i=0;i<C.length;i++){const c=C[i],d=C[(i+1)%C.length],r=[b[0]-a[0],b[1]-a[1]],s=[d[0]-c[0],d[1]-c[1]],den=r[0]*s[1]-r[1]*s[0];
+    if(Math.abs(den)<1e-12)continue;const t=((c[0]-a[0])*s[1]-(c[1]-a[1])*s[0])/den,u=((c[0]-a[0])*r[1]-(c[1]-a[1])*r[0])/den;if(t>0&&t<1&&u>=0&&u<=1)ts.push(t)}
+  ts.sort((x,y)=>x-y);const runs=[];
+  for(let i=0;i<ts.length-1;i++){const t0=ts[i],t1=ts[i+1];if(t1-t0<1e-9)continue;const tm=(t0+t1)/2,m=[a[0]+(b[0]-a[0])*tm,a[1]+(b[1]-a[1])*tm];
+    const ins=Cs.some(C=>C.every((c,j)=>sideOf(c,C[(j+1)%C.length],m)>=-1e-9)),L=runs[runs.length-1];
+    if(L&&L[2]===ins)L[1]=t1;else runs.push([t0,t1,ins])}
+  return runs}
 function portalPlates(M){
   const S=M.S,BR=S.system==='cold'?S.brackets:null;if(!BR)return[];
   const tp=M.tp,d=M.raf.d,dC=M.col.d,W=M.W,out=[];
@@ -2573,7 +2596,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const rnd=n=>Math.round(n);
 const TXT_W=.62,TXT_H=.74,TXT_D=.12;            // glyph advance, cap height, descent (x text size)
 const NO_OBS=new Set(['gl','wh','rib','fl','fle']);
-const OUTLINE_OBS=new Set(['op','opw','hid','th','tbl','frame','clad','cladr','cladc','trim','opf','opw2','glz','plth','mthin','blth']);
+const OUTLINE_OBS=new Set(['op','opw','hid','th','tbl','frame','clad','cladr','cladc','trim','opf','opw2','glz','plth','mthin','blth','pltf','pltl']);
 let ANNO=1;                                      // annotation text multiplier (2.0 / 2.5 / 3.0 mm tags)
 const E_=sz=>sz*ANNO;
 const tw=(s,sz)=>String(s).length*E_(sz)*TXT_W, th=sz=>E_(sz)*(TXT_H+TXT_D);
@@ -3459,9 +3482,17 @@ function elevation(M,V,o={}){
   if(!o.arch&&(isSec||V.axis==='z')){
     const fr=isSec?k-1:(V.dir>0?M.n-1:0),lookZ=isSec?1:-V.dir,pp=portalPlates(M).filter(p=>p.frame===fr);
     B.lay='BRACKETS';
+    const mems=list.filter(m=>(m.k==='col'||m.k==='raf')&&m.frame===fr).flatMap(m=>paperPolys(m)).map(hull2);
     for(const p of pp){const vis=!p.double&&p.face*lookZ<0,P=p.poly.map(q=>[X_(V.uf(q[0],0)),Y_(q[1])]);
-      B.poly(P,vis?'plt':'plth');
-      for(const h of p.holes){const x=X_(V.uf(h[0],0)),y=Y_(h[1]),rr=(p.dia/2)/SCALE+.08;B.circle(x,y,rr,vis?'blt':'blth')}}
+      if(p.double){
+        /* sandwiched between the webs of a back-to-back pair: only the part clear of the members is seen (grey, solid edge);
+           the part between the webs is hidden (dashed edge). The bolts pass through the near web, so they show. */
+        let parts=[P];for(const C of mems)parts=parts.flatMap(Q=>subConvex(Q,C));
+        for(const Q of parts)if(Math.abs(area2(Q))>1e-4)B.poly(Q,'pltf');
+        for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];
+          for(const [t0,t1,inside] of segSplit(a,b,mems)){const u=[a[0]+(b[0]-a[0])*t0,a[1]+(b[1]-a[1])*t0],v=[a[0]+(b[0]-a[0])*t1,a[1]+(b[1]-a[1])*t1];B.line(u[0],u[1],v[0],v[1],inside?'plth':'pltl')}}
+      }else B.poly(P,vis?'plt':'plth');
+      for(const h of p.holes){const x=X_(V.uf(h[0],0)),y=Y_(h[1]),rr=(p.dia/2)/SCALE+.08;B.circle(x,y,rr,vis||p.double?'blt':'blth')}}
     /* as on the detail sheets: the column top and the square rafter ends show through the plate as thin lines */
     if(pp.some(p=>!p.double&&p.face*lookZ<0)){B.lay='OUTLINE';for(const m of list)if((m.k==='col'||m.k==='raf')&&m.frame===fr)for(const P of paperPolys(m))B.poly(P,'mthin')}
     B.lay=null;
@@ -3677,7 +3708,7 @@ const hasCladding=S=>!!(WALL_CLAD[S.wallCladding]||ROOF_CLAD[S.roofCladding]);
 const PAPER={A3:[420,297],A2:[594,420],A1:[841,594],A0:[1189,841]};
 const TB_H=36, MARGIN=10, GAP=10;
 const STEEL='#E1E6EA', FOOTING='#DFDFDF';     // galvanised steel and concrete fills
-const SVG_CSS=`.m{fill:${STEEL};stroke:#111;stroke-width:.22;stroke-linejoin:miter}.pl{fill:${STEEL};stroke:#111;stroke-width:.3}.cut{fill:${STEEL};stroke:#111;stroke-width:.4}.mh{fill:${STEEL};stroke:#444;stroke-width:.18;stroke-dasharray:1.4 .9}.plh{fill:${STEEL};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.hid{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.ftg{fill:${FOOTING};stroke:#111;stroke-width:.3}.ftgh{fill:${FOOTING};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.slabc{fill:${FOOTING};stroke:#111;stroke-width:.25}.op{fill:none;stroke:#111;stroke-width:.15}.gl{stroke:#b3261e;stroke-width:.13;stroke-dasharray:8 1.2 1.2 1.2;fill:none}.ln{stroke:#111;stroke-width:.5}.d{stroke:#111;stroke-width:.12;fill:none}.tk{stroke:#111;stroke-width:.35}.bub{fill:#fff;stroke:#b3261e;stroke-width:.25}.t{font-family:Arial,Helvetica,sans-serif;fill:#111}.b{font-weight:700}.it{font-style:italic}.th{fill:#e4e4e4;stroke:#111;stroke-width:.15}.strap{fill:none;stroke:#d70015;stroke-width:.3;stroke-dasharray:2.4 1.2;stroke-linecap:butt}.m.fr,.cut.fr,.mh.fr{fill:#f28b8b}.m.sc,.cut.sc,.mh.sc{fill:#fff}.cl{stroke:#111;stroke-width:.15}.ridge{stroke:#111;stroke-width:.18;stroke-dasharray:6 1.5 1.5 1.5}.ar{stroke:#111;stroke-width:.2;fill:none}.arh{fill:#111}.dot{fill:#111}.frame{fill:none;stroke:#111;stroke-width:.5}.m3{stroke:#2a2a2a;stroke-width:.1;stroke-linejoin:round}.g3{fill:#f3f3f1;stroke:none}.clad{fill:#fff;stroke:#111;stroke-width:.28}.cladr{fill:#E8EBED;stroke:#111;stroke-width:.25}.rib{stroke:rgba(0,0,0,.28);stroke-width:.1}.ribl{stroke:rgba(255,255,255,.28);stroke-width:.1}.cladc{fill:#d8dcdf;stroke:#111;stroke-width:.3}.trim{fill:#9aa1a6;stroke:#111;stroke-width:.12}.opf{fill:#d9dcde;stroke:#111;stroke-width:.2}.opw2{fill:none;stroke:#111;stroke-width:.22}.glz{fill:#bcd6e6;stroke:#111;stroke-width:.2}.opw{fill:#fff;stroke:#111;stroke-width:.2}.dg{stroke:#444;stroke-width:.15;stroke-dasharray:3 1;fill:none}.na{fill:none;stroke:#111;stroke-width:.25}.tbl{fill:none;stroke:#111;stroke-width:.25}.slabe{fill:none;stroke:#555;stroke-width:.25;stroke-dasharray:4 1.2}.cutp{fill:#1b1b1b;stroke:#1b1b1b;stroke-width:.07;stroke-linejoin:round}.mp{fill:#5f676c;stroke:#2a2a2a;stroke-width:.05;stroke-linejoin:round}.br3{stroke:#8a1c14;stroke-width:.25}.fl{stroke:#111;stroke-width:.1;fill:none}.fle{fill:none;stroke:#111;stroke-width:.12}.clt{fill:#9aa3a9;stroke:#111;stroke-width:.2}.clth{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.blt{fill:#fff;stroke:#111;stroke-width:.15}.mthin{fill:none;stroke:#111;stroke-width:.12}.plt{fill:#c9d0d5;stroke:#111;stroke-width:.2}.blth{fill:none;stroke:#666;stroke-width:.08}.plth{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}`;
+const SVG_CSS=`.m{fill:${STEEL};stroke:#111;stroke-width:.22;stroke-linejoin:miter}.pl{fill:${STEEL};stroke:#111;stroke-width:.3}.cut{fill:${STEEL};stroke:#111;stroke-width:.4}.mh{fill:${STEEL};stroke:#444;stroke-width:.18;stroke-dasharray:1.4 .9}.plh{fill:${STEEL};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.hid{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.ftg{fill:${FOOTING};stroke:#111;stroke-width:.3}.ftgh{fill:${FOOTING};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.slabc{fill:${FOOTING};stroke:#111;stroke-width:.25}.op{fill:none;stroke:#111;stroke-width:.15}.gl{stroke:#b3261e;stroke-width:.13;stroke-dasharray:8 1.2 1.2 1.2;fill:none}.ln{stroke:#111;stroke-width:.5}.d{stroke:#111;stroke-width:.12;fill:none}.tk{stroke:#111;stroke-width:.35}.bub{fill:#fff;stroke:#b3261e;stroke-width:.25}.t{font-family:Arial,Helvetica,sans-serif;fill:#111}.b{font-weight:700}.it{font-style:italic}.th{fill:#e4e4e4;stroke:#111;stroke-width:.15}.strap{fill:none;stroke:#d70015;stroke-width:.3;stroke-dasharray:2.4 1.2;stroke-linecap:butt}.m.fr,.cut.fr,.mh.fr{fill:#f28b8b}.m.sc,.cut.sc,.mh.sc{fill:#fff}.cl{stroke:#111;stroke-width:.15}.ridge{stroke:#111;stroke-width:.18;stroke-dasharray:6 1.5 1.5 1.5}.ar{stroke:#111;stroke-width:.2;fill:none}.arh{fill:#111}.dot{fill:#111}.frame{fill:none;stroke:#111;stroke-width:.5}.m3{stroke:#2a2a2a;stroke-width:.1;stroke-linejoin:round}.g3{fill:#f3f3f1;stroke:none}.clad{fill:#fff;stroke:#111;stroke-width:.28}.cladr{fill:#E8EBED;stroke:#111;stroke-width:.25}.rib{stroke:rgba(0,0,0,.28);stroke-width:.1}.ribl{stroke:rgba(255,255,255,.28);stroke-width:.1}.cladc{fill:#d8dcdf;stroke:#111;stroke-width:.3}.trim{fill:#9aa1a6;stroke:#111;stroke-width:.12}.opf{fill:#d9dcde;stroke:#111;stroke-width:.2}.opw2{fill:none;stroke:#111;stroke-width:.22}.glz{fill:#bcd6e6;stroke:#111;stroke-width:.2}.opw{fill:#fff;stroke:#111;stroke-width:.2}.dg{stroke:#444;stroke-width:.15;stroke-dasharray:3 1;fill:none}.na{fill:none;stroke:#111;stroke-width:.25}.tbl{fill:none;stroke:#111;stroke-width:.25}.slabe{fill:none;stroke:#555;stroke-width:.25;stroke-dasharray:4 1.2}.cutp{fill:#1b1b1b;stroke:#1b1b1b;stroke-width:.07;stroke-linejoin:round}.mp{fill:#5f676c;stroke:#2a2a2a;stroke-width:.05;stroke-linejoin:round}.br3{stroke:#8a1c14;stroke-width:.25}.fl{stroke:#111;stroke-width:.1;fill:none}.fle{fill:none;stroke:#111;stroke-width:.12}.clt{fill:#9aa3a9;stroke:#111;stroke-width:.2}.clth{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.blt{fill:#fff;stroke:#111;stroke-width:.15}.mthin{fill:none;stroke:#111;stroke-width:.12}.plt{fill:#d9d9d9;stroke:#111;stroke-width:.2}.pltf{fill:#d9d9d9;stroke:none}.pltl{stroke:#111;stroke-width:.2}.blth{fill:none;stroke:#666;stroke-width:.08}.plth{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}`;
 const PAPER_KEYS=['A3','A2','A1','A0'];
 function scaleBlock(source,factor){
   const B=new Blk(source.name);
@@ -3822,7 +3853,7 @@ function sheetDXF(M,sheet,idx,total,W,H){
       if(c.type==='text'){text(P(c.x,c.y,tx,ty),c.text,c.size,c.align,c.rot,c.lay||'TEXT');continue}
       const layer=c.lay||DXF_CLS_LAYER[c.cls]||'OUTLINE';
       if(c.type==='line')line(P(c.points[0][0],c.points[0][1],tx,ty),P(c.points[1][0],c.points[1][1],tx,ty),layer,c.cls);
-      else if(c.type==='poly'){if(c.cls==='wh')continue;pline(c.points.map(p=>P(p[0],p[1],tx,ty)),layer,c.cls)}
+      else if(c.type==='poly'){if(c.cls==='wh'||c.cls==='pltf')continue;pline(c.points.map(p=>P(p[0],p[1],tx,ty)),layer,c.cls)}
       else if(c.type==='circle'){const ce=P(c.x,c.y,tx,ty);used.add(layer);E(['0','CIRCLE'],['8',layer],...lt(c.cls),['10',f3(ce[0])],['20',f3(ce[1])],['30','0'],['40',f3(c.r)])}
     }
   }
