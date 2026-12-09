@@ -127,7 +127,7 @@ function printParts(){const P=currentParts();if(!P)return;const d={...DOC_DEFAUL
 /* punch schedule for the manufacturer: a schematic of each holed part mark (both ends to scale, middle broken out)
    with running X dimensions from End A, and the exact hole table */
 function punchSvg(g){const d=g.sec.d||250,L=g.len,near=g.punch.filter(h=>h.x<L/2),far=g.punch.filter(h=>h.x>=L/2);
-  const zA=near.length?Math.max(...near.map(h=>h.x))+140:0,zB=far.length?L-Math.min(...far.map(h=>h.x))+140:0,gap=zB?150:0,k=.6,OX=86,OY=46,FS=9;
+  const zA=near.length?Math.max(...near.map(h=>h.x))+140:0,zB=far.length?L-Math.min(...far.map(h=>h.x))+140:0,gap=zB?150:0,k=.6,OX=128,OY=46,FS=9;
   const X=x=>OX+(x<L/2?x:zA+gap+(x-(L-zB)))*k,Y=y=>OY+(d/2-y)*k,y0=Y(d/2),y1=Y(-d/2),xL=X(0),xR=zB?X(L):X(zA);
   const r1=y1+20,r2=y1+44,r3=y1+68,W=xR+40,H=r3+16;
   let o=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="${W.toFixed(0)}" style="max-width:100%;font:${FS}px Arial">`;
@@ -160,12 +160,15 @@ function punchSvg(g){const d=g.sec.d||250,L=g.len,near=g.punch.filter(h=>h.x<L/2
   o+=`<text x="${xL-6}" y="${r1+3}" text-anchor="end" font-size="${FS-1.5}" fill="#555">CENTRES</text><text x="${xL-6}" y="${r2+3}" text-anchor="end" font-size="${FS-1.5}" fill="#555">FROM END A</text>`;
   /* row 3 — overall */
   hdim(xL,xR,r3,`${L} OVERALL`,true);
-  /* Y dimensions up the left: centreline to each hole row, and row to row */
-  const ys=[...new Set(g.punch.map(h=>h.y))].sort((a,b)=>b-a),vx=xL-16;
-  const yv=[...new Set([...ys,0])].sort((a,b)=>b-a);ln(vx,Y(yv[0]),vx,Y(yv.at(-1)));
-  for(const y of yv){tick(vx,Y(y));ln(vx-3,Y(y),xL-2,Y(y),'#888',.4)}
-  for(let i=0;i<yv.length-1;i++){const a=Y(yv[i]),b=Y(yv[i+1]);o+=`<text transform="translate(${vx-4} ${(a+b)/2}) rotate(-90)" text-anchor="middle">${Math.round(yv[i]-yv[i+1])}</text>`}
-  if(ys.length>1){const v2=vx-22;ln(v2,Y(ys[0]),v2,Y(ys.at(-1)));tick(v2,Y(ys[0]));tick(v2,Y(ys.at(-1)));o+=`<text transform="translate(${v2-4} ${(Y(ys[0])+Y(ys.at(-1)))/2}) rotate(-90)" text-anchor="middle" font-weight="bold">${Math.round(ys[0]-ys.at(-1))} CRS</text>`}
+  /* Y dimensions up the left (like the length: edge distance, centres, overall):
+     inner — edge to row, row to centreline; middle — edge / row centres / edge; outer — overall web depth */
+  const ys=[...new Set(g.punch.map(h=>h.y))].sort((a,b)=>b-a),half=d/2;
+  const vdim=(vx,vals,boldIx)=>{ln(vx,Y(vals[0]),vx,Y(vals.at(-1)));for(const v of vals){tick(vx,Y(v));ln(vx-3,Y(v),xL-2,Y(v),'#999',.35)}
+    for(let i=0;i<vals.length-1;i++){const a=Y(vals[i]),b=Y(vals[i+1]),t=Math.round(vals[i]-vals[i+1])+(i===boldIx?' CRS':'');
+      o+=`<text transform="translate(${vx-4} ${(a+b)/2}) rotate(-90)" text-anchor="middle"${i===boldIx?' font-weight="bold"':''}>${t}</text>`}};
+  vdim(xL-16,[...new Set([half,...ys,0,-half])].sort((a,b)=>b-a),-1);
+  if(ys.length>1)vdim(xL-40,[half,ys[0],ys.at(-1),-half],1);
+  vdim(xL-64,[half,-half],-1);o+=`<text transform="translate(${xL-80} ${Y(0)}) rotate(-90)" text-anchor="middle" font-size="${FS-1.5}" fill="#555">WEB DEPTH</text>`;
   o+=`<text x="${xR+4}" y="${Y(0)+3}" font-size="${FS-1.5}" fill="#c8102e">CL</text>`;
   /* labels: ends, bracket groups, hole size */
   o+=`<text x="${xL}" y="${y0-24}" font-weight="bold">END A (${esc(g.endA.toUpperCase())})</text>`;if(zB)o+=`<text x="${xR}" y="${y0-24}" text-anchor="end" font-weight="bold">END B (${esc(g.endB.toUpperCase())})</text>`;
