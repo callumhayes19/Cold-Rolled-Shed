@@ -1256,7 +1256,7 @@ const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255
 const shadeHex=(h,k)=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*k))));return'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
 const WALL_CLAD={corrugate:{name:'CORRUGATED',dir:'v',pitch:76},trapezoidal:{name:'TRAPEZOIDAL',dir:'v',pitch:190},boardbatten:{name:'BOARD AND BATTEN',dir:'v',pitch:200},weatherboard:{name:'WEATHERBOARD',dir:'h',pitch:150}};
 const ROOF_CLAD={corrugate:{name:'CORRUGATED',pitch:76},trapezoidal:{name:'TRAPEZOIDAL',pitch:190}};
-const ROOF_SHEET=18,ROOF_PROJ=50,WALL_SHEET=18;
+const ROOF_SHEET=40,ROOF_PROJ=50,WALL_SHEET=40;   // cladding drawn 40 mm thick (profile depth allowance)
 /* clip an axis-aligned line to a convex polygon, then remove the opening intervals */
 function hatchConvex(B,P,dir,step,holes=[]){
   const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),lo=dir==='v'?Math.min(...xs):Math.min(...ys),hi=dir==='v'?Math.max(...xs):Math.max(...ys);
@@ -1299,8 +1299,16 @@ function drawCladding(B,M,V,ops,isSec){
       // barge flashing along the roof edge in the trim colour
       const xs=M.gable?[xl,M.W/2,xh]:[xl,xh];B.poly([...xs.map(x=>P(x,0,M.roofY(x)+ROOF_SHEET+20)),...xs.slice().reverse().map(x=>P(x,0,M.roofY(x)+ROOF_SHEET+20-TRIM))],'trim',tHex)}
   }else if(isSec){
-    if(rc)roofBand();
-    if(wc)for(const [x,out] of [[X.xhi,1],[X.xlo,-1]]){const x1=x+out*WALL_SHEET;B.poly([P(x,0,0),P(x1,0,0),P(x1,0,M.roofY(x)),P(x,0,M.roofY(x))],'cladc',wHex)}
+    /* structural section: the 40 mm cladding zone is always shown (white when no cladding has been chosen) and labelled */
+    const rh=rc?rHex:'#fff',wh=wc?wHex:'#fff',xs=M.gable?[xl,M.W/2,xh]:[xl,xh];
+    B.poly([...xs.map(x=>P(x,0,M.roofY(x)+ROOF_SHEET)),...xs.slice().reverse().map(x=>P(x,0,M.roofY(x)))],'cladc',rh);
+    for(const [x,out] of [[X.xhi,1],[X.xlo,-1]]){const x1=x+out*WALL_SHEET;B.poly([P(x,0,0),P(x1,0,0),P(x1,0,M.roofY(x)),P(x,0,M.roofY(x))],'cladc',wh)}
+    B.lay=prev;
+    const xr=M.gable?M.W*.2:M.W*.3,[rx,ry]=P(xr,0,M.roofY(xr)+ROOF_SHEET/2),[wx,wy]=P(X.xlo-WALL_SHEET/2,0,M.roofY(X.xlo)*.55);
+    const tag=(t,px,py,cands)=>{const q=placeText(B,cands,t,1.8,{c:'b',lay:'TAGS'});B.line(px,py,q.x+(q.a==='end'?.6:q.a==='start'?-.6:0),q.y-.6,'ar')};
+    const cx=X_(V.uf(M.W/2,0)),dr=Math.sign(cx-rx)||1,dw=Math.sign(cx-wx)||1,an=d=>d>0?'start':'end';
+    tag(`${rc?rc.name.toUpperCase()+' ':''}ROOF CLADDING (40 mm)`,rx,ry,[[8,16],[12,20],[6,24],[16,14]].map(([u,v])=>({x:rx+dr*u,y:ry+v,a:an(dr)})));
+    tag(`${wc?wc.name.toUpperCase()+' ':''}WALL CLADDING (40 mm)`,wx,wy,[[22,4],[22,-4],[26,9],[26,-9]].map(([u,v])=>({x:wx+dw*u,y:wy+v,a:an(dw)})));
   }
   B.lay=prev;return !!wc;
 }
@@ -1333,7 +1341,7 @@ function elevation(M,V,o={}){
   /* --- extents --- */
   let umin=1e9,umax=-1e9,ytop=0;
   for(const m of list)for(const P of projPolys(m,V))for(const q of P){umin=Math.min(umin,q[0]);umax=Math.max(umax,q[0]);if(q[1]>ytop)ytop=q[1]}
-  if(ROOF_CLAD[S.roofCladding]&&(o.arch||isSec))ytop=Math.max(ytop,(M.gable?M.roofY(M.W/2):M.roofY(M.ext.xhi+ROOF_PROJ))+ROOF_SHEET);
+  if((ROOF_CLAD[S.roofCladding]&&o.arch)||isSec)ytop=Math.max(ytop,(M.gable?M.roofY(M.W/2):M.roofY(M.ext.xhi+ROOF_PROJ))+ROOF_SHEET);
   /* --- footings (below ground, hidden) under the columns in this view --- */
   const inView=M.cols.filter(m=>isSec?m.frame===k-1:V.axis==='z'?m.frame===(V.dir>0?M.n-1:0):m.gx===V.wall);
   const feet=[],hasPad=M.pads.length>0;
@@ -1508,7 +1516,7 @@ function elevation(M,V,o={}){
       const P=paperPolys(m)[0],c=[P.reduce((s,p)=>s+p[0],0)/P.length,P.reduce((s,p)=>s+p[1],0)/P.length],{T,N,rot}=slopeAt(m.cx);
       const ext=Math.max(...P.map(p=>(p[0]-c[0])*T[0]+(p[1]-c[1])*T[1])),w=tw('P1',sz),cands=[];
       const up=Math.max(...P.map(p=>(p[0]-c[0])*N[0]+(p[1]-c[1])*N[1]));
-      for(const lift of [gap+h/2,gap+h/2+.8])for(const s of [1,-1])for(const along of [.5+w/2,.5+w/2+1.5])cands.push(at(c[0]+N[0]*(up+lift)+s*T[0]*along,c[1]+N[1]*(up+lift)+s*T[1]*along,rot,sz));
+      for(const lift of [gap+h/2,gap+h/2+.8])for(const s of [1,-1])for(const along of [.5+w/2,.5+w/2+1.5])cands.push(at(c[0]+N[0]*(up+lift+ROOF_SHEET/SCALE)+s*T[0]*along,c[1]+N[1]*(up+lift+ROOF_SHEET/SCALE)+s*T[1]*along,rot,sz));
       for(const lift of [0,.6,-.4,1.2])for(const s of [1,-1])cands.push(at(c[0]+s*T[0]*(ext+gap+w/2)+N[0]*lift,c[1]+s*T[1]*(ext+gap+w/2)+N[1]*lift,rot,sz));
       tag(B,cands,'P1',sz);
     }
@@ -1522,7 +1530,7 @@ function elevation(M,V,o={}){
     }
     for(const m of list.filter(q=>(q.k==='girt'||q.k==='eave'||q.k==='post')&&isCut(q))){
       const b=bbOf(paperPolys(m).flat()),w=tw(m.tag,sz),cy=(b.y0+b.y1)/2,inR=uMid>b.x1,cands=[];
-      for(const ex of [0,M.col.d/SCALE+.3])for(const dy of [0,.8,-.8,1.6,-1.6])for(const s of [1,-1]){const toR=s>0?inR:!inR;if(ex&&!(s>0))continue;cands.push(at(toR?b.x1+gap+ex+w/2:b.x0-gap-ex-w/2,cy+dy,0,sz))}
+      for(const ex of [0,M.col.d/SCALE+.3])for(const dy of [0,.8,-.8,1.6,-1.6])for(const s of [1,-1]){const toR=s>0?inR:!inR;if(ex&&!(s>0))continue;const cl=toR!==inR?WALL_SHEET/SCALE:0;cands.push(at(toR?b.x1+gap+ex+cl+w/2:b.x0-gap-ex-cl-w/2,cy+dy,0,sz))}   // outside: clear of the 40 mm wall cladding
       tag(B,cands,m.tag,sz);
     }
     for(const f of feet){
