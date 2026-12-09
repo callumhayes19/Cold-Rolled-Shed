@@ -4679,7 +4679,10 @@ function punchSvg(g){const d=g.sec.d||250,L=g.len,near=g.punch.filter(h=>h.x<L/2
   o+=`<rect x="${xL}" y="${y0}" width="${xR-xL}" height="${y1-y0}" fill="#f4f4f2" stroke="#111" stroke-width=".8"/>`;
   o+=`<line x1="${xL-6}" x2="${xR+6}" y1="${Y(0)}" y2="${Y(0)}" stroke="#c8102e" stroke-dasharray="6 2 1 2" stroke-width=".5"/>`;
   if(zB){const bx=35+(zA+gap/2)*k,m=(y0+y1)/2;
-    o+=`<path d="M${bx} ${y0-7}V${m-7}l4 3l-8 8l4 3V${y1+7}" fill="none" stroke="#111" stroke-width=".6"/>`}
+    /* two break lines with the member blanked out (white) between them */
+    const zz=x=>`M${x} ${y0-7}V${m-7}l4 3l-8 8l4 3V${y1+7}`,bk=x=>`${x} ${y0-7} ${x} ${m-7} ${x+4} ${m-4} ${x-4} ${m+4} ${x} ${m+7} ${x} ${y1+7}`,w=9;
+    o+=`<polygon points="${bk(bx-w)} ${bk(bx+w).split(' ').reduce((r,v,i,a)=>i%2?r:[a[i]+' '+a[i+1],...r],[]).join(' ')}" fill="#fff" stroke="none"/>`;
+    o+=`<path d="${zz(bx-w)}${zz(bx+w)}" fill="none" stroke="#111" stroke-width=".6"/>`}
   /* overall length dimension */
   const yd=y1+40;o+=`<g stroke="#333" stroke-width=".5"><line x1="${xL}" x2="${xL}" y1="${y1+3}" y2="${yd+3}"/><line x1="${xR}" x2="${xR}" y1="${y1+3}" y2="${yd+3}"/><line x1="${xL}" x2="${xR}" y1="${yd}" y2="${yd}"/><line x1="${xL-3}" x2="${xL+3}" y1="${yd+3}" y2="${yd-3}"/><line x1="${xR-3}" x2="${xR+3}" y1="${yd+3}" y2="${yd-3}"/></g><text x="${(xL+xR)/2}" y="${yd-2}" text-anchor="middle" font-weight="bold">${L} OVERALL</text>`;
   o+=`<text x="${X(0)}" y="${y0-20}" font-weight="bold">END A (${esc(g.endA.toUpperCase())})</text>`;if(zB)o+=`<text x="${X(L)}" y="${y0-20}" text-anchor="end" font-weight="bold">END B (${esc(g.endB.toUpperCase())})</text>`;
