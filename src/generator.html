@@ -904,7 +904,7 @@ function build(){enforceOverall();syncFrames();
     };
     /* ---- APB apex brackets ---- */
     const apex=(ab,i,st)=>{
-      const a=segs[0],b=segs[1],La=mm(Math.max(...ab.raf.map(r=>r.at))+35),sfa=a.s1-La,sfb=b.s0+La;
+      const a=segs[0],b=segs[1],La=mm(Math.max(...ab.raf.map(r=>r.at))+45),sfa=a.s1-La,sfb=b.s0+La;
       const peak=[W/2,hAt(W/2)],bc=a.bot(a.s1);
       let poly=[peak,b.top(sfb),b.bot(sfb),[W/2,bc[1]],a.bot(sfa),a.top(sfa)];
       let holes=[...ab.raf.map(r=>a.axis(a.s1-mm(r.at),mm(r.off))),...ab.raf.map(r=>b.axis(b.s0+mm(r.at),mm(r.off)))];
