@@ -974,7 +974,7 @@ const holeTxt=hs=>{if(!hs.length)return'';const g={};for(const h of hs){const k=
 const END_A={base:1,'eave end':1,'low end':1};
 function punchOf(g,M){if(!g.holes.length)return{endA:'',endB:'',punch:[]};
   const col=g.role==='col',endA=col?'base':M.gable?'eave end':'low end',endB=col?'top':M.gable?'apex end':'high end';
-  const punch=g.holes.map(h=>({x:END_A[h.end]?h.at:g.len-h.at,y:h.off,dia:h.dia,face:h.face||'web'})).sort((a,b)=>a.x-b.x||a.y-b.y);
+  const punch=g.holes.map(h=>({x:END_A[h.end]?h.at:g.len-h.at,y:h.off,dia:h.dia,face:h.face||'web',br:h.br||''})).sort((a,b)=>a.x-b.x||a.y-b.y);
   return{endA,endB,punch}}
 /* purlin / girt fixings — Metalcraft fixings table (screws per connection to a cold formed support):
    single span fixS, lapped fixL. Used by the parts list and sent to the 3D model so both count the same. */
@@ -1008,11 +1008,11 @@ function partsList(M,doc){
       /* base: SED baseplate bracket(s); knee: haunch bracket — column holes from the bracket top, which sits a fixed height
          above the rafter's top corner at the column face (as in the standard detail) */
       const base=connFor('base',m.sec,pitch),side=m.gx||(m.x>M.W/2?'A':'B'),pos=M.gable||side==='B'?'lower':'upper',knee=connFor('haunch',m.sec,pitch,pos),holes=[];
-      if(base)holes.push({end:'base',at:35,off:-base.boltCrs/2,dia:base.dia,face:'web'},{end:'base',at:35,off:base.boltCrs/2,dia:base.dia,face:'web'});
+      if(base)holes.push({end:'base',at:35,off:-base.boltCrs/2,dia:base.dia,face:'web',br:base.mark+' base cleat'},{end:'base',at:35,off:base.boltCrs/2,dia:base.dia,face:'web',br:base.mark+' base cleat'});
       if(knee){const rf=M.mem.find(r=>r.k==='raf'&&r.frame===m.frame&&(M.gable?r.seg===(side==='B'?0:1):true));
         const cy=rf?(side==='B'?rf.polys[0][0][1]:rf.polys[0][1][1]):m.len,plateTop=cy+knee.plateTopAboveRafterTop,drop=Math.round(m.len-plateTop);
         if(Math.abs(drop)>5){const msg=`${side==='A'&&!M.gable?'High-side':M.gable?'Portal':'Low-side'} column tops are ${Math.abs(drop)} mm ${drop>0?'above':'below'} the ${knee.mark} bracket top (flush in the standard detail) — the column length and the holes from the top need checking against the detail.`;if(!notes.includes(msg))notes.push(msg)}
-        for(const h of knee.col){const at=drop+h.at;holes.push({end:'top',at,off:h.off,dia:h.dia,face:'web'});
+        for(const h of knee.col){const at=drop+h.at;holes.push({end:'top',at,off:h.off,dia:h.dia,face:'web',br:knee.mark+' haunch bracket'});
           if(at<h.dia){const msg=`${knee.mark}: the top bolt holes fall ${at<0?'above the column top':`only ${at} mm from the column top`} — lengthen the columns to the bracket top (as in the standard detail) before ordering.`;if(!notes.includes(msg))notes.push(msg)}}}
       for(let k=0;k<q;k++)piece({tag:m.tag,role:'col',desc:m.double?'Portal column (one C of a back-to-back pair)':'Portal column',sec:m.sec,len:m.len,holes,where:`GL-${m.frame+1} / ${side}`});
       if(base){bump('Brackets',`${base.mark} — ${base.t} mm SED baseplate bracket, ${base.L} long`,q);bump('Bolts',`${base.bolt} 8.8/S bolt, nut and washers`,2);bump('Anchors',base.anchor,2*q)}
@@ -1023,7 +1023,7 @@ function partsList(M,doc){
     }else if(m.k==='raf'){
       const gable=M.gable,holes=[],ends=gable?(m.seg===0?['knee','apex']:['apex','knee']):['knee','kneeUp'];
       const kL=connFor('haunch',m.sec,pitch,'lower'),kU=connFor('haunch',m.sec,pitch,'upper'),ap=connFor('apex',m.sec,pitch);
-      ends.forEach((e,ei)=>{const c=e==='knee'?kL:e==='kneeUp'?kU:ap,end=(e==='apex'?'apex end':gable?'eave end':ei===0?'low end':'high end');if(c)for(const h of c.raf)holes.push({end,at:h.at,off:h.off,dia:h.dia,face:'web'})});
+      ends.forEach((e,ei)=>{const c=e==='knee'?kL:e==='kneeUp'?kU:ap,end=(e==='apex'?'apex end':gable?'eave end':ei===0?'low end':'high end');if(c)for(const h of c.raf)holes.push({end,at:h.at,off:h.off,dia:h.dia,face:'web',br:c.mark+(e==='apex'?' apex bracket':' haunch bracket')})});
       if(m.len>maxL)notes.push(`GL-${m.frame+1} rafter is ${Math.round(m.len)} mm — longer than ${maxL} mm, so it needs a splice (add a splice connection to the library).`);
       for(let k=0;k<q;k++)piece({tag:m.tag,role:'raf',desc:m.double?'Portal rafter (one C of a back-to-back pair)':'Portal rafter',sec:m.sec,len:m.len,holes,where:`GL-${m.frame+1}${gable?(m.seg===0?' B side':' A side'):''}`});
       if(gable&&m.seg===0){if(ap){bump('Brackets',`${ap.mark} — 3 mm apex bracket plate, ${ap.pitch}°`,q);bump('Bolts',`${ap.bolt} 8.8/S bolt, nut and washers`,ap.bolts)}else bump('Pending connections',`Apex connection, ${m.sec.name}, ${pitch}° roof (joints)`,1)}

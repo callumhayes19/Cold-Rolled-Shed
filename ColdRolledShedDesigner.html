@@ -3078,7 +3078,7 @@ const holeTxt=hs=>{if(!hs.length)return'';const g={};for(const h of hs){const k=
 const END_A={base:1,'eave end':1,'low end':1};
 function punchOf(g,M){if(!g.holes.length)return{endA:'',endB:'',punch:[]};
   const col=g.role==='col',endA=col?'base':M.gable?'eave end':'low end',endB=col?'top':M.gable?'apex end':'high end';
-  const punch=g.holes.map(h=>({x:END_A[h.end]?h.at:g.len-h.at,y:h.off,dia:h.dia,face:h.face||'web'})).sort((a,b)=>a.x-b.x||a.y-b.y);
+  const punch=g.holes.map(h=>({x:END_A[h.end]?h.at:g.len-h.at,y:h.off,dia:h.dia,face:h.face||'web',br:h.br||''})).sort((a,b)=>a.x-b.x||a.y-b.y);
   return{endA,endB,punch}}
 /* purlin / girt fixings — Metalcraft fixings table (screws per connection to a cold formed support):
    single span fixS, lapped fixL. Used by the parts list and sent to the 3D model so both count the same. */
@@ -3112,11 +3112,11 @@ function partsList(M,doc){
       /* base: SED baseplate bracket(s); knee: haunch bracket — column holes from the bracket top, which sits a fixed height
          above the rafter's top corner at the column face (as in the standard detail) */
       const base=connFor('base',m.sec,pitch),side=m.gx||(m.x>M.W/2?'A':'B'),pos=M.gable||side==='B'?'lower':'upper',knee=connFor('haunch',m.sec,pitch,pos),holes=[];
-      if(base)holes.push({end:'base',at:35,off:-base.boltCrs/2,dia:base.dia,face:'web'},{end:'base',at:35,off:base.boltCrs/2,dia:base.dia,face:'web'});
+      if(base)holes.push({end:'base',at:35,off:-base.boltCrs/2,dia:base.dia,face:'web',br:base.mark+' base cleat'},{end:'base',at:35,off:base.boltCrs/2,dia:base.dia,face:'web',br:base.mark+' base cleat'});
       if(knee){const rf=M.mem.find(r=>r.k==='raf'&&r.frame===m.frame&&(M.gable?r.seg===(side==='B'?0:1):true));
         const cy=rf?(side==='B'?rf.polys[0][0][1]:rf.polys[0][1][1]):m.len,plateTop=cy+knee.plateTopAboveRafterTop,drop=Math.round(m.len-plateTop);
         if(Math.abs(drop)>5){const msg=`${side==='A'&&!M.gable?'High-side':M.gable?'Portal':'Low-side'} column tops are ${Math.abs(drop)} mm ${drop>0?'above':'below'} the ${knee.mark} bracket top (flush in the standard detail) — the column length and the holes from the top need checking against the detail.`;if(!notes.includes(msg))notes.push(msg)}
-        for(const h of knee.col){const at=drop+h.at;holes.push({end:'top',at,off:h.off,dia:h.dia,face:'web'});
+        for(const h of knee.col){const at=drop+h.at;holes.push({end:'top',at,off:h.off,dia:h.dia,face:'web',br:knee.mark+' haunch bracket'});
           if(at<h.dia){const msg=`${knee.mark}: the top bolt holes fall ${at<0?'above the column top':`only ${at} mm from the column top`} — lengthen the columns to the bracket top (as in the standard detail) before ordering.`;if(!notes.includes(msg))notes.push(msg)}}}
       for(let k=0;k<q;k++)piece({tag:m.tag,role:'col',desc:m.double?'Portal column (one C of a back-to-back pair)':'Portal column',sec:m.sec,len:m.len,holes,where:`GL-${m.frame+1} / ${side}`});
       if(base){bump('Brackets',`${base.mark} — ${base.t} mm SED baseplate bracket, ${base.L} long`,q);bump('Bolts',`${base.bolt} 8.8/S bolt, nut and washers`,2);bump('Anchors',base.anchor,2*q)}
@@ -3127,7 +3127,7 @@ function partsList(M,doc){
     }else if(m.k==='raf'){
       const gable=M.gable,holes=[],ends=gable?(m.seg===0?['knee','apex']:['apex','knee']):['knee','kneeUp'];
       const kL=connFor('haunch',m.sec,pitch,'lower'),kU=connFor('haunch',m.sec,pitch,'upper'),ap=connFor('apex',m.sec,pitch);
-      ends.forEach((e,ei)=>{const c=e==='knee'?kL:e==='kneeUp'?kU:ap,end=(e==='apex'?'apex end':gable?'eave end':ei===0?'low end':'high end');if(c)for(const h of c.raf)holes.push({end,at:h.at,off:h.off,dia:h.dia,face:'web'})});
+      ends.forEach((e,ei)=>{const c=e==='knee'?kL:e==='kneeUp'?kU:ap,end=(e==='apex'?'apex end':gable?'eave end':ei===0?'low end':'high end');if(c)for(const h of c.raf)holes.push({end,at:h.at,off:h.off,dia:h.dia,face:'web',br:c.mark+(e==='apex'?' apex bracket':' haunch bracket')})});
       if(m.len>maxL)notes.push(`GL-${m.frame+1} rafter is ${Math.round(m.len)} mm — longer than ${maxL} mm, so it needs a splice (add a splice connection to the library).`);
       for(let k=0;k<q;k++)piece({tag:m.tag,role:'raf',desc:m.double?'Portal rafter (one C of a back-to-back pair)':'Portal rafter',sec:m.sec,len:m.len,holes,where:`GL-${m.frame+1}${gable?(m.seg===0?' B side':' A side'):''}`});
       if(gable&&m.seg===0){if(ap){bump('Brackets',`${ap.mark} — 3 mm apex bracket plate, ${ap.pitch}°`,q);bump('Bolts',`${ap.bolt} 8.8/S bolt, nut and washers`,ap.bolts)}else bump('Pending connections',`Apex connection, ${m.sec.name}, ${pitch}° roof (joints)`,1)}
@@ -4646,8 +4646,8 @@ function partsCsvText(){const P=currentParts();if(!P)return'';const d={...DOC_DE
   rows.push(['Mark','Description','Section','Grade','Coating','Length (mm)','Qty','Holes','kg/m','kg each','kg total','Location']);
   for(const g of P.parts)rows.push([g.mark,g.desc,g.sec.name,g.grade,g.coat,g.len,g.qty,g.holeText,(g.sec.kg||0).toFixed(2),g.kgEach.toFixed(2),g.kgTotal.toFixed(1),g.where]);
   const pm=P.parts.filter(g=>g.punch&&g.punch.length);
-  if(pm.length){rows.push([],['Punch schedule — X along the member from End A, Y across the web from the web centreline (+ towards the rafter top flange / column inside face)'],['Mark','Section','Length (mm)','Qty','End A','Hole','X from End A (mm)','Y from web CL (mm)','Dia (mm)','Face']);
-    for(const g of pm)g.punch.forEach((h,i)=>rows.push([g.mark,g.sec.name,g.len,g.qty,g.endA,i+1,h.x,h.y,h.dia,h.face]))}
+  if(pm.length){rows.push([],['Punch schedule — X along the member from End A, Y across the web from the web centreline (+ towards the rafter top flange / column inside face)'],['Mark','Section','Length (mm)','Qty','End A','Hole','X from End A (mm)','Y from web CL (mm)','Dia (mm)','Face','For']);
+    for(const g of pm)g.punch.forEach((h,i)=>rows.push([g.mark,g.sec.name,g.len,g.qty,g.endA,i+1,h.x,h.y,h.dia,h.face,h.br]))}
   rows.push([],['Brackets, bolts, anchors and screws'],['Group','Item','Qty','Unit']);
   for(const h of P.hardware)rows.push([h.group,h.spec,h.qty,h.unit]);
   rows.push([],['Totals by section'],['Section','Grade','Coating','Pieces','Metres','kg']);
@@ -4672,23 +4672,25 @@ function printParts(){const P=currentParts();if(!P)return;const d={...DOC_DEFAUL
    with running X dimensions from End A, and the exact hole table */
 function punchSvg(g){const d=g.sec.d||250,ends=[],L=g.len,near=g.punch.filter(h=>h.x<L/2),far=g.punch.filter(h=>h.x>=L/2);
   const zA=near.length?Math.max(...near.map(h=>h.x))+120:0,zB=far.length?L-Math.min(...far.map(h=>h.x))+120:0,gap=160,k=.42;
-  const W=(zA+zB+gap)*k+70,H=d*k+70,X=x=>35+(x<L/2?x:zA+gap+(x-(L-zB)))*k,Y=y=>28+(d/2-y)*k,y0=Y(d/2),y1=Y(-d/2);
+  const W=(zA+zB+gap)*k+70,H=d*k+80,X=x=>35+(x<L/2?x:zA+gap+(x-(L-zB)))*k,Y=y=>38+(d/2-y)*k,y0=Y(d/2),y1=Y(-d/2);
   let o=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="${W.toFixed(0)}" style="max-width:100%;font:8px Arial">`;
   const seg=(a,b)=>o+=`<rect x="${X(a)}" y="${y0}" width="${X(b)-X(a)}" height="${y1-y0}" fill="#f4f4f2" stroke="#111" stroke-width=".8"/>`;
   if(zA)seg(0,zA);if(zB)seg(L-zB,L);
   const bx=35+zA*k+gap*k/2;o+=`<path d="M${bx-8} ${y0-4}l6 ${(y1-y0)/2}l-4 4l6 ${(y1-y0)/2}" fill="none" stroke="#111" stroke-width=".6"/><text x="${bx}" y="${y1+12}" text-anchor="middle">${L} OVERALL</text>`;
   o+=`<line x1="${X(0)}" x2="${X(zA||L)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#c8102e" stroke-dasharray="6 2 1 2" stroke-width=".5"/>`;
   if(zB)o+=`<line x1="${X(L-zB)}" x2="${X(L)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#c8102e" stroke-dasharray="6 2 1 2" stroke-width=".5"/>`;
-  o+=`<text x="${X(0)}" y="${y0-16}" font-weight="bold">END A (${esc(g.endA.toUpperCase())})</text>`;if(zB)o+=`<text x="${X(L)}" y="${y0-16}" text-anchor="end" font-weight="bold">END B (${esc(g.endB.toUpperCase())})</text>`;
+  o+=`<text x="${X(0)}" y="${y0-20}" font-weight="bold">END A (${esc(g.endA.toUpperCase())})</text>`;if(zB)o+=`<text x="${X(L)}" y="${y0-20}" text-anchor="end" font-weight="bold">END B (${esc(g.endB.toUpperCase())})</text>`;
   const xs=[...new Set(g.punch.map(h=>h.x))].sort((a,b)=>a-b);
   for(const h of g.punch)o+=`<circle cx="${X(h.x)}" cy="${Y(h.y)}" r="${Math.max(2,h.dia/2*k)}" fill="#fff" stroke="#111" stroke-width=".8"/>`;
   xs.forEach((x,i)=>{const xx=X(x);o+=`<line x1="${xx}" x2="${xx}" y1="${y1+2}" y2="${y1+24}" stroke="#555" stroke-width=".4"/><text transform="translate(${xx+3} ${y1+24}) rotate(-90)" font-size="7.5">${x}</text>`});
+  const grp={};for(const h of g.punch)if(h.br)(grp[h.br]??=[]).push(h.x);
+  for(const [br,xx] of Object.entries(grp)){const a=X(Math.min(...xx)),b=X(Math.max(...xx)),yy=y0-5;o+=`<path d="M${a} ${yy+3}V${yy}H${b}V${yy+3}" fill="none" stroke="#c8102e" stroke-width=".6"/><text x="${(a+b)/2}" y="${yy-2}" text-anchor="middle" fill="#c8102e" font-size="7.5">${esc(br.split(' ')[0])}</text>`}
   const ys=[...new Set(g.punch.map(h=>h.y))].sort((a,b)=>b-a);ys.forEach(y=>{o+=`<text x="${X(0)-3}" y="${Y(y)+3}" text-anchor="end" font-size="7.5">${y>0?'+':''}${y}</text>`});
   return o+'</svg>'}
 function punchHtml(P){const pm=P.parts.filter(g=>g.punch&&g.punch.length);if(!pm.length)return'';
-  return`<h2 style="break-before:page">Punch schedule (holes for the roll former)</h2><p class="sum">X = along the member from End A (column base / rafter eave or low end). Y = across the web from the web centreline, + towards the rafter top flange or the column's inside face. All holes punched in the web. Positions are the dimensioned values from the standard connection details — do not scale.</p>
+  return`<h2 style="break-before:page">Punch schedule (holes for the roll former)</h2><p class="sum">X = along the member from End A (column base / rafter eave or low end). Y = across the web from the web centreline, + towards the rafter top flange or the column's inside face. All holes punched in the web. These are the holes in the C sections that the bracket bolts pass through — the brackets themselves come pre-drilled to the standard details; the bracket each hole group is for is marked in red. Positions are the dimensioned values from the standard connection details — do not scale.</p>
    ${pm.map(g=>`<div class="pm"><h3>${esc(g.mark)} — ${esc(g.desc)} · ${esc(g.sec.name)} · ${g.len} long · qty ${g.qty}</h3>${punchSvg(g)}
-    <table class="pt"><thead><tr><th>Hole</th><th>X from End A</th><th>Y from web CL</th><th>Ø</th></tr></thead><tbody>${g.punch.map((h,i)=>`<tr><td>${i+1}</td><td>${h.x}</td><td>${h.y>0?'+':''}${h.y}</td><td>${h.dia}</td></tr>`).join('')}</tbody></table></div>`).join('')}`}
+    <table class="pt"><thead><tr><th>Hole</th><th>X from End A</th><th>Y from web CL</th><th>Ø</th><th>For</th></tr></thead><tbody>${g.punch.map((h,i)=>`<tr><td>${i+1}</td><td>${h.x}</td><td>${h.y>0?'+':''}${h.y}</td><td>${h.dia}</td><td>${esc(h.br)}</td></tr>`).join('')}</tbody></table></div>`).join('')}`}
 function initParts(){$('partsCsv').onclick=downloadPartsCsv;$('partsPdf').onclick=printParts}
 
 
