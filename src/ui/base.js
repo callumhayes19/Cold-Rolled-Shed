@@ -22,6 +22,9 @@ const num=(k,label,min,max,step,R)=>`<div><label for="m_${k}">${label}</label><i
 const sel=(k,label,list,R,wide,t='txt')=>`<div${wide?' class="wide"':''}><label for="m_${k}">${label}</label><select id="m_${k}" data-k="${k}" data-t="${t}">${opt(list,R[k])}</select></div>`;
 /* lengths are stored in metres (shared with the 3D model) and shown in millimetres, like the timber pole designer */
 const numMM=(k,label,min,max,step,R)=>`<div><label for="m_${k}">${label}</label><input type="number" id="m_${k}" data-k="${k}" data-t="mm" min="${min*1000}" max="${max*1000}" step="${step}" value="${Math.round(R[k]*1000)}"></div>`;
+/* COLORSTEEL colour pick: select plus a swatch of the chosen colour */
+const colSel=(k,label,R,part)=>{const hex=cladHex(R,part),dis=(part==='roof'||part==='wall')&&R[part+'Material']==='zincalume';
+  return`<div><label for="m_${k}">${label}</label><div class="colpick"><i style="background:${hex}"></i><select id="m_${k}" data-k="${k}" data-t="txt"${dis?' disabled':''}>${opt([['','— not chosen —'],...CS_CHART.map(c=>[c[0],c[0]])],R[k])}</select></div></div>`};
 const chk=(k,label,R)=>`<label class="wide" style="font-weight:500"><input type="checkbox" id="m_${k}" data-k="${k}" data-t="chk"${R[k]?' checked':''}> ${label}</label>`;
 const modelR=()=>stripPriv(normalise(STATE.raw));
 function buildForm(){
@@ -67,8 +70,14 @@ function buildForm(){
      +fnum('pad','F1 — footing width (mm)',300,3000,50)+fnum('depth','F1 — footing depth below datum (mm)',200,3000,50)
      +`<div><label for="f_shape">F1 — footing shape</label><select id="f_shape" data-f="shape" data-t="txt">${opt(SHARED_OPTIONS.shape,F.shape)}</select></div><p class="note wide">Slab edges align with the overall external dimensions (outside girt faces). F1 sits beneath each main portal column only.</p>`)
   + sec('windows','Windows',opCards('windows','window','Window')+`<div class="row wide"><button type="button" data-opadd="windows">+ Add window</button></div><p class="note wide">Each window has independent wall, bay, size, sill height and offset.</p>`)
-  + sec('clad','Cladding',sel('roofCladding','Roof cladding',SHARED_OPTIONS.roofCladding,R,true)+sel('wallCladding','Wall cladding',SHARED_OPTIONS.wallCladding,R,true)+chk('bargeFlashing','Show perimeter barge / edge flashing (all four roof edges)',R)
-     +`<p class="note wide">Corrugated is Metalcraft Corrugate (76 mm pitch, 18 mm deep, 760 cover, 8° minimum roof pitch); trapezoidal is schematic. Roof sheets sit on the purlin crown line; wall sheets sit outside the girts and leave openings clear. Cladding is drawn on the elevations and section.</p>`)
+  + sec('clad','Cladding',sel('roofCladding','Roof cladding',SHARED_OPTIONS.roofCladding,R,true)+sel('wallCladding','Wall cladding',SHARED_OPTIONS.wallCladding,R,true)
+     +sel('roofMaterial','Roof sheet finish',CLAD_MATS,R)+sel('wallMaterial','Wall sheet finish',CLAD_MATS,R)
+     +colSel('roofColour','Roof colour',R,'roof')+colSel('wallColour','Wall colour',R,'wall')
+     +colSel('trimColour','Flashings &amp; trim',R,'trim')+colSel('doorColour','Roller &amp; PA doors',R,'door')
+     +sel('cladGauge','Sheet thickness (BMT)',[['0.40','0.40 mm'],['0.55','0.55 mm']],R)
+     +`<div class="wide clsw">${CS_CHART.map(c=>`<b title="${c[0]}" style="background:${c[1]}"></b>`).join('')}</div>`
+     +chk('bargeFlashing','Show perimeter barge / edge flashing (all four roof edges)',R)
+     +`<p class="note wide">Corrugated is Metalcraft Corrugate (76 mm pitch, 18 mm deep, 760 cover, 8° minimum roof pitch); trapezoidal is schematic. Roof sheets sit on the purlin crown line; wall sheets sit outside the girts and leave openings clear. Colours are shown on the architectural elevations, the section and the 3D model; the structural elevations show the framing only.</p>`)
   + sec('brace','Cross bracing',chk('brace','Strap bracing — 50 × 0.95 strap, 6-14g tek screws each end',R)+(R.brace?braceGrid:'')+`<p class="note wide">Tick X-bracing for each side-wall and roof-slope bay. Straps run over the outside column face or the top rafter face, fixed with 6-14g tek screws each end and tensioned; the design check doubles them where one strap is not enough.</p>`);
 
   const commit=(R2,manual)=>{if(manual)setAuto(false);STATE.raw=stripPriv(autoApply(R2));STATE.source='settings panel';markDirty();sendSettingsToModel();render()};
@@ -149,7 +158,10 @@ function setSnapshot(url,src,key='snapshot'){
   };img.onerror=()=>snapNote('That file could not be read as an image.');img.src=url;
 }
 /* settings pass between the two files unchanged (the 3D-only 'vis' layer state stays in the generator) */
-function fromModel(o){return stripPriv(clone(o))}
+/* settings the 3D model does not hold (cladding finish and colours): kept from the app's copy when the model echoes its settings back */
+const APP_ONLY_KEYS=['roofMaterial','wallMaterial','roofColour','wallColour','trimColour','doorColour','cladGauge'];
+function fromModel(o){const r=clone(o);for(const k of ['roofHex','wallHex','trimHex'])delete r[k];
+  for(const k of APP_ONLY_KEYS)if(STATE.raw&&Object.prototype.hasOwnProperty.call(STATE.raw,k))r[k]=STATE.raw[k];return stripPriv(r)}
 function toModel(raw){return stripPriv(normalise(raw))}
 let snapTimer=null;
 const wantCladShot=()=>{const R=STATE.raw||{};return(R.wallCladding&&R.wallCladding!=='none')||(R.roofCladding&&R.roofCladding!=='none')||['doors','rollers','windows'].some(k=>(R[k]||[]).some(o=>o.enabled!==false))};

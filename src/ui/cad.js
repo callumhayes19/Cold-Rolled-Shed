@@ -11,7 +11,7 @@
    The step panel on the left does the main building; everything here edits the same
    settings, so the 3D model, drawings, kitset and quote follow every change.
    ===================================================================== */
-const CAD={view:'3d',tool:'select',sel:null,vb:{},lv:null,meas:null,drag:null};
+const CAD={view:'3d',tool:'select',sel:null,vb:{},lv:null,meas:null,drag:null,arch:(()=>{try{return!!sessionStorage.getItem('cr-arch')}catch(e){return false}})()};
 const PLAN_VIEWS=new Set(['setout','found','roof']),ELEV_VIEWS=new Set(['A','B','GL1','GLN']);
 const KIND_NAME={col:'Portal column',raf:'Rafter',pur:'Roof purlin',eave:'Eaves purlin',girt:'Wall girt',post:'Post / jamb / mullion',slab:'Concrete slab'};
 const WALL_OF={A:'right',B:'left',GL1:'front',GLN:'rear'},WALL_LETTER={right:'A',left:'B',front:'GL1',rear:'GLN'};
@@ -49,7 +49,8 @@ function toolbar(){const v=CAD.view,S=CAD.S||curS(),M=CAD.lv&&CAD.lv.M,b=(id,lab
   if(v!=='3d'){h+=`<span class="tgrp">${b('select','Select',CAD.tool==='select','V')}${b('measure','Measure',CAD.tool==='measure','M')}${PLAN_VIEWS.has(v)?b('bay','Bays',CAD.tool==='bay','G','Drag a gridline to change the bay lengths'):''}</span>`;
     h+=`<span class="tgrp">${b('zout','−')}${b('zin','+')}${b('fit','Fit',false,'F')}</span>`}
   if(v==='setout'||ELEV_VIEWS.has(v)){const n=girtRows(S);h+=`<span class="tgrp"><span class="note">Girts ${n} rows</span>${b('girt-','− row',false,'','One girt row fewer on every wall (wider spacing)')}${b('girt+','+ row',false,'','One more girt row on every wall (closer spacing)')}</span>`;
-    h+=`<span class="tgrp">${b('braceAll','Brace end bays',false,'','Wall and roof strap braces in the two end bays (the standard layout)')}</span>`}
+    h+=`<span class="tgrp">${b('braceAll','Brace end bays',false,'','Wall and roof strap braces in the two end bays (the standard layout)')}</span>`;
+    if(ELEV_VIEWS.has(v)&&hasCladding(S))h+=`<span class="tgrp seg">${b('struct','Framing',!CAD.arch,'','Structural elevation: frames, girts and braces')}${b('arch','Cladding',!!CAD.arch,'','Architectural elevation: cladding, colours, doors and windows')}</span>`}
   if(v==='roof'){h+=`<span class="tgrp"><span class="note">Purlins ${M?purRows(M):''} rows / slope</span>${b('pur-','− row')}${b('pur+','+ row')}</span><span class="tgrp">${b('braceAll','Brace end bays')}</span>`}
   if(v==='found'){const F=S.foundation;h+=`<span class="tgrp"><label class="note" style="margin:0;display:flex;gap:5px;align-items:center;font-weight:500"><input type="checkbox" data-t="pads"${F.show?' checked':''}> Pad footings</label><label class="note" style="margin:0 0 0 8px;display:flex;gap:5px;align-items:center;font-weight:500"><input type="checkbox" data-t="slab"${F.showSlab?' checked':''}> Slab</label></span>`}
   if(v==='section'){const n=S.bays.length+1;h+=`<span class="tgrp"><span class="note">Looking at</span><select data-t="grid">${Array.from({length:Math.max(1,n-2)},(_,i)=>`<option value="${i+2}"${(CAD.grid||2)===i+2?' selected':''}>GL-${i+2}</option>`).join('')}</select><label class="note" style="margin:0 0 0 8px;display:flex;gap:5px;align-items:center;font-weight:500"><input type="checkbox" data-t="beyond"${CAD.beyond?' checked':''}> Framing beyond</label></span>`}
@@ -66,6 +67,7 @@ function toolAct(t,el){const S=curS();
   if(t==='pur+'||t==='pur-')return setPurRows(t==='pur+'?1:-1);
   if(t==='braceAll'){const R2=modelR();R2.brace=true;R2.braceBays={};applyR(R2);return}
   if(t==='pads'||t==='slab'){const R2=modelR();R2.foundation={...R2.foundation,[t==='pads'?'show':'showSlab']:el.checked};applyR(R2);return}
+  if(t==='arch'||t==='struct'){CAD.arch=t==='arch';try{sessionStorage.setItem('cr-arch',CAD.arch?'1':'')}catch(e){}cadRefresh();return}
   if(t==='grid'){CAD.grid=+el.value;$('secGrid').value=el.value;cadRefresh();return}
   if(t==='beyond'){CAD.beyond=el.checked;$('beyond').checked=el.checked;cadRefresh();return}}
 
@@ -84,7 +86,7 @@ function cadRefresh(){if(!$('toolbar'))return;
   const is3d=CAD.view==='3d';$('modelWorkspace').style.visibility=is3d?'visible':'hidden';$('cad').hidden=is3d;$('cadHint').textContent=VIEW_HINT[CAD.view]||'';
   CAD.S=curS();
   if(!is3d&&document.body.classList.contains('tab-model')){
-    try{CAD.lv=liveView(CAD.S,CAD.view,{doc:STATE.doc,grid:CAD.grid||+$('secGrid').value||2,beyond:CAD.beyond})}catch(err){console.error(err);$('cad').innerHTML=`<div class="warnitem" style="margin:20px">${esc(err.message)}</div>`;toolbar();return}
+    try{CAD.lv=liveView(CAD.S,CAD.view,{doc:STATE.doc,grid:CAD.grid||+$('secGrid').value||2,beyond:CAD.beyond,arch:CAD.arch&&hasCladding(CAD.S)})}catch(err){console.error(err);$('cad').innerHTML=`<div class="warnitem" style="margin:20px">${esc(err.message)}</div>`;toolbar();return}
     drawCad()}
   else if(is3d)try{CAD.lv=CAD.lv&&CAD.lv.M?CAD.lv:{M:buildModel(CAD.S)}}catch(e){}
   toolbar();renderProps();statusBar()}

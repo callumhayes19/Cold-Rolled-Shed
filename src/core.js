@@ -42,7 +42,7 @@ const HST=[
 const EAVE_LIST=SEC.c.filter(x=>x[2]<=.15);
 const memberSections=()=>({col:SEC.c,raf:SEC.c,gir:HST,pur:HST});   // cold rolled: Metalcraft MC portals, MS Top Hat girts and purlins
 /* identical to the 3D generator's starting settings (metres, catalogue indices) */
-const FACTORY={colTops:null,postIndex:1,roofCladding:"none",wallCladding:"none",bargeFlashing:true,system:"cold",type:"gable",W:10,H:4,pitch:11,bays:[5,5,5,5],gsp:1.0,psp:1.0,col:11,raf:11,gir:3,pur:7,endposts:true,gableflush:false,brace:true,braceBays:{},doors:[],windows:[],rollers:[],foundation:{show:true,showSlab:true,slab:100,offset:0,pad:1000,depth:1000,shape:"square"},grids:true,dims:true,galv:true,frames:[],focusFrame:null,eaves:true,eaveIndex:1,connections:false,overallLock:false,overallTargetW:null,overallTargetL:null};
+const FACTORY={colTops:null,postIndex:1,roofCladding:"none",wallCladding:"none",roofMaterial:"colorsteel",wallMaterial:"colorsteel",roofColour:"",wallColour:"",trimColour:"",doorColour:"",cladGauge:"0.40",bargeFlashing:true,system:"cold",type:"gable",W:10,H:4,pitch:11,bays:[5,5,5,5],gsp:1.0,psp:1.0,col:11,raf:11,gir:3,pur:7,endposts:true,gableflush:false,brace:true,braceBays:{},doors:[],windows:[],rollers:[],foundation:{show:true,showSlab:true,slab:100,offset:0,pad:1000,depth:1000,shape:"square"},grids:true,dims:true,galv:true,frames:[],focusFrame:null,eaves:true,eaveIndex:1,connections:false,overallLock:false,overallTargetW:null,overallTargetL:null};
 const LIVE_KEY='cold-rolled-shed-live-v1';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const OPEN_DEF={door:{enabled:true,wall:'left',bay:0,height:2040,width:820,offset:0},window:{enabled:true,wall:'left',bay:0,height:1200,width:1200,sill:900,offset:0},roller:{enabled:true,wall:'front',bay:0,height:3000,width:3000,offset:0}};
@@ -439,7 +439,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const rnd=n=>Math.round(n);
 const TXT_W=.62,TXT_H=.74,TXT_D=.12;            // glyph advance, cap height, descent (x text size)
 const NO_OBS=new Set(['gl','wh','rib','fl','fle']);
-const OUTLINE_OBS=new Set(['op','opw','hid','th','tbl','frame','clad','cladr']);
+const OUTLINE_OBS=new Set(['op','opw','hid','th','tbl','frame','clad','cladr','cladc','trim','opf','opw2','glz']);
 let ANNO=1;                                      // annotation text multiplier (2.0 / 2.5 / 3.0 mm tags)
 const E_=sz=>sz*ANNO;
 const tw=(s,sz)=>String(s).length*E_(sz)*TXT_W, th=sz=>E_(sz)*(TXT_H+TXT_D);
@@ -467,7 +467,7 @@ class Blk{
   obPoly(P,c){if(NO_OBS.has(c))return;if(OUTLINE_OBS.has(c)){for(let i=0;i<P.length;i++)this.ob([P[i],P[(i+1)%P.length]],'l')}else this.ob(P,'s')}
   line(x1,y1,x2,y2,c='d'){this.bb(x1,y1);this.bb(x2,y2);this.commands.push({type:'line',points:[[x1,y1],[x2,y2]],cls:c,lay:this.lay});this.o.push(`<line${this.pid!=null?` data-m="${this.pid}"`:''} class="${c}" x1="${f3(x1)}" y1="${f3(y1)}" x2="${f3(x2)}" y2="${f3(y2)}"/>`);if(!NO_OBS.has(c))this.ob([[x1,y1],[x2,y2]],'l')}
   poly(pts,c='m',fill){pts.forEach(p=>this.bb(p[0],p[1]));this.commands.push({type:'poly',points:pts.map(p=>[...p]),cls:c,lay:this.lay,fill});this.o.push(`<polygon${this.pid!=null?` data-m="${this.pid}"`:''} class="${c}${this.kc?' '+this.kc:''}"${fill?` style="fill:${fill}"`:''} points="${pts.map(p=>f3(p[0])+','+f3(p[1])).join(' ')}"/>`);if(c!=='m3'&&c!=='g3')this.obPoly(pts.map(p=>[...p]),c)}
-  rect(x0,y0,x1,y1,c='m'){this.poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],c)}
+  rect(x0,y0,x1,y1,c='m',fill){this.poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],c,fill)}
   circle(cx,cy,r,c='m'){this.bb(cx-r,cy-r);this.bb(cx+r,cy+r);this.commands.push({type:'circle',x:cx,y:cy,r,cls:c,lay:this.lay});this.o.push(`<circle${this.pid!=null?` data-m="${this.pid}"`:''} class="${c}${this.kc?' '+this.kc:''}" cx="${f3(cx)}" cy="${f3(cy)}" r="${f3(r)}"/>`);
     this.obPoly(Array.from({length:16},(_,i)=>[cx+r*Math.cos(i*Math.PI/8),cy+r*Math.sin(i*Math.PI/8)]),c)}
   text(x,y,s,o={}){
@@ -1180,6 +1180,16 @@ function projPolys(m,V){
    Same options as the timber pole set. Metalcraft Corrugate: 76 pitch, 18 deep, 760 cover (Sept 2025 flyer).
    Wall sheets: outside the outer girt faces, from datum up to the underside of the roof sheets (purlin crown line).
    Roof sheets: on the purlin crown line, 50 past the outside girt faces all round. */
+/* COLORSTEEL® colours (names as on the colour chart; swatches approximate on screen). Zincalume is a material, not a colour. */
+const CS_CHART=[['Black','#3c3d3e'],['Desert Sand','#c0b39b'],['Grey Flannel','#777875'],['Grey Friars','#575758'],['Gull Grey','#b7b7b2'],['Horoeka','#4a474c'],['Ironsand','#54514f'],['Karaka','#4f4e48'],['Lichen','#91866e'],['Lignite','#5d514a'],['Mist Green','#808974'],['New Denim Blue','#565d63'],['Permanent Green','#485c4f'],['Pioneer Red','#8d4941'],['Rivergum','#6a7669'],['Sandstone Grey','#898a86'],['Scoria','#724640'],['Slate','#504f4f'],['Thunder Grey','#61605b'],['Titania','#d5d3c7'],['Windsor Grey','#434649']];
+const CLAD_MATS=[['colorsteel','COLORSTEEL® (pre-painted)'],['zincalume','ZINCALUME® (unpainted)'],['maxx','MAXX® / Magnaflow']];
+const CLAD_DEFAULT={roof:'#c9ced2',wall:'#e4e7e9',trim:'#9aa1a6',door:'#d9dcde'};
+const csHex=n=>(CS_CHART.find(c=>c[0]===n)||[])[1]||'';
+/* the colour each part is painted (Zincalume = unpainted); falls back to a neutral when no colour is chosen */
+function cladHex(S,part){if((part==='roof'||part==='wall')&&S[part+'Material']==='zincalume')return'#c3ccd0';return csHex(S[part+'Colour'])||CLAD_DEFAULT[part]}
+function cladName(S,part){const mat=S[part+'Material']||'colorsteel',c=S[part+'Colour'];return mat==='zincalume'?'ZINCALUME':`${mat==='maxx'?'MAXX® ':'COLORSTEEL® '}${c?c.toUpperCase():'(COLOUR TBC)'}`}
+const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+const shadeHex=(h,k)=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*k))));return'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
 const WALL_CLAD={corrugate:{name:'CORRUGATED',dir:'v',pitch:76},trapezoidal:{name:'TRAPEZOIDAL',dir:'v',pitch:190},boardbatten:{name:'BOARD AND BATTEN',dir:'v',pitch:200},weatherboard:{name:'WEATHERBOARD',dir:'h',pitch:150}};
 const ROOF_CLAD={corrugate:{name:'CORRUGATED',pitch:76},trapezoidal:{name:'TRAPEZOIDAL',pitch:190}};
 const ROOF_SHEET=18,ROOF_PROJ=50,WALL_SHEET=18;
@@ -1194,35 +1204,49 @@ function hatchConvex(B,P,dir,step,holes=[]){
     let segs=[[Math.min(...hits)+.15,Math.max(...hits)-.15]];
     for(const h of holes){const inside=dir==='v'?c>h.x0&&c<h.x1:c>h.y0&&c<h.y1;if(!inside)continue;const [g0,g1]=dir==='v'?[h.y0,h.y1]:[h.x0,h.x1];
       segs=segs.flatMap(([a,b])=>[[a,Math.min(b,g0)],[Math.max(a,g1),b]]).filter(([a,b])=>b-a>.2)}
-    for(const [a,b] of segs)dir==='v'?B.line(c,a,c,b,'rib'):B.line(a,c,b,c,'rib');
+    const rc=B.ribCls||'rib';for(const [a,b] of segs)dir==='v'?B.line(c,a,c,b,rc):B.line(a,c,b,c,rc);
   }
 }
 function drawCladding(B,M,V,ops,isSec){
   const S=M.S,wc=WALL_CLAD[S.wallCladding],rc=ROOF_CLAD[S.roofCladding],X=M.ext,prev=B.lay;B.lay='CLADDING';
   const P=(x,z,y)=>[X_(V.uf(x,z)),Y_(y)],xl=X.xlo-ROOF_PROJ,xh=X.xhi+ROOF_PROJ;
+  const wHex=cladHex(S,'wall'),rHex=cladHex(S,'roof'),tHex=cladHex(S,'trim'),rib=h=>lum(h)<.45?'ribl':'rib';
   const holes=ops.map(op=>({x0:X_(op.u0),x1:X_(op.u1),y0:Y_(op.y1),y1:Y_(op.y0)}));
+  const TRIM=120;     // fascia / barge flashing face (mm)
   const roofBand=()=>{const xs=M.gable?[xl,M.W/2,xh]:[xl,xh];
-    B.poly([...xs.map(x=>P(x,0,M.roofY(x)+ROOF_SHEET)),...xs.slice().reverse().map(x=>P(x,0,M.roofY(x)))],'cladr')};
+    B.poly([...xs.map(x=>P(x,0,M.roofY(x)+ROOF_SHEET)),...xs.slice().reverse().map(x=>P(x,0,M.roofY(x)))],'cladc',rHex)};
   if(V.axis==='x'&&!isSec){
+    const z0=V.uf(0,X.zlo-ROOF_PROJ),z1=V.uf(0,X.zhi+ROOF_PROJ),u0=Math.min(z0,z1),u1=Math.max(z0,z1);
     if(wc){const xw=V.id==='A'?X.xhi:X.xlo,top=M.roofY(xw),a=V.uf(0,X.zlo-WALL_SHEET),b=V.uf(0,X.zhi+WALL_SHEET);
       const Q=[[X_(Math.min(a,b)),Y_(0)],[X_(Math.max(a,b)),Y_(0)],[X_(Math.max(a,b)),Y_(top)],[X_(Math.min(a,b)),Y_(top)]];
-      B.poly(Q,'clad');hatchConvex(B,Q,wc.dir,wc.pitch/SCALE,holes)}
-    const z0=V.uf(0,X.zlo-ROOF_PROJ),z1=V.uf(0,X.zhi+ROOF_PROJ),u0=Math.min(z0,z1),u1=Math.max(z0,z1);
+      B.poly(Q,'clad',wHex);B.ribCls=rib(wHex);hatchConvex(B,Q,wc.dir,wc.pitch/SCALE,holes);B.ribCls=null;
+      for(const u of [Math.min(a,b),Math.max(a,b)])B.rect(X_(u)-(u===Math.min(a,b)?0:1),Y_(top),X_(u)+(u===Math.min(a,b)?1:0),Y_(0),'trim',tHex)}   // corner flashings (50 mm)
     // roof face seen from this side (gable always; single slope only from the low side, GL-B)
     if(rc&&(M.gable||V.id==='B')){const edge=V.id==='A'?xh:xl,yb=M.roofY(edge),yt=(M.gable?M.roofY(M.W/2):M.roofY(xh))+ROOF_SHEET;
-      const Q=[[X_(u0),Y_(yb)],[X_(u1),Y_(yb)],[X_(u1),Y_(yt)],[X_(u0),Y_(yt)]];B.poly(Q,'cladr');hatchConvex(B,Q,'v',rc.pitch/SCALE)}
-    else if(rc){const y=M.roofY(xh);B.rect(X_(u0),Y_(y+ROOF_SHEET),X_(u1),Y_(y),'cladr')}
+      const Q=[[X_(u0),Y_(yb)],[X_(u1),Y_(yb)],[X_(u1),Y_(yt)],[X_(u0),Y_(yt)]];B.poly(Q,'cladr',rHex);B.ribCls=rib(rHex);hatchConvex(B,Q,'v',rc.pitch/SCALE);B.ribCls=null;
+      B.rect(X_(u0),Y_(yb+ROOF_SHEET),X_(u1),Y_(yb-TRIM+ROOF_SHEET),'trim',tHex)}                  // fascia / gutter line along the eave
+    else if(rc){const y=M.roofY(xh);B.rect(X_(u0),Y_(y+ROOF_SHEET),X_(u1),Y_(y),'cladr',rHex);B.rect(X_(u0),Y_(y+ROOF_SHEET),X_(u1),Y_(y+ROOF_SHEET-TRIM),'trim',tHex)}
   }else if(V.axis==='z'&&!isSec){
     if(wc){const xs=M.gable?[X.xlo-WALL_SHEET,M.W/2,X.xhi+WALL_SHEET]:[X.xlo-WALL_SHEET,X.xhi+WALL_SHEET];
       const Q=[P(xs[0],0,0),P(xs.at(-1),0,0),...xs.slice().reverse().map(x=>P(x,0,M.roofY(Math.max(X.xlo,Math.min(X.xhi,x)))))];
-      B.poly(Q,'clad');hatchConvex(B,Q,wc.dir,wc.pitch/SCALE,holes)}
-    if(rc)roofBand();
+      B.poly(Q,'clad',wHex);B.ribCls=rib(wHex);hatchConvex(B,Q,wc.dir,wc.pitch/SCALE,holes);B.ribCls=null;
+      for(const x of [xs[0],xs.at(-1)]){const xi=x+(x<M.W/2?50:-50);B.poly([P(x,0,0),P(xi,0,0),P(xi,0,M.roofY(Math.max(X.xlo,Math.min(X.xhi,x)))),P(x,0,M.roofY(Math.max(X.xlo,Math.min(X.xhi,x))))],'trim',tHex)}}
+    if(rc){roofBand();
+      // barge flashing along the roof edge in the trim colour
+      const xs=M.gable?[xl,M.W/2,xh]:[xl,xh];B.poly([...xs.map(x=>P(x,0,M.roofY(x)+ROOF_SHEET+20)),...xs.slice().reverse().map(x=>P(x,0,M.roofY(x)+ROOF_SHEET+20-TRIM))],'trim',tHex)}
   }else if(isSec){
     if(rc)roofBand();
-    if(wc)for(const [x,out] of [[X.xhi,1],[X.xlo,-1]]){const x1=x+out*WALL_SHEET;B.poly([P(x,0,0),P(x1,0,0),P(x1,0,M.roofY(x)),P(x,0,M.roofY(x))],'cut')}
+    if(wc)for(const [x,out] of [[X.xhi,1],[X.xlo,-1]]){const x1=x+out*WALL_SHEET;B.poly([P(x,0,0),P(x1,0,0),P(x1,0,M.roofY(x)),P(x,0,M.roofY(x))],'cladc',wHex)}
   }
   B.lay=prev;return !!wc;
 }
+/* door and window infills on the cladding elevations: roller door slats, PA door with handle, glazed window */
+function drawOpeningInfill(B,M,op){const S=M.S,x0=X_(op.u0),x1=X_(op.u1),y0=Y_(op.y1),y1=Y_(op.y0),prev=B.lay;B.lay='OPENINGS';
+  if(op.typ==='roller'){const h=cladHex(S,'door');B.rect(x0,y0,x1,y1,'opf',h);const sl=lum(h)<.45?'ribl':'rib';for(let y=y0+75/SCALE;y<y1-.05;y+=75/SCALE)B.line(x0,y,x1,y,sl);
+    B.rect(x0-60/SCALE,y0-60/SCALE,x1+60/SCALE,y0,'trim',cladHex(S,'trim'))}
+  else if(op.typ==='pa'){B.rect(x0,y0,x1,y1,'opf',cladHex(S,'door'));const hx=x1-90/SCALE,hy=Y_(op.y0+1000);B.line(hx-60/SCALE,hy,hx,hy,'ln');B.rect(x0,y0,x1,y1,'opw2')}
+  else{B.rect(x0,y0,x1,y1,'glz');const mx=(x0+x1)/2;if(x1-x0>900/SCALE)B.line(mx,y0,mx,y1,'opw2');B.rect(x0,y0,x1,y1,'opw2')}
+  B.lay=prev}
 function elevation(M,V,o={}){
   const B=new Blk(V.id),S=M.S,F=S.foundation;
   const isSec=V.id==='SEC',k=o.grid,zk=isSec?M.zs[k-1]:0,zc=isSec?(M.zs[k-2]+M.zs[k-1])/2:0;
@@ -1245,16 +1269,16 @@ function elevation(M,V,o={}){
   /* --- extents --- */
   let umin=1e9,umax=-1e9,ytop=0;
   for(const m of list)for(const P of projPolys(m,V))for(const q of P){umin=Math.min(umin,q[0]);umax=Math.max(umax,q[0]);if(q[1]>ytop)ytop=q[1]}
-  if(ROOF_CLAD[S.roofCladding])ytop=Math.max(ytop,(M.gable?M.roofY(M.W/2):M.roofY(M.ext.xhi+ROOF_PROJ))+ROOF_SHEET);
+  if(ROOF_CLAD[S.roofCladding]&&(o.arch||isSec))ytop=Math.max(ytop,(M.gable?M.roofY(M.W/2):M.roofY(M.ext.xhi+ROOF_PROJ))+ROOF_SHEET);
   /* --- footings (below ground, hidden) under the columns in this view --- */
   const inView=M.cols.filter(m=>isSec?m.frame===k-1:V.axis==='z'?m.frame===(V.dir>0?M.n-1:0):m.gx===V.wall);
   const feet=[],hasPad=M.pads.length>0;
   for(const m of inView){const P=projPolys(m,V)[0],ua=Math.min(...P.map(q=>q[0])),ub=Math.max(...P.map(q=>q[0])),uc=V.uf(m.x,m.z);
-    if(hasPad){B.lay='F1-FOOTINGS';B.rect(X_(uc-F.pad/2),Y_(0),X_(uc+F.pad/2),Y_(-F.depth),'ftgh')}
+    if(hasPad&&!o.arch){B.lay='F1-FOOTINGS';B.rect(X_(uc-F.pad/2),Y_(0),X_(uc+F.pad/2),Y_(-F.depth),'ftgh')}
     feet.push({m,ua,ub,uc})}
-  const uL=Math.min(umin,...feet.map(f=>f.uc-(hasPad?F.pad/2:0))),uR=Math.max(umax,...feet.map(f=>f.uc+(hasPad?F.pad/2:0)));
+  const fp=hasPad&&!o.arch?F.pad/2:0,uL=Math.min(umin,...feet.map(f=>f.uc-fp)),uR=Math.max(umax,...feet.map(f=>f.uc+fp));
   /* --- ground --- */
-  B.lay='GROUND';const gl=X_(uL)-10,gr=X_(uR)+10;
+  B.lay='GROUND';const gx=o.compact?5:10,gl=X_(uL)-gx,gr=X_(uR)+gx;
   /* finished ground 150 below floor level (slab top = FFL ±0): drawn up to the slab edges, with a short slab-edge drop */
   const gy=Y_(-GROUND_DROP),sl=list.find(q=>q.k==='slab'),sP=sl?projPolys(sl,V)[0]:null,sa=sP?X_(Math.min(...sP.map(q=>q[0]))):null,sb=sP?X_(Math.max(...sP.map(q=>q[0]))):null;
   const gseg=(x0,x1)=>{if(x1-x0<.3)return;B.line(x0,gy,x1,gy,'ln');for(let x=x0;x<x1-1.5;x+=2.5)B.line(x+1.6,gy,x,gy+1.6,'d')};
@@ -1270,7 +1294,7 @@ function elevation(M,V,o={}){
         const ux=uc+k2*c.C.s/2;B.line(X_(ux),Y_(0),X_(ux),Y_(-Math.min(110,F.slab+60)),'hid')}}
     B.lay=prev};
   /* --- members (wall X-bracing sits between the columns and the girts) --- */
-  const braces=V.axis==='x'&&!isSec?M.straps.filter(s=>s.wall===V.wall):[];
+  const braces=V.axis==='x'&&!isSec&&!o.arch?M.straps.filter(s=>s.wall===V.wall):[];
   const braceNear=V.dir>0?M.W+M.col.d/2+2.5:M.col.d/2+2.5;let bracesDone=!braces.length;
   const drawBraces=()=>{bracesDone=true;B.lay='XB1-BRACING';for(const s of braces){B.pid='s'+M.straps.indexOf(s);B.line(X_(V.uf(0,s.a3[2])),Y_(s.a3[1]),X_(V.uf(0,s.b3[2])),Y_(s.b3[1]),'strap')}B.mem(null);B.lay=null};
   for(const m of list){
@@ -1293,8 +1317,8 @@ function elevation(M,V,o={}){
     const ua=V.uf(side?0:op.a,side?op.a:0),ub=V.uf(side?0:op.b,side?op.b:0);
     op.u0=Math.min(ua,ub);op.u1=Math.max(ua,ub);
   }
-  const clad=drawCladding(B,M,V,ops,isSec);
-  for(const op of ops){B.lay='OPENINGS';B.rect(X_(op.u0),Y_(op.y1),X_(op.u1),Y_(op.y0),clad?'opw':'op');B.lay=null}
+  const clad=o.arch||isSec?drawCladding(B,M,V,ops,isSec):false;
+  for(const op of ops){if(o.arch){drawOpeningInfill(B,M,op);continue}B.lay='OPENINGS';B.rect(X_(op.u0),Y_(op.y1),X_(op.u1),Y_(op.y0),clad?'opw':'op');B.lay=null}
   /* --- dimensions above the drawing --- */
   const gridList=(V.axis==='x'?M.grids.z.map(g=>({u:V.uf(0,g.z),name:g.name})):M.grids.x.map(g=>({u:V.uf(g.x,0),name:g.name}))).sort((a,b)=>a.u-b.u);
   const KA=Math.max(1,ANNO),topP=Y_(ytop);let ry=topP-8*KA,ref=topP-1.5,prevRow=null;
@@ -1305,7 +1329,7 @@ function elevation(M,V,o={}){
     B.lay='DIMS';for(const q of pur)B.line(X_(q.u),Y_(q.y)-1,X_(q.u),y-1.5,'d');B.lay=null;
     for(let i=0;i<pur.length-1;i++)dimH(B,X_(pur[i].u),X_(pur[i+1].u),ref,y,String(rnd(Math.abs(pur[i+1].u-pur[i].u))),{ext:false});
   }
-  if(ops.length){
+  if(ops.length&&!o.arch){
     const y=nextRow();
     for(const op of ops){
       const side=op.wall==='A'||op.wall==='B';
@@ -1314,30 +1338,30 @@ function elevation(M,V,o={}){
     }
   }
   if(V.axis==='x'){
-    chainH(gridList.map(g=>g.u),nextRow());
-    const y2=nextRow();dimH(B,X_(gridList[0].u),X_(gridList.at(-1).u),ref,y2,String(rnd(Math.abs(gridList.at(-1).u-gridList[0].u))));
+    if(!o.arch)chainH(gridList.map(g=>g.u),nextRow());
+    if(!o.compact&&!o.arch){const y2=nextRow();dimH(B,X_(gridList[0].u),X_(gridList.at(-1).u),ref,y2,String(rnd(Math.abs(gridList.at(-1).u-gridList[0].u))))}
     const a=V.uf(0,M.ext.zlo),b=V.uf(0,M.ext.zhi),y3=nextRow();dimH(B,X_(Math.min(a,b)),X_(Math.max(a,b)),ref,y3,`${rnd(M.ext.zhi-M.ext.zlo)} (OUTSIDE GIRTS)`);
   }else{
     const ef=[V.uf(M.ext.xlo,0),V.uf(M.ext.xhi,0)].sort((a,b)=>a-b);
-    chainH([ef[0],...gridList.map(g=>g.u),ef[1]],nextRow());
+    if(!o.arch)chainH([ef[0],...gridList.map(g=>g.u),ef[1]],nextRow());
     const yo=nextRow();dimH(B,X_(ef[0]),X_(ef[1]),ref,yo,`${rnd(M.ext.xhi-M.ext.xlo)} (OUTSIDE GIRTS)`);
   }
   const bubY=ry+6.5*KA-8*KA;
-  for(const g of gridList){bubble(B,X_(g.u),bubY,g.name);B.soft.push([[X_(g.u),bubY+3.2],[X_(g.u),Y_(0)+2]])}
+  for(const g of gridList){bubble(B,X_(g.u),bubY,g.name);B.soft.push([[X_(g.u),bubY+3.2],[X_(g.u),o.arch?topP-1:Y_(0)+2]])}
   /* --- vertical dimensions --- */
   const c1L=X_(uL)-7*KA,c2L=X_(uL)-14*KA,c1R=X_(uR)+7*KA,c2R=X_(uR)+14*KA,refL=X_(uL)-.5,refR=X_(uR)+.5;
   const chainV=(xLine,xRef,ys,lastLabel)=>{for(let i=0;i<ys.length-1;i++)dimV(B,Y_(ys[i]),Y_(ys[i+1]),xRef,xLine,i===ys.length-2&&lastLabel?lastLabel:String(rnd(ys[i+1]-ys[i])),{prefer:i===0?'hi':i===ys.length-2?'lo':undefined})};
-  const rowsOf=wall=>[...new Set(list.filter(m=>m.k==='girt'&&m.wall===wall&&(!isSec||isCut(m))).map(m=>Math.round(((m.y0+m.y1)/2)*10)/10))].sort((a,b)=>a-b);
+  const rowsOf=wall=>o.arch?[]:[...new Set(list.filter(m=>m.k==='girt'&&m.wall===wall&&(!isSec||isCut(m))).map(m=>Math.round(((m.y0+m.y1)/2)*10)/10))].sort((a,b)=>a-b);
   const purl=list.filter(m=>m.k==='pur');
-  const eTop=purl.length?Math.max(...purl.map(m=>m.y1)):ytop;
-  const topLbl=`${rnd(eTop)} (${M.gable?'RIDGE / ':''}TOP OF PURLINS)`;
-  const foot=hasPad?[-F.depth]:[];
+  const eTop=o.arch?ytop:purl.length?Math.max(...purl.map(m=>m.y1)):ytop;
+  const topLbl=o.arch?`${rnd(eTop)} (${M.gable?'RIDGE, ':''}TOP OF ROOF)`:`${rnd(eTop)} (${M.gable?'RIDGE / ':''}TOP OF PURLINS)`;
+  const foot=hasPad&&!o.arch?[-F.depth]:[];
   let rightMost=c1R,leftMost=c1L;
   if(V.axis==='x'){
     const top=M.colTop[V.wall],rows=rowsOf(V.wall).filter(y=>y<top-1);
     chainV(c1L,refL,[0,...rows,top]);
     dimV(B,Y_(0),Y_(eTop),refL,c2L,topLbl);leftMost=c2L;
-    if(hasPad)chainV(c1R,refR,[...foot,0]);
+    if(foot.length)chainV(c1R,refR,[...foot,0]);
   }else{
     const xl=V.uf(0,0)<V.uf(M.W,0)?0:M.W,xr=M.W-xl;
     const leftWall=xl===M.W?'A':'B',rightWall=xr===M.W?'A':'B';
@@ -1359,7 +1383,7 @@ function elevation(M,V,o={}){
   flushDims(B);
   /* --- datum label --- */
   const ffl='FFL ±0',grl=`GL -${GROUND_DROP}`,glw=tw(ffl,2.1),gy2=Y_(-GROUND_DROP);
-  placeText(B,[{x:rightMost+1.6,y:-.8,a:'start'},{x:leftMost-1.6-2,y:-.8,a:'end'},{x:gr+1.2,y:-.8,a:'start'},{x:gl-1.2,y:-.8,a:'end'},{x:rightMost+glw,y:-.8,a:'start'}],ffl,2.1,{c:'b',lay:'TEXT'});
+  placeText(B,[...(o.compact?[{x:gr+1.2,y:-.8,a:'start'}]:[]),{x:rightMost+1.6,y:-.8,a:'start'},{x:leftMost-1.6-2,y:-.8,a:'end'},{x:gr+1.2,y:-.8,a:'start'},{x:gl-1.2,y:-.8,a:'end'},{x:rightMost+glw,y:-.8,a:'start'}],ffl,2.1,{c:'b',lay:'TEXT'});
   placeText(B,[{x:gr+1.2,y:gy2+.9,a:'start'},{x:gl-1.2,y:gy2+.9,a:'end'},{x:rightMost+1.6,y:gy2+.9,a:'start'},{x:leftMost-1.6-2,y:gy2+.9,a:'end'},{x:gr+1.2,y:gy2+3.4,a:'start'}],grl,2.1,{c:'b',lay:'TEXT'});
   /* --- opening labels (inside the opening) --- */
   for(const op of ops){
@@ -1427,7 +1451,7 @@ function elevation(M,V,o={}){
     }
   }
   /* --- gridlines last, broken around text --- */
-  for(const g of gridList)gridLine(B,X_(g.u),bubY+3.2,X_(g.u),Y_(0)+2);
+  for(const g of gridList)gridLine(B,X_(g.u),bubY+3.2,X_(g.u),o.arch?Y_(ytop)-1:Y_(0)+2);
   return B;
 }
 
@@ -1482,17 +1506,19 @@ function frameSection(M,grid,o={}){
   return B;
 }
 const elevNames=M=>({A:'ELEVATION GL-A (RIGHT SIDE WALL)',B:'ELEVATION GL-B (LEFT SIDE WALL)',GL1:`ELEVATION GL-1 (FRONT ${M.gable?'GABLE':'END WALL'})`,GLN:`ELEVATION GL-${M.n} (REAR ${M.gable?'GABLE':'END WALL'})`});
-function elevationBlock(M,id){
-  const V=VIEWS[id],B=elevation(M,V),name=elevNames(M)[id];
-  B.name=name;title(B,name,`SCALE 1:${SCALE}`);return B;
+function elevationBlock(M,id,o={}){
+  const V=VIEWS[id],B=elevation(M,V,{arch:!!o.arch,compact:!!o.compact}),S=M.S,name=(o.arch?'ARCHITECTURAL ':'')+elevNames(M)[id];
+  const cl=o.arch?`  —  WALLS ${WALL_CLAD[S.wallCladding]?WALL_CLAD[S.wallCladding].name+' '+cladName(S,'wall'):'UNCLAD'}, ROOF ${ROOF_CLAD[S.roofCladding]?ROOF_CLAD[S.roofCladding].name+' '+cladName(S,'roof'):'UNCLAD'}`:'';
+  B.name=name;title(B,name,`SCALE 1:${SCALE}${cl}`);return B;
 }
+const hasCladding=S=>!!(WALL_CLAD[S.wallCladding]||ROOF_CLAD[S.roofCladding]);
 /* =====================================================================
    SHEETS, LAYOUT, UI
    ===================================================================== */
 const PAPER={A3:[420,297],A2:[594,420],A1:[841,594],A0:[1189,841]};
 const TB_H=36, MARGIN=10, GAP=10;
 const STEEL='#E1E6EA', FOOTING='#DFDFDF';     // galvanised steel and concrete fills
-const SVG_CSS=`.m{fill:${STEEL};stroke:#111;stroke-width:.22;stroke-linejoin:miter}.pl{fill:${STEEL};stroke:#111;stroke-width:.3}.cut{fill:${STEEL};stroke:#111;stroke-width:.4}.mh{fill:${STEEL};stroke:#444;stroke-width:.18;stroke-dasharray:1.4 .9}.plh{fill:${STEEL};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.hid{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.ftg{fill:${FOOTING};stroke:#111;stroke-width:.3}.ftgh{fill:${FOOTING};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.slabc{fill:${FOOTING};stroke:#111;stroke-width:.25}.op{fill:none;stroke:#111;stroke-width:.15}.gl{stroke:#b3261e;stroke-width:.13;stroke-dasharray:8 1.2 1.2 1.2;fill:none}.ln{stroke:#111;stroke-width:.5}.d{stroke:#111;stroke-width:.12;fill:none}.tk{stroke:#111;stroke-width:.35}.bub{fill:#fff;stroke:#b3261e;stroke-width:.25}.t{font-family:Arial,Helvetica,sans-serif;fill:#111}.b{font-weight:700}.it{font-style:italic}.th{fill:#e4e4e4;stroke:#111;stroke-width:.15}.strap{fill:none;stroke:#d70015;stroke-width:.3;stroke-dasharray:2.4 1.2;stroke-linecap:butt}.m.fr,.cut.fr,.mh.fr{fill:#f28b8b}.m.sc,.cut.sc,.mh.sc{fill:#fff}.cl{stroke:#111;stroke-width:.15}.ridge{stroke:#111;stroke-width:.18;stroke-dasharray:6 1.5 1.5 1.5}.ar{stroke:#111;stroke-width:.2;fill:none}.arh{fill:#111}.dot{fill:#111}.frame{fill:none;stroke:#111;stroke-width:.5}.m3{stroke:#2a2a2a;stroke-width:.1;stroke-linejoin:round}.g3{fill:#f3f3f1;stroke:none}.clad{fill:#fff;stroke:#111;stroke-width:.28}.cladr{fill:#E8EBED;stroke:#111;stroke-width:.25}.rib{stroke:#8c8c8c;stroke-width:.1}.opw{fill:#fff;stroke:#111;stroke-width:.2}.dg{stroke:#444;stroke-width:.15;stroke-dasharray:3 1;fill:none}.na{fill:none;stroke:#111;stroke-width:.25}.tbl{fill:none;stroke:#111;stroke-width:.25}.slabe{fill:none;stroke:#555;stroke-width:.25;stroke-dasharray:4 1.2}.cutp{fill:#1b1b1b;stroke:#1b1b1b;stroke-width:.07;stroke-linejoin:round}.mp{fill:#5f676c;stroke:#2a2a2a;stroke-width:.05;stroke-linejoin:round}.br3{stroke:#8a1c14;stroke-width:.25}.fl{stroke:#111;stroke-width:.1;fill:none}.fle{fill:none;stroke:#111;stroke-width:.12}.clt{fill:#9aa3a9;stroke:#111;stroke-width:.2}.clth{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.blt{fill:#fff;stroke:#111;stroke-width:.15}`;
+const SVG_CSS=`.m{fill:${STEEL};stroke:#111;stroke-width:.22;stroke-linejoin:miter}.pl{fill:${STEEL};stroke:#111;stroke-width:.3}.cut{fill:${STEEL};stroke:#111;stroke-width:.4}.mh{fill:${STEEL};stroke:#444;stroke-width:.18;stroke-dasharray:1.4 .9}.plh{fill:${STEEL};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.hid{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.ftg{fill:${FOOTING};stroke:#111;stroke-width:.3}.ftgh{fill:${FOOTING};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.slabc{fill:${FOOTING};stroke:#111;stroke-width:.25}.op{fill:none;stroke:#111;stroke-width:.15}.gl{stroke:#b3261e;stroke-width:.13;stroke-dasharray:8 1.2 1.2 1.2;fill:none}.ln{stroke:#111;stroke-width:.5}.d{stroke:#111;stroke-width:.12;fill:none}.tk{stroke:#111;stroke-width:.35}.bub{fill:#fff;stroke:#b3261e;stroke-width:.25}.t{font-family:Arial,Helvetica,sans-serif;fill:#111}.b{font-weight:700}.it{font-style:italic}.th{fill:#e4e4e4;stroke:#111;stroke-width:.15}.strap{fill:none;stroke:#d70015;stroke-width:.3;stroke-dasharray:2.4 1.2;stroke-linecap:butt}.m.fr,.cut.fr,.mh.fr{fill:#f28b8b}.m.sc,.cut.sc,.mh.sc{fill:#fff}.cl{stroke:#111;stroke-width:.15}.ridge{stroke:#111;stroke-width:.18;stroke-dasharray:6 1.5 1.5 1.5}.ar{stroke:#111;stroke-width:.2;fill:none}.arh{fill:#111}.dot{fill:#111}.frame{fill:none;stroke:#111;stroke-width:.5}.m3{stroke:#2a2a2a;stroke-width:.1;stroke-linejoin:round}.g3{fill:#f3f3f1;stroke:none}.clad{fill:#fff;stroke:#111;stroke-width:.28}.cladr{fill:#E8EBED;stroke:#111;stroke-width:.25}.rib{stroke:rgba(0,0,0,.28);stroke-width:.1}.ribl{stroke:rgba(255,255,255,.28);stroke-width:.1}.cladc{fill:#d8dcdf;stroke:#111;stroke-width:.3}.trim{fill:#9aa1a6;stroke:#111;stroke-width:.12}.opf{fill:#d9dcde;stroke:#111;stroke-width:.2}.opw2{fill:none;stroke:#111;stroke-width:.22}.glz{fill:#bcd6e6;stroke:#111;stroke-width:.2}.opw{fill:#fff;stroke:#111;stroke-width:.2}.dg{stroke:#444;stroke-width:.15;stroke-dasharray:3 1;fill:none}.na{fill:none;stroke:#111;stroke-width:.25}.tbl{fill:none;stroke:#111;stroke-width:.25}.slabe{fill:none;stroke:#555;stroke-width:.25;stroke-dasharray:4 1.2}.cutp{fill:#1b1b1b;stroke:#1b1b1b;stroke-width:.07;stroke-linejoin:round}.mp{fill:#5f676c;stroke:#2a2a2a;stroke-width:.05;stroke-linejoin:round}.br3{stroke:#8a1c14;stroke-width:.25}.fl{stroke:#111;stroke-width:.1;fill:none}.fle{fill:none;stroke:#111;stroke-width:.12}.clt{fill:#9aa3a9;stroke:#111;stroke-width:.2}.clth{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.blt{fill:#fff;stroke:#111;stroke-width:.15}`;
 const PAPER_KEYS=['A3','A2','A1','A0'];
 function scaleBlock(source,factor){
   const B=new Blk(source.name);
@@ -1767,9 +1793,32 @@ function generate(S,opt){
     ['setout-plan','COLUMN SET-OUT PLAN',()=>setoutPlan(M),null],
     ['roof-framing-plan','ROOF FRAMING PLAN',()=>roofFramingPlan(M),()=>roofPlanSchedule(M)]
   ])drawings.push(scaleFor(scaleId,(scale,key,force)=>makePlanLayout(name,scaleId,build,scheduleBuild,scale,key,force),name));
-  for(const [id,scaleId,name] of [
-    ...['A','B','GL1','GLN'].map(id=>[id,'elevation-'+id,elevNames(M)[id]])
-  ])drawings.push(scaleFor(scaleId,(scale,key,force)=>makeViewLayout(name,scaleId,()=>elevationBlock(M,id),scale,key,force),name));
+  /* elevations: structural (framing) and, when the shed is clad, architectural (cladding and colours).
+     All four of a set on one sheet when they fit (1:50, then 1:100 when the scale is on Auto), else two to a
+     sheet (side walls, end walls), else one each — as on the timber pole set. Ground lines line up along a row. */
+  const fitTogether=(bs,name,scale,scaleId)=>{
+    const key=firstPaper,[W,H]=PAPER[key],areaTop=MARGIN+6,areaBottom=H-MARGIN-TB_H-6,AW=W-2*MARGIN,AH=areaBottom-areaTop,G=6;
+    const w=i=>bs[i].x1-bs[i].x0,h=i=>bs[i].y1-bs[i].y0;
+    const ways=bs.length===4?[[[0,2],[1,3]],[[0,1],[2,3]],[[0],[1],[2,3]],[[0,1,2,3]]]:[[[0,1]],[[0],[1]]];
+    for(const rows of ways){
+      const rw=rows.map(r=>r.reduce((t,i)=>t+w(i),0)+G*(r.length-1)),rh=rows.map(r=>Math.max(...r.map(h)));
+      if(Math.max(...rw)>AW||rh.reduce((a,b)=>a+b,0)+G*(rows.length-1)>AH)continue;
+      const gy=(AH-rh.reduce((a,b)=>a+b,0))/(rows.length+1),blocks=[];let y=areaTop+gy;
+      rows.forEach((r,k)=>{const gx=(AW-r.reduce((t,i)=>t+w(i),0))/(r.length+1);let x=MARGIN+gx;
+        for(const i of r){blocks.push({b:bs[i],x,y:y+rh[k]-h(i)});x+=w(i)+gx}y+=rh[k]+gy});
+      return sheetRecord(name,key,scale,blocks,W,H,scaleId);
+    }
+    return null;
+  };
+  const elevSet=(arch,setName,scaleId)=>{
+    const ids=['A','B','GL1','GLN'],req=opt.scales[scaleId]||'auto',scales=req==='1:50'?[50]:req==='1:100'?[100]:[50,100];
+    const build=sc=>{SCALE=sc;return ids.map(id=>{const b=elevationBlock(M,id,{arch,compact:true});b.x0-=1;b.y0-=1;b.x1+=1;b.y1+=1;return b})};
+    for(const sc of scales){const bs=build(sc),all=fitTogether(bs,setName,sc,scaleId);if(all)return[all]}
+    for(const sc of scales){const bs=build(sc),a=fitTogether([bs[0],bs[1]],`${setName} — GL-A & GL-B`,sc,scaleId),b=fitTogether([bs[2],bs[3]],`${setName} — GL-1 & GL-${M.n}`,sc,scaleId);if(a&&b)return[a,b]}
+    return ids.map(id=>{const nm=(arch?'ARCHITECTURAL ':'')+elevNames(M)[id];return scaleFor(scaleId,(scale,key,force)=>makeViewLayout(nm,scaleId,()=>elevationBlock(M,id,{arch}),scale,key,force),nm)});
+  };
+  drawings.push(...elevSet(false,'STRUCTURAL ELEVATIONS','elevations'));
+  if(hasCladding(S))drawings.push(...elevSet(true,'ARCHITECTURAL ELEVATIONS','arch-elevations'));
   drawings.push(scaleFor('section',(scale,key,force)=>makeViewLayout('SECTION S1','section',()=>frameSection(M,grid,{showBeyond:opt.beyond}),scale,key,force),'SECTION S1'));
   /* cover sheet: project + register on the left, schedules on the right; overflow goes to continuation sheets */
   /* sheet order, as on the timber pole set: title page → 3D views → plans → elevations and section → schedules */
@@ -1810,7 +1859,7 @@ function liveView(S,view,opt={}){
   const M=buildModel(S);M.doc=doc;
   const grid=Math.min(Math.max(2,opt.grid||2),M.n);M.secZ=(M.zs[grid-2]+M.zs[grid-1])/2;
   SCALE=50;
-  const B=view==='found'?foundationPlan(M):view==='setout'?setoutPlan(M):view==='roof'?roofFramingPlan(M):view==='section'?frameSection(M,grid,{showBeyond:opt.beyond}):elevationBlock(M,view);
+  const B=view==='found'?foundationPlan(M):view==='setout'?setoutPlan(M):view==='roof'?roofFramingPlan(M):view==='section'?frameSection(M,grid,{showBeyond:opt.beyond}):elevationBlock(M,view,{arch:!!opt.arch});
   const pad=10,x0=B.x0-pad,y0=B.y0-pad,w=B.x1-B.x0+2*pad,h=B.y1-B.y0+2*pad;
   return{M,B,grid,box:{x0,y0,w,h},svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f3(x0)} ${f3(y0)} ${f3(w)} ${f3(h)}"><style>${SVG_CSS}</style><g class="lv-body">${B.o.join('')}</g><g class="lv-over"></g></svg>`};
 }

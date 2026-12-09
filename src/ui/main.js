@@ -44,7 +44,7 @@ function init(){
 }
 function sendSettingsToModel(){
   const frame=$('modelFrame');
-  if(frame?.contentWindow)frame.contentWindow.postMessage({type:'cr-shed-set-settings',settings:(()=>{const s_=toModel(STATE.raw);return{...s_,strapLayers:(designCalc()&&designCalc().br&&designCalc().br.layers)||1,fixings:fixingsFor(s_,STATE.doc)}})()},'*');   // single / doubled straps from the strap check
+  if(frame?.contentWindow)frame.contentWindow.postMessage({type:'cr-shed-set-settings',settings:(()=>{const s_=toModel(STATE.raw);return{...s_,roofHex:s_.roofCladding!=='none'?cladHex(s_,'roof'):'',wallHex:s_.wallCladding==='corrugate'||s_.wallCladding==='trapezoidal'?cladHex(s_,'wall'):'',trimHex:cladHex(s_,'trim'),strapLayers:(designCalc()&&designCalc().br&&designCalc().br.layers)||1,fixings:fixingsFor(s_,STATE.doc)}})()},'*');   // single / doubled straps from the strap check
   requestModelSnapshot();
 }
 window.addEventListener('DOMContentLoaded',init);

@@ -296,7 +296,7 @@ const HST_LIPPED=[
  ["HST 400/30",.1,.4,16.48,"lipped",.003,.048]
 ];
 const GROUPS=[["col","Columns","#3b82f6"],["raf","Rafters","#f59e0b"],["post","End posts","#22d3ee"],["girt","Girts","#22c55e"],["pur","Purlins","#c084fc"],["eave","Eaves C","#b7791f"],["brace","Bracing","#ef4444"],["conn","Brackets","#64748b"],["fix","Tek screws","#334155"],["foot","Footings","#9ca3af"],["clad","Cladding","#bac5c9"]];
-const S={fixings:null,strapLayers:1,brackets:null,colTops:null,postIndex:1,roofCladding:"none",wallCladding:"none",bargeFlashing:true,system:"cold",type:"gable",W:10,H:4,pitch:11,bays:[5,5,5,5],gsp:1.0,psp:1.0,col:11,raf:11,gir:3,pur:7,endposts:true,gableflush:false,brace:true,braceBays:{},doors:[],windows:[],rollers:[],foundation:{show:true,showSlab:true,slab:100,offset:0,pad:1000,depth:1000,shape:"square"},grids:true,dims:true,galv:true,frames:[],focusFrame:null,eaves:true,eaveIndex:1,connections:false,overallLock:false,overallTargetW:null,overallTargetL:null,vis:{}};
+const S={fixings:null,strapLayers:1,roofHex:"",wallHex:"",trimHex:"",brackets:null,colTops:null,postIndex:1,roofCladding:"none",wallCladding:"none",bargeFlashing:true,system:"cold",type:"gable",W:10,H:4,pitch:11,bays:[5,5,5,5],gsp:1.0,psp:1.0,col:11,raf:11,gir:3,pur:7,endposts:true,gableflush:false,brace:true,braceBays:{},doors:[],windows:[],rollers:[],foundation:{show:true,showSlab:true,slab:100,offset:0,pad:1000,depth:1000,shape:"square"},grids:true,dims:true,galv:true,frames:[],focusFrame:null,eaves:true,eaveIndex:1,connections:false,overallLock:false,overallTargetW:null,overallTargetL:null,vis:{}};
 GROUPS.forEach(g=>S.vis[g[0]]=true);
 const $=id=>document.getElementById(id);
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -1365,7 +1365,10 @@ function build(){enforceOverall();syncFrames();
   // Metalcraft Corrugate: 76 mm pitch, 18 mm deep, 760 cover (Sept 2025 flyer). Roof sheets sit on the purlin
   // crown line; wall sheets sit outside the outer girt faces; openings are left clear.
   if(S.roofCladding!=="none"||S.wallCladding!=="none"){
-    const sheetMat=new THREE.MeshStandardMaterial({color:0xd4dbdf,metalness:.3,roughness:.42,side:THREE.DoubleSide,transparent:true,opacity:.94});
+    // sheet colours from the Cladding step (COLORSTEEL chart / Zincalume); defaults are a plain Zincalume grey
+    const hexOr=(h,d)=>/^#[0-9a-f]{6}$/i.test(h||"")?new THREE.Color(h):new THREE.Color(d);
+    const sheetMat=new THREE.MeshStandardMaterial({color:hexOr(S.wallHex,"#d4dbdf"),metalness:.3,roughness:.42,side:THREE.DoubleSide,transparent:true,opacity:.97});
+    const roofMat=new THREE.MeshStandardMaterial({color:hexOr(S.roofHex,"#d4dbdf"),metalness:.3,roughness:.42,side:THREE.DoubleSide,transparent:true,opacity:.97});
     const boardMat=new THREE.MeshStandardMaterial({color:0xe7e2d6,metalness:0,roughness:.82,side:THREE.DoubleSide});
     const md=(v,p)=>((v%p)+p)%p;
     const PROF={
@@ -1412,7 +1415,7 @@ function build(){enforceOverall();syncFrames();
       void dirV;
     }
     if(S.roofCladding!=="none"){
-      const prof=PROF[S.roofCladding],lift=.003+prof.amp;
+      const prof={...PROF[S.roofCladding],mat:roofMat},lift=.003+prof.amp;
       const planes=S.type==="gable"?[[xLow,W/2,1],[W/2,xHigh,-1]]:[[xLow,xHigh,1]];
       for(const [xa,xb,sg] of planes){
         const tn=Math.tan(S.pitch*Math.PI/180)*sg,nl=Math.hypot(tn,1),nx=-tn/nl,ny=1/nl;
@@ -1420,7 +1423,7 @@ function build(){enforceOverall();syncFrames();
         sheet(prof,zLow,zHigh,()=>xa,()=>xb,(z,x,w)=>P(x+nx*(lift+w),roofY(x)+ny*(lift+w),z));
       }
       if(S.bargeFlashing){
-        const flashMat=new THREE.MeshStandardMaterial({color:0xc6d0d4,metalness:.8,roughness:.27,side:THREE.DoubleSide});
+        const flashMat=new THREE.MeshStandardMaterial({color:hexOr(S.trimHex,"#c6d0d4"),metalness:S.trimHex?.3:.8,roughness:S.trimHex?.42:.27,side:THREE.DoubleSide});
         const top=x=>roofY(x)+.03;
         const strip=(pts,n,at)=>{const V=[],I=[];for(let i=0;i<=n;i++)for(const q of at(i/n)){const p=P(...q);V.push(p.x,p.y,p.z)}
           const k=pts;for(let i=0;i<n;i++)for(let j=0;j<k-1;j++){const a=k*i+j,b=a+k;I.push(a,a+1,b,a+1,b+1,b)}
