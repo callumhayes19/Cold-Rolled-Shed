@@ -914,15 +914,16 @@ function build(){enforceOverall();syncFrames();
       for(const [x,y] of holes)boltZ(x,y,st.za,st.zb);
       sched_(ab.mark,st.count,ab.kg,"apex",i+1);
     };
-    /* ---- SED base brackets: angle inside each C, upright leg on the web, horizontal leg on the slab ---- */
+    /* ---- SED base brackets (detail 101 / 101a): 3 mm angle, 75 upright leg bolted to the web, 75 horizontal leg on the
+       slab, 2 anchors 35 off the web. Single C: on the flat web back (same side as the haunch plate). Pair: inside each C. ---- */
     const base=(sb_,i,st)=>{
-      const Lc=mm(sb_.L),D=mm(sb_.D||(dC<=.25?110:135)),H=.075,boltY=.035;
+      const Lc=mm(sb_.L),D=mm(sb_.D||75),H=mm(sb_.H||75),boltY=.035,anc=mm(sb_.anc||35),single=st.count===1;
       for(const x of [0,W])for(const [wf,dir] of st.webs){      // wf = web face towards the plates; the C opens towards -dir
-        const zi=wf-dir*tw,o=-dir;                                 // inner face of the web, cleat grows into the C
+        const zi=single?wf:wf-dir*tw,o=single?dir:-dir;           // single: web back face, cleat grows away from the C; pair: inside the C
         box(x-Lc/2,x+Lc/2,0,H,zi,zi+o*T);
         box(x-Lc/2,x+Lc/2,0,T,zi,zi+o*D);
-        for(const k2 of [-1,1]){boltZ(x+k2*mm(sb_.boltCrs)/2,boltY,wf,zi+o*T);
-          const ax=x+k2*mm(sb_.anchorCrs)/2,az=zi+o*(T+(D-T)/2),rod=new THREE.Mesh(cyl(BOLT_R,.125+T+.02,10),BM);
+        for(const k2 of [-1,1]){boltZ(x+k2*mm(sb_.boltCrs)/2,boltY,single?wf-dir*tw:wf,zi+o*T);
+          const ax=x+k2*mm(sb_.anchorCrs)/2,az=zi+o*anc,rod=new THREE.Mesh(cyl(BOLT_R,.125+T+.02,10),BM);
           rod.position.copy(P(ax,(T+.02-.125)/2,az));G.conn.add(rod);
           const nut=new THREE.Mesh(cyl(HEAD_R,HEAD_H,6),BM);nut.position.copy(P(ax,T+HEAD_H/2,az));G.conn.add(nut)}
         sched_(sb_.mark,1,sb_.kg,x===0?"base B":"base A",i+1);

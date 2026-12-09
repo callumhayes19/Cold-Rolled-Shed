@@ -90,7 +90,7 @@ function normalise(raw){
       const lo=hb('lower'),hi=S.type==='skillion'?hb('upper'):lo,ap=S.type==='gable'?CONNECTIONS.apex.find(c=>c.depth===dr&&near(c))||null:null;
       const withGeo=(o,kind)=>{if(!o)return null;const r=cp(o),q=typeof BRACKET_GEO!=='undefined'&&BRACKET_GEO[kind][o.mark];if(q)r.geo=cp(q);return r};
       const ba=CONNECTIONS.base.find(c=>c.depth===d)||null;
-      if(lo||hi||ap||ba)S.brackets={T:CONNECTIONS.plateThickness||3,L:withGeo(lo,'haunch'),R:withGeo(hi,'haunch'),apex:withGeo(ap,'apex'),base:ba?{...cp(ba),D:d<=250?110:135}:null};
+      if(lo||hi||ap||ba)S.brackets={T:CONNECTIONS.plateThickness||3,L:withGeo(lo,'haunch'),R:withGeo(hi,'haunch'),apex:withGeo(ap,'apex'),base:ba?{...cp(ba),D:75,H:75,anc:35}:null};
     }
   }
   S.eaveIndex=Math.max(0,Math.min(EAVE_LIST.length-1,Math.round(+S.eaveIndex||0)));
@@ -426,6 +426,35 @@ function buildModel(S){
   return{colTop,roofY,S,W,L,H,hAt,t,cosP,zs,n,nb,grids,mem,openings,straps,pads,col,raf,gir,pur,eav,post,jamb,gable,ext,E,purlinX,girtLevels,tp,warnings,opStatus,frameHalf,
     slab:S.foundation.showSlab,cols};
 }
+/* ---------------------------------------------------------------- PORTAL PLATES — HB haunch and APB apex brackets
+   from the standard details (S.brackets), in the frame plane (x across, y up, mm), the same geometry as the 3D model:
+   traced outline and holes where the detail sheet has a bracket view, otherwise built from the catalogue holes
+   (plate top above the rafter's top corner at the column face, holes at 'at' / 'off', plate 35 / 45 past the last hole).
+   Single C: one plate on the flat web back. Back-to-back pair: two plates between the webs (hidden in elevation). */
+function portalPlates(M){
+  const S=M.S,BR=S.system==='cold'?S.brackets:null;if(!BR)return[];
+  const tp=M.tp,d=M.raf.d,dC=M.col.d,W=M.W,out=[];
+  const segs=[];
+  for(let j=0;j<tp.length-1;j++){const A=tp[j],Bp=tp[j+1],ln=Math.hypot(Bp[0]-A[0],Bp[1]-A[1]),ux=(Bp[0]-A[0])/ln,uy=(Bp[1]-A[1])/ln,nx=-uy,ny=ux;
+    const xb=j===0?dC/2:A[0],xe=j===tp.length-2?W-dC/2:Bp[0],s0=(xb-A[0]-Math.min(0,uy*d))/ux,s1=(xe-A[0]-Math.max(0,uy*d))/ux;
+    segs.push({s0,s1,top:q=>[A[0]+ux*q,A[1]+uy*q],bot:q=>[A[0]+ux*q-nx*d,A[1]+uy*q-ny*d],axis:(q,off)=>[A[0]+ux*q-nx*(d/2-off),A[1]+uy*q-ny*(d/2-off)],sAtX:(x,onBot)=>(x-A[0]+(onBot?nx*d:0))/ux})}
+  const knee=(hb,left)=>{const sg=segs[left?0:segs.length-1],xc=left?0:W,so=left?-1:1,xo=xc+so*dC/2,xf=xc-so*dC/2,k=left?1:-1,se=left?sg.s0:sg.s1;
+    const top=sg.top(sg.sAtX(xf,false))[1]+hb.plateTopAboveRafterTop;
+    const Hc=Math.max(...hb.col.map(c=>c.at))+(dC<=250?65:35),La=Math.max(...hb.raf.map(r=>r.at))+45,sf=se+k*La;
+    let poly=[[xo,top],[xf,top],sg.top(sg.sAtX(xf,false)),sg.top(sf),sg.bot(sf),sg.bot(sg.sAtX(xf,true)),[xf,top-Hc],[xo,top-Hc]];
+    let holes=[...hb.col.map(c=>[xc+c.off,top-c.at]),...hb.raf.map(r=>sg.axis(se+k*r.at,r.off))];
+    if(hb.geo){const toW=([lx,ly])=>[xc+k*lx,top-ly];poly=hb.geo.outline.map(toW);holes=hb.geo.holes.map(toW)}
+    return{kind:'haunch',mark:hb.mark,side:left?'B':'A',poly,holes,dia:hb.col[0]?.dia||18}};
+  const apex=ab=>{const a=segs[0],b=segs[1],La=Math.max(...ab.raf.map(r=>r.at))+45,peak=[W/2,M.hAt(W/2)],bc=a.bot(a.s1);
+    let poly=[peak,b.top(b.s0+La),b.bot(b.s0+La),[W/2,bc[1]],a.bot(a.s1-La),a.top(a.s1-La)];
+    let holes=[...ab.raf.map(r=>a.axis(a.s1-r.at,r.off)),...ab.raf.map(r=>b.axis(b.s0+r.at,r.off))];
+    if(ab.geo){const toW=([lx,ly])=>[W/2+lx,peak[1]-ly];poly=ab.geo.outline.map(toW);holes=ab.geo.holes.map(toW)}
+    return{kind:'apex',mark:ab.mark,poly,holes,dia:ab.raf[0]?.dia||18}};
+  const shapes=[BR.L&&knee(BR.L,true),BR.R&&knee(BR.R,false),BR.apex&&M.gable&&segs.length>1&&apex(BR.apex)].filter(Boolean);
+  M.zs.forEach((z,i)=>{const dbl=S.frames[i]==='double',sb=i===0?1:-1;
+    for(const sh of shapes)out.push({...sh,frame:i,double:dbl,z:dbl?z:z+sb*M.col.w/2,face:dbl?0:sb})});
+  return out;
+}
 function modelChecks(M){return M.warnings.slice()}
 /* =====================================================================
    DRAWING LIBRARY  (paper millimetres; y runs DOWN as in SVG)
@@ -439,7 +468,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const rnd=n=>Math.round(n);
 const TXT_W=.62,TXT_H=.74,TXT_D=.12;            // glyph advance, cap height, descent (x text size)
 const NO_OBS=new Set(['gl','wh','rib','fl','fle']);
-const OUTLINE_OBS=new Set(['op','opw','hid','th','tbl','frame','clad','cladr','cladc','trim','opf','opw2','glz']);
+const OUTLINE_OBS=new Set(['op','opw','hid','th','tbl','frame','clad','cladr','cladc','trim','opf','opw2','glz','plth','mthin','blth']);
 let ANNO=1;                                      // annotation text multiplier (2.0 / 2.5 / 3.0 mm tags)
 const E_=sz=>sz*ANNO;
 const tw=(s,sz)=>String(s).length*E_(sz)*TXT_W, th=sz=>E_(sz)*(TXT_H+TXT_D);
@@ -626,10 +655,10 @@ function prismLines(B,m,proj,L,o={}){
   B.lay=prev;
 }
 /* ---------------------------------------------------------------- BASE CLEATS — SED baseplate brackets from the
-   standard details (src/data/connections.js): angle cleat inside the C against the web, L long, D horizontal leg,
-   H = 75 upright leg, 2 epoxy anchors at s centres, 2 bolts to the column web at cb centres, 35 above the slab.
-   One cleat inside each C of a back-to-back pair. */
-const DB_CLEATS=Object.fromEntries((typeof CONNECTIONS!=='undefined'?CONNECTIONS.base:[]).map(b=>[b.depth,{id:b.mark,L:b.L,s:b.anchorCrs,cb:b.boltCrs,D:b.depth<=250?110:135,bolt:b.bolt,t:b.t}]));
+   standard details (src/data/connections.js, detail 101 / 101a): 3 mm angle L long, 75 upright leg on the web,
+   75 horizontal leg on the slab, 2 epoxy anchors at s centres 35 off the web, 2 bolts to the web at cb centres 35 above
+   the slab. Single C: on the flat web back (away from the flanges). Back-to-back pair: one inside each C. */
+const DB_CLEATS=Object.fromEntries((typeof CONNECTIONS!=='undefined'?CONNECTIONS.base:[]).map(b=>[b.depth,{id:b.mark,L:b.L,s:b.anchorCrs,cb:b.boltCrs,D:75,anc:35,bolt:b.bolt,t:b.t}]));
 const CLEAT_H=75,CLEAT_T=3,CLEAT_BOLT_Y=35;
 function cleatFor(M){return M.S.system==='cold'&&M.col.prof==='mc'?DB_CLEATS[Math.round(M.col.d)]||null:null}
 /* plan geometry of the cleat(s) on one column: web found from the real plan profile (side with the full-depth straight run) */
@@ -641,10 +670,12 @@ function columnCleats(M,m){
     // the web is the only part of the outline that crosses the column centreline (x = m.x)
     const hits=[];for(let i=0;i<P.length;i++){const u=P[i],v=P[(i+1)%P.length];if((u[0]-m.x)*(v[0]-m.x)<0)hits.push(u[1]+(v[1]-u[1])*(m.x-u[0])/(v[0]-u[0]))}
     if(!hits.length)continue;
-    const zw=(Math.min(...hits)+Math.max(...hits))/2,webLo=zw-za<zb-zw,web=webLo?za:zb,sg=webLo?1:-1,zi=web+sg*t,xc=m.x;
+    const zw=(Math.min(...hits)+Math.max(...hits))/2,webLo=zw-za<zb-zw,web=webLo?za:zb,single=m.plan.length<2;
+    // single C: cleat on the web back, growing away from the flanges; pair: inside each C, against the web
+    const sg=single?(webLo?-1:1):(webLo?1:-1),zi=single?web:web+sg*t,xc=m.x;
     const zf=zi+sg*C.D,zv=zi+sg*CLEAT_T;
     out.push({C,sg,zi,poly:[[xc-C.L/2,zi],[xc+C.L/2,zi],[xc+C.L/2,zf],[xc-C.L/2,zf]],leg:[[xc-C.L/2,zv],[xc+C.L/2,zv]],
-      anchors:[-1,1].map(k=>[xc+k*C.s/2,zi+sg*(CLEAT_T+(C.D-CLEAT_T)/2)])});
+      anchors:[-1,1].map(k=>[xc+k*C.s/2,zi+sg*C.anc])});
   }
   return out;
 }
@@ -694,15 +725,15 @@ function foundationPlan(M){
   if(M.pads.length)notes.push(`F1 = ${fd} CONCRETE PAD FOOTING, ${F.depth} DEEP BELOW SLAB TOP (DATUM ±0), CENTRED ON EACH PORTAL COLUMN (NOT MULLIONS OR JAMBS).`);
   else notes.push('PAD FOOTINGS ARE TURNED OFF IN THE MODEL — FOOTINGS TO ENGINEER\'S DETAIL.');
   if(M.slab)notes.push(`CONCRETE SLAB ${F.slab} THICK. SLAB EDGES ON THE OUTSIDE GIRT FACES: ${rnd(M.ext.xhi-M.ext.xlo)} x ${rnd(M.ext.zhi-M.ext.zlo)} (DASHED).`);
-  if(DBC)notes.push(`${DBC.id} BASE CLEAT INSIDE EACH COLUMN C AGAINST THE WEB (ONE PER C — TWO AT C2 PAIRS): ${DBC.L} LONG x ${DBC.D} x ${CLEAT_H} HIGH, 2-${DBC.bolt} EPOXY ANCHORS AT ${DBC.s} CRS INTO SLAB, 2-${DBC.bolt} BOLTS TO COLUMN WEB AT ${DBC.cb} CRS, ${CLEAT_BOLT_Y} ABOVE SLAB. TO MANUFACTURER\'S DB DETAIL.`);
+  if(DBC)notes.push(`${DBC.id} BASE CLEAT ON THE WEB BACK OF EACH SINGLE COLUMN C, ONE INSIDE EACH C AT C2 PAIRS: ${DBC.L} LONG x ${DBC.D} x ${CLEAT_H} HIGH, 2-${DBC.bolt} EPOXY ANCHORS AT ${DBC.s} CRS INTO SLAB, 2-${DBC.bolt} BOLTS TO COLUMN WEB AT ${DBC.cb} CRS, ${CLEAT_BOLT_Y} ABOVE SLAB. TO STANDARD DETAIL 101 / 101a.`);
   else if(M.S.system==='cold')notes.push(`NO STANDARD SED BASEPLATE BRACKET FOR ${M.col.name} — BASE CONNECTION TO ENGINEER\'S DETAIL.`);
   notes.push('FOOTING SIZES, SLAB REINFORCEMENT, EDGE BEAMS AND HOLD-DOWNS TO ENGINEER\'S DESIGN — ISSUED SEPARATELY.','SET OUT TO GRIDLINE INTERSECTIONS (COLUMN CENTRELINES). ALL DIMENSIONS IN mm.');
   noteBlock(B,0,0,notes.map((t,i)=>i?`${i}. ${t}`:t),{head:true});
   return B;
 }
 /* ---------------------------------------------------------------- TYPICAL BASE CLEAT DETAIL (1:10, on the foundation sheet)
-   Plan: true column profile cut above the cleat, cleat inside the C against the web, anchors.
-   Elevation: seen from the open side of the C — cleat, column bolts, anchors into the slab. */
+   As detail 101 / 101a. Plan: true column profile cut above the cleat, cleat on the flat web back (single C),
+   anchors 35 off the web. Elevation: seen from the cleat side — cleat, column bolts, anchors into the slab. */
 function cleatDetail(M){
   const C=cleatFor(M);if(!C)return null;
   const B=new Blk('BASE CLEAT DETAIL'),K=10,c=M.col,ring=ringsOf(c)[0],t=c.t,w=c.w,d=c.d,lip=c.lip;
@@ -710,19 +741,19 @@ function cleatDetail(M){
   /* ---- plan (x along the column depth, y down the page = flange width; web on top) ---- */
   const px=v=>sc(v),py=u=>sc(u+w/2);           // web outer face at y=0
   B.lay='BASE-CLEATS';
-  const zi=t,zf=t+C.D;
-  B.rect(px(-C.L/2),py(-w/2+zi),px(C.L/2),py(-w/2+zf),'clt');B.line(px(-C.L/2),py(-w/2+zi+CLEAT_T),px(C.L/2),py(-w/2+zi+CLEAT_T),'d');
-  const ay=-w/2+zi+CLEAT_T+(C.D-CLEAT_T)/2;
+  const zi=0,zf=-C.D;                          // web back face at y=0, cleat leg runs away from the flanges
+  B.rect(px(-C.L/2),py(-w/2+zf),px(C.L/2),py(-w/2+zi),'clt');B.line(px(-C.L/2),py(-w/2-CLEAT_T),px(C.L/2),py(-w/2-CLEAT_T),'d');
+  const ay=-w/2-C.anc;
   for(const k of [-1,1]){const x=px(k*C.s/2),y=py(ay);B.circle(x,y,sc(r),'blt');B.line(x-sc(r)*1.7,y,x+sc(r)*1.7,y,'d');B.line(x,y-sc(r)*1.7,x,y+sc(r)*1.7,'d')}
-  for(const k of [-1,1]){const x=px(k*C.cb/2);B.rect(x-sc(r),py(-w/2-12),x+sc(r),py(-w/2+zi+CLEAT_T+10),'blt')}   // column bolts through web + cleat leg
+  for(const k of [-1,1]){const x=px(k*C.cb/2);B.rect(x-sc(r),py(-w/2-CLEAT_T-12),x+sc(r),py(-w/2+t+10),'blt')}   // column bolts through cleat leg + web
   B.lay='C-COLUMNS';B.poly(ring.map(([u,v])=>[px(v),py(u)]),'cutp');
   B.lay=null;
-  const top=py(-w/2)-1,bot=py(w/2);
+  const top=py(-w/2-C.D)-1,bot=py(w/2);
   dimH(B,px(-C.L/2),px(C.L/2),py(-w/2+zf),bot+5,String(C.L));
   dimH(B,px(-C.s/2),px(C.s/2),py(ay),bot+10,`${C.s} ANCHORS`);
   dimH(B,px(-C.cb/2),px(C.cb/2),top,top-5,`${C.cb} BOLTS`);
-  dimV(B,py(-w/2+zi),py(-w/2+zf),px(C.L/2),px(d/2)+5,String(C.D));
-  dimV(B,py(-w/2),py(w/2),px(d/2),px(d/2)+12,String(Math.round(w)));
+  dimV(B,py(-w/2+zf),py(-w/2),px(C.L/2),px(d/2)+5,String(C.D));dimV(B,py(-w/2+zf),py(ay),px(-C.L/2),px(-d/2)-5,String(C.D-C.anc));
+  dimV(B,py(-w/2),py(w/2),px(d/2),px(d/2)+5,String(Math.round(w)));
   B.lay='TEXT';B.text(px(0),bot+19,'PLAN',{sz:2.6,c:'b'});B.lay=null;
   /* ---- elevation (to the right) ---- */
   const ox=px(d/2)+28+sc(d/2),ex=v=>ox+sc(v);
@@ -736,9 +767,9 @@ function cleatDetail(M){
   B.lay=null;
   dimV(B,Y(0),Y(CLEAT_BOLT_Y),ex(C.L/2),ex(d/2)+5,String(CLEAT_BOLT_Y));
   dimV(B,Y(0),Y(CLEAT_H),ex(C.L/2),ex(d/2)+11,String(CLEAT_H));
-  B.lay='TEXT';B.text(ex(0),bot+19,'ELEVATION (OPEN SIDE OF C)',{sz:2.6,c:'b'});
+  B.lay='TEXT';B.text(ex(0),bot+19,'ELEVATION (CLEAT SIDE)',{sz:2.6,c:'b'});
   const nx=ox+sc(d/2)+20,ny=Y(H);
-  [`${C.id} BASE CLEAT, ${C.L} x ${C.D} x ${CLEAT_H}`,`2-${C.bolt} BOLTS TO COLUMN WEB AT ${C.cb} CRS`,`2-${C.bolt} EPOXY ANCHORS AT ${C.s} CRS`,`COLUMN ${M.col.name}${M.cols.some(m=>m.double)?' (C2: ONE CLEAT IN EACH C)':''}`,'TO MANUFACTURER\'S DB DETAIL']
+  [`${C.id} BASE CLEAT, ${C.L} x ${C.D} x ${CLEAT_H}`,`2-${C.bolt} BOLTS TO COLUMN WEB AT ${C.cb} CRS`,`2-${C.bolt} EPOXY ANCHORS AT ${C.s} CRS`,`COLUMN ${M.col.name}${M.cols.some(m=>m.double)?' (C2: ONE CLEAT IN EACH C)':''}`,'TO STANDARD DETAIL 101 / 101a']
     .forEach((l,i)=>B.text(nx,ny+i*3.4,l,{sz:2,a:'start'}));
   B.lay=null;flushDims(B);
   title(B,'TYPICAL BASE CLEAT DETAIL','SCALE 1:10');
@@ -1309,6 +1340,20 @@ function elevation(M,V,o={}){
   }
   if(!bracesDone)drawBraces();
   B.lay=null;
+  /* --- HB haunch and APB apex bracket plates on the frame seen in this view (section, gable-end elevations) ---
+     Plate on the near web back: solid with its bolts. Behind the web (far side, or between the webs of a pair): dashed. */
+  if(!o.arch&&(isSec||V.axis==='z')){
+    const fr=isSec?k-1:(V.dir>0?M.n-1:0),lookZ=isSec?1:-V.dir,pp=portalPlates(M).filter(p=>p.frame===fr);
+    B.lay='BRACKETS';
+    for(const p of pp){const vis=!p.double&&p.face*lookZ<0,P=p.poly.map(q=>[X_(V.uf(q[0],0)),Y_(q[1])]);
+      B.poly(P,vis?'plt':'plth');
+      for(const h of p.holes){const x=X_(V.uf(h[0],0)),y=Y_(h[1]),rr=(p.dia/2)/SCALE+.08;B.circle(x,y,rr,vis?'blt':'blth')}}
+    /* as on the detail sheets: the column top and the square rafter ends show through the plate as thin lines */
+    if(pp.some(p=>!p.double&&p.face*lookZ<0)){B.lay='OUTLINE';for(const m of list)if((m.k==='col'||m.k==='raf')&&m.frame===fr)for(const P of paperPolys(m))B.poly(P,'mthin')}
+    B.lay=null;
+    if(isSec)for(const p of pp){const xs=p.poly.map(q=>X_(V.uf(q[0],0))),ys=p.poly.map(q=>Y_(q[1])),cx=(Math.min(...xs)+Math.max(...xs))/2,yb=Math.max(...ys),yt=Math.min(...ys);
+      placeText(B,[{x:cx,y:yb+3,a:'middle'},{x:cx,y:yb+6,a:'middle'},...[1,-1].flatMap(k=>[{x:cx+k*7,y:yb+3,a:'middle'},{x:cx+k*9,y:yb+6,a:'middle'}]),{x:cx,y:yb+9,a:'middle'},{x:cx,y:yt-1.2,a:'middle'}],p.mark,1.8,{c:'b',lay:'TAGS'})}
+  }
   /* --- openings --- */
   const ops=isSec?[]:M.openings.filter(op=>op.wall===V.wall);
   const labels={pa:'PA DOOR',roller:'ROLLER DOOR',window:'WINDOW'};
@@ -1518,7 +1563,7 @@ const hasCladding=S=>!!(WALL_CLAD[S.wallCladding]||ROOF_CLAD[S.roofCladding]);
 const PAPER={A3:[420,297],A2:[594,420],A1:[841,594],A0:[1189,841]};
 const TB_H=36, MARGIN=10, GAP=10;
 const STEEL='#E1E6EA', FOOTING='#DFDFDF';     // galvanised steel and concrete fills
-const SVG_CSS=`.m{fill:${STEEL};stroke:#111;stroke-width:.22;stroke-linejoin:miter}.pl{fill:${STEEL};stroke:#111;stroke-width:.3}.cut{fill:${STEEL};stroke:#111;stroke-width:.4}.mh{fill:${STEEL};stroke:#444;stroke-width:.18;stroke-dasharray:1.4 .9}.plh{fill:${STEEL};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.hid{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.ftg{fill:${FOOTING};stroke:#111;stroke-width:.3}.ftgh{fill:${FOOTING};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.slabc{fill:${FOOTING};stroke:#111;stroke-width:.25}.op{fill:none;stroke:#111;stroke-width:.15}.gl{stroke:#b3261e;stroke-width:.13;stroke-dasharray:8 1.2 1.2 1.2;fill:none}.ln{stroke:#111;stroke-width:.5}.d{stroke:#111;stroke-width:.12;fill:none}.tk{stroke:#111;stroke-width:.35}.bub{fill:#fff;stroke:#b3261e;stroke-width:.25}.t{font-family:Arial,Helvetica,sans-serif;fill:#111}.b{font-weight:700}.it{font-style:italic}.th{fill:#e4e4e4;stroke:#111;stroke-width:.15}.strap{fill:none;stroke:#d70015;stroke-width:.3;stroke-dasharray:2.4 1.2;stroke-linecap:butt}.m.fr,.cut.fr,.mh.fr{fill:#f28b8b}.m.sc,.cut.sc,.mh.sc{fill:#fff}.cl{stroke:#111;stroke-width:.15}.ridge{stroke:#111;stroke-width:.18;stroke-dasharray:6 1.5 1.5 1.5}.ar{stroke:#111;stroke-width:.2;fill:none}.arh{fill:#111}.dot{fill:#111}.frame{fill:none;stroke:#111;stroke-width:.5}.m3{stroke:#2a2a2a;stroke-width:.1;stroke-linejoin:round}.g3{fill:#f3f3f1;stroke:none}.clad{fill:#fff;stroke:#111;stroke-width:.28}.cladr{fill:#E8EBED;stroke:#111;stroke-width:.25}.rib{stroke:rgba(0,0,0,.28);stroke-width:.1}.ribl{stroke:rgba(255,255,255,.28);stroke-width:.1}.cladc{fill:#d8dcdf;stroke:#111;stroke-width:.3}.trim{fill:#9aa1a6;stroke:#111;stroke-width:.12}.opf{fill:#d9dcde;stroke:#111;stroke-width:.2}.opw2{fill:none;stroke:#111;stroke-width:.22}.glz{fill:#bcd6e6;stroke:#111;stroke-width:.2}.opw{fill:#fff;stroke:#111;stroke-width:.2}.dg{stroke:#444;stroke-width:.15;stroke-dasharray:3 1;fill:none}.na{fill:none;stroke:#111;stroke-width:.25}.tbl{fill:none;stroke:#111;stroke-width:.25}.slabe{fill:none;stroke:#555;stroke-width:.25;stroke-dasharray:4 1.2}.cutp{fill:#1b1b1b;stroke:#1b1b1b;stroke-width:.07;stroke-linejoin:round}.mp{fill:#5f676c;stroke:#2a2a2a;stroke-width:.05;stroke-linejoin:round}.br3{stroke:#8a1c14;stroke-width:.25}.fl{stroke:#111;stroke-width:.1;fill:none}.fle{fill:none;stroke:#111;stroke-width:.12}.clt{fill:#9aa3a9;stroke:#111;stroke-width:.2}.clth{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.blt{fill:#fff;stroke:#111;stroke-width:.15}`;
+const SVG_CSS=`.m{fill:${STEEL};stroke:#111;stroke-width:.22;stroke-linejoin:miter}.pl{fill:${STEEL};stroke:#111;stroke-width:.3}.cut{fill:${STEEL};stroke:#111;stroke-width:.4}.mh{fill:${STEEL};stroke:#444;stroke-width:.18;stroke-dasharray:1.4 .9}.plh{fill:${STEEL};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.hid{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.ftg{fill:${FOOTING};stroke:#111;stroke-width:.3}.ftgh{fill:${FOOTING};stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.slabc{fill:${FOOTING};stroke:#111;stroke-width:.25}.op{fill:none;stroke:#111;stroke-width:.15}.gl{stroke:#b3261e;stroke-width:.13;stroke-dasharray:8 1.2 1.2 1.2;fill:none}.ln{stroke:#111;stroke-width:.5}.d{stroke:#111;stroke-width:.12;fill:none}.tk{stroke:#111;stroke-width:.35}.bub{fill:#fff;stroke:#b3261e;stroke-width:.25}.t{font-family:Arial,Helvetica,sans-serif;fill:#111}.b{font-weight:700}.it{font-style:italic}.th{fill:#e4e4e4;stroke:#111;stroke-width:.15}.strap{fill:none;stroke:#d70015;stroke-width:.3;stroke-dasharray:2.4 1.2;stroke-linecap:butt}.m.fr,.cut.fr,.mh.fr{fill:#f28b8b}.m.sc,.cut.sc,.mh.sc{fill:#fff}.cl{stroke:#111;stroke-width:.15}.ridge{stroke:#111;stroke-width:.18;stroke-dasharray:6 1.5 1.5 1.5}.ar{stroke:#111;stroke-width:.2;fill:none}.arh{fill:#111}.dot{fill:#111}.frame{fill:none;stroke:#111;stroke-width:.5}.m3{stroke:#2a2a2a;stroke-width:.1;stroke-linejoin:round}.g3{fill:#f3f3f1;stroke:none}.clad{fill:#fff;stroke:#111;stroke-width:.28}.cladr{fill:#E8EBED;stroke:#111;stroke-width:.25}.rib{stroke:rgba(0,0,0,.28);stroke-width:.1}.ribl{stroke:rgba(255,255,255,.28);stroke-width:.1}.cladc{fill:#d8dcdf;stroke:#111;stroke-width:.3}.trim{fill:#9aa1a6;stroke:#111;stroke-width:.12}.opf{fill:#d9dcde;stroke:#111;stroke-width:.2}.opw2{fill:none;stroke:#111;stroke-width:.22}.glz{fill:#bcd6e6;stroke:#111;stroke-width:.2}.opw{fill:#fff;stroke:#111;stroke-width:.2}.dg{stroke:#444;stroke-width:.15;stroke-dasharray:3 1;fill:none}.na{fill:none;stroke:#111;stroke-width:.25}.tbl{fill:none;stroke:#111;stroke-width:.25}.slabe{fill:none;stroke:#555;stroke-width:.25;stroke-dasharray:4 1.2}.cutp{fill:#1b1b1b;stroke:#1b1b1b;stroke-width:.07;stroke-linejoin:round}.mp{fill:#5f676c;stroke:#2a2a2a;stroke-width:.05;stroke-linejoin:round}.br3{stroke:#8a1c14;stroke-width:.25}.fl{stroke:#111;stroke-width:.1;fill:none}.fle{fill:none;stroke:#111;stroke-width:.12}.clt{fill:#9aa3a9;stroke:#111;stroke-width:.2}.clth{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}.blt{fill:#fff;stroke:#111;stroke-width:.15}.mthin{fill:none;stroke:#111;stroke-width:.12}.plt{fill:#c9d0d5;stroke:#111;stroke-width:.2}.blth{fill:none;stroke:#666;stroke-width:.08}.plth{fill:none;stroke:#444;stroke-width:.15;stroke-dasharray:1.4 .9}`;
 const PAPER_KEYS=['A3','A2','A1','A0'];
 function scaleBlock(source,factor){
   const B=new Blk(source.name);
@@ -1642,8 +1687,8 @@ function dxfTextValue(value){
   }).join('');
 }
 const DXF_CLS_LAYER={g3:'GROUND',opw:'OPENINGS',gl:'GRID',ridge:'SYMBOL',bub:'GRID',d:'DIMS',tk:'DIMS',hid:'HIDDEN',strap:'BRACING',br3:'BRACING',ar:'SYMBOL',arh:'SYMBOL',ftg:'F1-FOOTINGS',ftgh:'F1-FOOTINGS',op:'OPENINGS',th:'SCHEDULE',tbl:'BORDER',ln:'OUTLINE',cl:'C-COLUMNS',slabe:'SLAB'};
-const DXF_LTYPE={strap:'DASHED',clth:'DASHED',dg:'DASHED',hid:'DASHED',ftgh:'DASHED',mh:'DASHED',slabe:'DASHED',gl:'CENTER',ridge:'CENTER'};
-const DXF_LAYER_COLOR={'BASE-CLEATS':30,'GRID':1,'HIDDEN':8,'F1-FOOTINGS':8,'RB1-BRACING':1,'XB1-BRACING':1,'BRACING':1,'C-COLUMNS':5,'R-RAFTERS':5,'P1-PURLINS':6,'EP1-EAVES':6,'G1-GIRTS':3,'M-POSTS-JAMBS':3,'DIMS':4,'TAGS':2,'TITLE':7,'GROUND':8,'CLADDING':9,'SCHEDULE':7,'BORDER':7,'TEXT':7,'NOTES':7,'SYMBOL':7,'OPENINGS':7,'SLAB':8};
+const DXF_LTYPE={strap:'DASHED',clth:'DASHED',plth:'DASHED',dg:'DASHED',hid:'DASHED',ftgh:'DASHED',mh:'DASHED',slabe:'DASHED',gl:'CENTER',ridge:'CENTER'};
+const DXF_LAYER_COLOR={'BASE-CLEATS':30,'BRACKETS':30,'GRID':1,'HIDDEN':8,'F1-FOOTINGS':8,'RB1-BRACING':1,'XB1-BRACING':1,'BRACING':1,'C-COLUMNS':5,'R-RAFTERS':5,'P1-PURLINS':6,'EP1-EAVES':6,'G1-GIRTS':3,'M-POSTS-JAMBS':3,'DIMS':4,'TAGS':2,'TITLE':7,'GROUND':8,'CLADDING':9,'SCHEDULE':7,'BORDER':7,'TEXT':7,'NOTES':7,'SYMBOL':7,'OPENINGS':7,'SLAB':8};
 function sheetDXF(M,sheet,idx,total,W,H){
   const S=M.S,ents=[],used=new Set(['0','BORDER','TEXT']);
   const E=(...pairs)=>{for(const p of pairs)ents.push(p)};
