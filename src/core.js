@@ -1121,7 +1121,7 @@ const extSize=M=>`${rnd(M.ext.xhi-M.ext.xlo)} x ${rnd(M.ext.zhi-M.ext.zlo)}`;
 function coverNotesBlk(M,width){
   const S=M.S,B=new Blk('NOTES');let y=0;
   B.lay='NOTES';B.text(0,y,'GENERAL NOTES',{sz:2.8,a:'start',c:'b'});y+=E_(2.1)*1.9;
-  const notes=['ALL DIMENSIONS IN mm. DO NOT SCALE FROM THE DRAWINGS. LEVELS ARE ABOVE SLAB TOP (DATUM ±0).',
+  const notes=['ALL DIMENSIONS IN mm. DO NOT SCALE FROM THE DRAWINGS. LEVELS ARE ABOVE SLAB TOP (FFL ±0). FINISHED GROUND LEVEL GL -150.',
     `GRID LINES: NUMBERS AT EACH PORTAL FRAME (GL-1 FRONT TO GL-${M.n} REAR); LETTERS THROUGH THE SIDE COLUMN CENTRELINES (A = RIGHT WALL${M.gable?'':', HIGH SIDE'}; B = LEFT WALL).`,
     'TAGS: C1 SINGLE C COLUMN, C2 BACK-TO-BACK PAIR, R1 / R2 RAFTER (SINGLE / PAIR), P1 PURLIN, EP1 EAVES PURLIN, G1 GIRT, MU1 END WALL MULLION, J1 / H1 / SL1 OPENING JAMB / HEAD / SILL, XB1 / RB1 WALL / ROOF BRACING, F1 PAD FOOTING.',
     `SECTIONS: METALCRAFT MC C SECTIONS WITH MS TOP HAT GIRTS AND PURLINS. SECTION PROFILES ARE DRAWN FROM THE METALCRAFT MC (DEC 2025), MS TOP HAT AND STEEL & TUBE HST (JAN 2026) SECTION GEOMETRY. BRACKETS, BASE CLEATS AND BOLTS ARE NOT SHOWN ON THE PLANS AND ELEVATIONS — SEE THE PORTAL CONNECTION SHEETS. GIRT RUNS UNDER 1000 ARE OMITTED.`,
@@ -1168,6 +1168,7 @@ const VIEWS={
 };
 const PRIO={col:0,slab:0,girt:1,post:1,eave:2,pur:2,raf:3};
 const X_=u=>u/SCALE, Y_=y=>-y/SCALE;
+const GROUND_DROP=150;                // finished ground level below floor level (FFL = slab top, datum ±0)
 const rectPts=(u0,u1,y0,y1)=>[[u0,y0],[u1,y0],[u1,y1],[u0,y1]];
 function projPolys(m,V){
   const uf=V.uf;
@@ -1253,8 +1254,11 @@ function elevation(M,V,o={}){
     feet.push({m,ua,ub,uc})}
   const uL=Math.min(umin,...feet.map(f=>f.uc-(hasPad?F.pad/2:0))),uR=Math.max(umax,...feet.map(f=>f.uc+(hasPad?F.pad/2:0)));
   /* --- ground --- */
-  B.lay='GROUND';const gl=X_(uL)-3,gr=X_(uR)+3;
-  B.line(gl,0,gr,0,'ln');for(let x=gl;x<gr-1.5;x+=2.5)B.line(x+1.6,0,x,1.6,'d');
+  B.lay='GROUND';const gl=X_(uL)-10,gr=X_(uR)+10;
+  /* finished ground 150 below floor level (slab top = FFL ±0): drawn up to the slab edges, with a short slab-edge drop */
+  const gy=Y_(-GROUND_DROP),sl=list.find(q=>q.k==='slab'),sP=sl?projPolys(sl,V)[0]:null,sa=sP?X_(Math.min(...sP.map(q=>q[0]))):null,sb=sP?X_(Math.max(...sP.map(q=>q[0]))):null;
+  const gseg=(x0,x1)=>{if(x1-x0<.3)return;B.line(x0,gy,x1,gy,'ln');for(let x=x0;x<x1-1.5;x+=2.5)B.line(x+1.6,gy,x,gy+1.6,'d')};
+  if(sP){gseg(gl,sa);gseg(sb,gr);B.line(sa,Y_(0),sa,gy,'ln');B.line(sb,Y_(0),sb,gy,'ln')}else gseg(gl,gr);
   /* section: true-profile projection (viewer at -z looking +z) and the DB base cleats on the cut frame */
   const secProj=p=>[X_(V.uf(p[0],p[2])),Y_(p[1])];
   const elevProj=secProj,elevLook=V.axis==='x'?[-V.dir,0,0]:[0,0,-V.dir];
@@ -1354,8 +1358,9 @@ function elevation(M,V,o={}){
   }
   flushDims(B);
   /* --- datum label --- */
-  const glw=tw('DATUM ±0',2.1);
-  placeText(B,[{x:rightMost+1.6,y:-.8,a:'start'},{x:leftMost-1.6-2,y:-.8,a:'end'},{x:rightMost+1.6,y:2.6,a:'start'},{x:gr+1.2,y:-.8,a:'start'},{x:gl-1.2,y:-.8,a:'end'},{x:rightMost+glw,y:-.8,a:'start'}],'DATUM ±0',2.1,{c:'b',lay:'TEXT'});
+  const ffl='FFL ±0',grl=`GL -${GROUND_DROP}`,glw=tw(ffl,2.1),gy2=Y_(-GROUND_DROP);
+  placeText(B,[{x:rightMost+1.6,y:-.8,a:'start'},{x:leftMost-1.6-2,y:-.8,a:'end'},{x:gr+1.2,y:-.8,a:'start'},{x:gl-1.2,y:-.8,a:'end'},{x:rightMost+glw,y:-.8,a:'start'}],ffl,2.1,{c:'b',lay:'TEXT'});
+  placeText(B,[{x:gr+1.2,y:gy2+.9,a:'start'},{x:gl-1.2,y:gy2+.9,a:'end'},{x:rightMost+1.6,y:gy2+.9,a:'start'},{x:leftMost-1.6-2,y:gy2+.9,a:'end'},{x:gr+1.2,y:gy2+3.4,a:'start'}],grl,2.1,{c:'b',lay:'TEXT'});
   /* --- opening labels (inside the opening) --- */
   for(const op of ops){
     const full=[[labels[op.typ],1.9,'b'],[`${rnd(op.w)} x ${rnd(op.y1-op.y0)}`,1.7,''],...(op.y0>0?[[`SILL +${rnd(op.y0)}`,1.7,'']]:[])];
